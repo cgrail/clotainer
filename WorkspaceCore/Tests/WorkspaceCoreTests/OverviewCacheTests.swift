@@ -36,4 +36,11 @@ final class OverviewCacheTests: XCTestCase {
         let offline = await feed.openPullRequests(of: "/ws/app", limit: 3)
         XCTAssertNil(offline)
     }
+
+    func testOverviewShowsOnlyTheCardsThatApply() {
+        var content = OverviewContent()
+        XCTAssertEqual(content.availableCards(usesContainer: false, isOnlyFolder: false), [.history, .commands, .sandbox, .container])
+        content.files = [ChangedFile(status: "M", path: "a.txt", oldPath: nil)]
+        XCTAssertEqual(content.availableCards(usesContainer: true, isOnlyFolder: true), PageSection.overviewCards.items)
+    }
 }

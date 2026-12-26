@@ -14,6 +14,20 @@ public struct OverviewContent: Codable, Equatable, Sendable {
     public var pullRequests: [PullRequest] = []
 
     public init() {}
+
+    /// The cards of **Overview** that apply to the folder. **Changed files** shows only when it has files.
+    /// `isOnlyFolder`: the page also has the cards of the project.
+    public func availableCards(usesContainer: Bool, isOnlyFolder: Bool) -> [PageItem] {
+        PageSection.overviewCards.items.filter { item in
+            switch item {
+            case .changedFiles: !files.isEmpty
+            // On the Mac, the app sees no network of the folder: the firewall is in the container.
+            case .network: usesContainer
+            case .branches, .pullRequests: isOnlyFolder
+            default: true
+            }
+        }
+    }
 }
 
 /// The last lists of each **Overview**. The app saves them, so that the page shows them while it reads new ones.

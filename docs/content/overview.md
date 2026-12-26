@@ -61,7 +61,7 @@ The git history, the changed files and the button of the main branch show the st
   These apps run outside the sandbox, also for a folder with a container or a VM.
 - **Update Automatically** is at the top right. After each fetch, it moves the branch to the newest commits of the remote when no file is changed and the branch has no own commits. It is on by default.
 - **Push** shows when the branch has commits that its upstream branch does not have, with a line like **3 commits not pushed** and a badge with the count. It pushes them with git on the Mac, without the hooks of the project. A branch without an upstream branch shows **The branch is not on the remote**: the push makes the branch of the same name on `origin`. **Git** shows the same button under the title **History**.
-- **Git history** shows the last 5 commits as a git graph, with the pictures of their authors, and their branches and tags. **Show All** switches to **Git**.
+- **Git history** shows the last 5 commits as a git graph, with the pictures of their authors, and their branches and tags. **Show All** below them switches to **Git**.
 - **Commands** shows the 5 commands that you ran most in the terminal of this folder, for example `npm start` or `mvn clean install`. Click one to run it in the terminal of the folder, or press ⌥⌘1 to ⌥⌘5 for the button at that place (**File > Run …**). Each button shows its shortcut. Each button shows how often the command ran, like `npm start ×12`. The command that ran most comes first. In a shell on the Mac, a click runs a command of the project files at once if the folder runs on the Mac. It only types each other command.
   After them, **Commands** shows the commands of the project files, in the folder and in its direct subfolders:
   - `package.json`: `npm install`, `npm start`, `npm run dev`, `npm run test`, then the other scripts. With `packageManager` or a lock file of pnpm, Yarn or Bun, the commands use that tool. If a folder runs on the Mac and the Mac does not have the tool, the commands start with `npx`, like `npx pnpm install`. The `npx` of Node.js asks before it downloads the tool.
@@ -79,7 +79,7 @@ The git history, the changed files and the button of the main branch show the st
   When the packages are installed, the install is not in the commands that you ran most, and it is the last command of its project file. So commands like `npm start` and `npm run dev` come first. This applies to `package.json` when `node_modules` or `.pnp.cjs` exists, and to Python when `.venv` exists.
 
   With more than 10 of these commands, only the main ones are buttons. **More** at the right then shows all: the main commands of each tool on top, and the others in **Other Commands**. The bar at the bottom of the terminal has the same buttons and **More**. The card starts a new row when the buttons do not fit. The bar keeps one row that scrolls.
-- **Changed files** lists the files that are not committed, with their folder and their status, for example **Modified** or **Untracked**. It shows the first 8 files. **Review** switches to **Git**, where you can see the diffs and commit.
+- **Changed files** lists the files that are not committed, with their folder and their status, for example **Modified** or **Untracked**. It shows the first 8 files. **Review** switches to **Git**, where you can see the diffs and commit. If no file is changed, the card does not show.
 - **Container** shows the status of the container and its name. **Stop** stops the container and the programs in it, also while it starts. **Start** starts it again, and VS Code opens the same files. **Delete…** also deletes the data of the container: the open files, the layout and the terminal history of VS Code. Your folder stays, and the next **Start** makes a new container. Graphs show the CPU use and the memory use of the last minutes. When the programs use 90% or more of the memory, **Add 2 GB and Restart** gives each container and VM of the project 2 GB more and starts this one again. **Memory** under the graph sets the memory of each container and VM of the project, from the next start. **Today** shows the data that the container received and sent today. The app keeps this number in `~/Library/Application Support/CodeGrail/usage.json`, so it stays when the app or the container starts again. **Disk** shows the size of the container while it runs: its Linux system with the installed programs, and the data of VS Code. Your folder is not in it.
 - **VM** shows the same for a macOS VM. **Delete…** deletes the VM with its disk, so the tools and files that are only in the VM are gone. The app reads the numbers in the VM through the guest agent of Tart. **Disk** shows the space that the disk of the VM uses on the Mac, and the size of the disk.
 - **Network** shows the last 3 connections of the container and, in red, how many connections the firewall blocked. **Show All** switches to **Network**.
@@ -96,7 +96,7 @@ If a rebase or a merge stops on a conflict, the app undoes it and shows the erro
 
 ## See the git history
 
-The history is in **Overview**, next to **Changed files**.
+The history is in **Overview**, in the card **Git history**.
 It shows the last 5 commits of the branch as a git graph, like **Git**, with their branches and tags.
 Git runs on the Mac, so the history shows also while the editor starts.
 

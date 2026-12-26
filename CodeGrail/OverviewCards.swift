@@ -142,36 +142,26 @@ struct HistoryCard: View {
     let branch: String?
     let commits: [Commit]
     let message: String?
-    /// Opens all commits in another view. Without it, the card shows more commits in place.
-    var open: ((Commit.ID) -> Void)?
-    var showAll: (() -> Void)?
-    @State private var showsMore = false
+    let open: (Commit.ID) -> Void
+    /// Opens all commits in another view.
+    let showAll: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            CardHeader("Git history", systemImage: "clock.arrow.circlepath") {
-                if let showAll {
-                    ShowAllButton(action: showAll)
-                } else if commits.count > OverviewContent.shownCommits {
-                    Button(showsMore ? "Show Less" : "Show More") { showsMore.toggle() }.buttonStyle(.link)
-                }
-            }
+            CardHeader("Git history", systemImage: "clock.arrow.circlepath") { EmptyView() }
             if let message {
                 Text(message).foregroundStyle(.secondary)
             }
-            let shown = showsMore ? commits : Array(commits.prefix(OverviewContent.shownCommits))
+            let shown = Array(commits.prefix(OverviewContent.shownCommits))
             let graph = CommitGraph(shown)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(shown) { commit in
-                    if let open {
-                        Button { open(commit.id) } label: { row(commit, graph) }.buttonStyle(.plain)
-                    } else {
-                        row(commit, graph)
-                    }
+                    Button { open(commit.id) } label: { row(commit, graph) }.buttonStyle(.plain)
                 }
             }
             // The pictures start at the edge of the card, under its icon.
             .padding(.leading, -7)
+            ShowAllButton(action: showAll)
         }
         .card()
     }

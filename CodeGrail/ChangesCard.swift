@@ -1,7 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
-/// The files of a worktree that are not committed, with their folder and their status.
+/// The files of a worktree that are not committed, with their folder and their status. Without files, **Overview** does not show the card.
 struct ChangesCard: View {
     let files: [ChangedFile]
     let mainStatus: MainStatus?
@@ -14,12 +14,9 @@ struct ChangesCard: View {
                 Button("Review") { review(nil) }.buttonStyle(.link)
             }
             // The changes block the main branch buttons only when the branch is behind.
-            if !files.isEmpty, let mainStatus, mainStatus.sync.behind > 0 {
+            if let mainStatus, mainStatus.sync.behind > 0 {
                 Label("Commit or reset the changes before you update the branch.", systemImage: "info.circle")
                     .foregroundStyle(.secondary)
-            }
-            if files.isEmpty {
-                Text("No changes. The files are the same as in the last commit.").foregroundStyle(.secondary)
             }
             ForEach(Array(files.prefix(8).enumerated()), id: \.element.id) { index, file in
                 if index > 0 { Divider() }

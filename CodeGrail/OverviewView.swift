@@ -4,7 +4,7 @@ import WorkspaceCore
 
 /// The state of one worktree at a glance. The header has the branch, and a row with **Fetch**, **Push**, and the main branch card. **Update Automatically** is at the top right.
 /// Below it, cards show for example the git history, the changed files and the container. The settings set their order and hide them.
-/// A folder without a container has no network card. The only folder of a project also has the branches and the pull requests.
+/// A folder without changed files has no card for them, and one without a container has no network card. The only folder of a project also has the branches and the pull requests.
 struct OverviewView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -44,14 +44,7 @@ struct OverviewView: View {
     }
 
     private var availableCards: [PageItem] {
-        PageSection.overviewCards.items.filter { item in
-            switch item {
-            // On the Mac, the app sees no network of the folder: the firewall is in the container.
-            case .network: model.settings.usesContainer(target)
-            case .branches, .pullRequests: mergedProject != nil
-            default: true
-            }
-        }
+        content.availableCards(usesContainer: model.settings.usesContainer(target), isOnlyFolder: mergedProject != nil)
     }
 
     @ViewBuilder

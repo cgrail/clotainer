@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- **Overview** shows **Changed files** only when files are changed. Without them, **Git history** uses the full width. **Show All** is below its last commit.
 - **History** in **Git** is a git graph like **Live Map**: each merged branch has a line with its own color, and each commit shows the picture of its author on GitHub. An author without a picture shows the first letter of the name. **Git history** in **Overview** looks the same.
 - **Load More** at the end of **History** in **Git** shows 200 older commits.
 - The sidebar shows the 3 largest changed files under each project and worktree, and a line like "+50 other files" for the rest. **Uncommitted changes** in **Git** has the same list. The icon of a file shows if it is changed, new, deleted or renamed. The list updates about a second after a file changes. Click a file to see its changes in **Git**. Lock files, like `package-lock.json`, come after all other files.
