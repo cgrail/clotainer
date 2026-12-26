@@ -45,6 +45,14 @@ extension AppModel {
         terminals.pickedViews[selectedPath] = view
     }
 
+    /// See `AppSettings.keepRuntimes`. Without a scan, the projects are not known yet.
+    func keepRuntimes(of projects: [Project]) {
+        guard snapshot != nil else { return }
+        var kept = settings
+        kept.keepRuntimes(of: projects)
+        if kept != settings { settings = kept }
+    }
+
     /// Moves a project in the sidebar. See `AppSettings.moveProject`.
     func moveProject(rows: [String?], from source: Int, to destination: Int) {
         settings.moveProject(rows: rows, from: source, to: destination, projects: snapshot?.projects ?? [])

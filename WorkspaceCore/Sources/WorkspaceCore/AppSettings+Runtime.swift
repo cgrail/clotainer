@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where VS Code and the terminal of a folder run.
-public enum FolderRuntime: String, CaseIterable, Sendable {
+public enum FolderRuntime: String, Codable, CaseIterable, Sendable {
     case mac, container, vm, macSandbox
 
     public var title: String {
@@ -32,7 +32,16 @@ extension AppSettings {
     public func runtime(projectPath: String) -> FolderRuntime {
         if projectsWithoutContainer.contains(projectPath) { return .mac }
         if projectsInMacSandbox.contains(projectPath) { return .macSandbox }
-        return projectsInVM.contains(projectPath) ? .vm : .container
+        if projectsInVM.contains(projectPath) { return .vm }
+        return projectsInContainer.contains(projectPath) ? .container : defaultRuntime ?? .container
+    }
+
+    /// Saves the runtime of each project and group that has none, so that a new `defaultRuntime` applies only to later ones.
+    /// Up to version 0.3, a project without an entry ran in a container, so the projects of old settings stay there.
+    public mutating func keepRuntimes(of projects: [Project]) {
+        let paths = projects.map(\.path) + groups.map { $0.target(projects: []).projectPath }
+        for path in paths { setRuntime(runtime(projectPath: path), projectPath: path) }
+        if defaultRuntime == nil { defaultRuntime = Self.defaults.defaultRuntime }
     }
 
     public func runtime(_ target: EditorTarget) -> FolderRuntime {
@@ -97,5 +106,6 @@ extension AppSettings {
         Self.set(runtime == .mac, path: projectPath, in: &projectsWithoutContainer)
         Self.set(runtime == .vm, path: projectPath, in: &projectsInVM)
         Self.set(runtime == .macSandbox, path: projectPath, in: &projectsInMacSandbox)
+        Self.set(runtime == .container, path: projectPath, in: &projectsInContainer)
     }
 }

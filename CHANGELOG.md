@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- **Default sandbox** in **General** of **Settings** selects where new projects and groups run. The default is now **Mac Sandbox**, not **Container**. The projects and groups that you have now stay where they are.
 - Hold the pointer over a commit in **Git** or in **Git history** to see its details, like in **Live Map**: the author, the age, the message and the number of changed files and lines.
 - **New Worktree** shows the branches and the open pull requests in a list. Type in the field above the list to filter it. For pull requests, it also searches on GitHub, and a number selects its pull request. **Author** shows only your pull requests or the ones of another person. **Load More** shows older ones. A pull request shows its author, its branch and its age.
 - **Overview** shows **Changed files** only when files are changed. Without them, **Git history** uses the full width. **Show All** is below its last commit.

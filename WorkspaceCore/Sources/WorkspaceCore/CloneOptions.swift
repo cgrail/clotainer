@@ -24,7 +24,11 @@ public struct CloneOptions: Equatable, Sendable {
 
 extension AppSettings {
     /// The options that **Clone** shows first.
-    public var cloneOptions: CloneOptions { CloneOptions(memoryGB: memoryGB) }
+    public var cloneOptions: CloneOptions {
+        var options = CloneOptions(memoryGB: memoryGB)
+        options.runtime = defaultRuntime ?? .container
+        return options
+    }
 
     /// Sets the options for the new project in `projectPath`. The main checkout has the path of the project.
     public mutating func apply(_ options: CloneOptions, projectPath: String) {

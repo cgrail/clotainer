@@ -10,10 +10,7 @@ struct CloneOptionsForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Picker("Sandbox", selection: $options.runtime) {
-                Text("Mac Sandbox").tag(FolderRuntime.macSandbox)
-                Text("Container").tag(FolderRuntime.container)
-                Text("macOS VM").tag(FolderRuntime.vm)
-                Text("Mac").tag(FolderRuntime.mac)
+                SandboxTags()
             }
             .pickerStyle(.segmented)
             .help("Where VS Code and the terminal of the project run. It is also the default for new worktrees.")
@@ -46,5 +43,15 @@ struct CloneOptionsForm: View {
             Toggle("Update Automatically", isOn: $options.updatesAutomatically)
                 .help("After each fetch, the main checkout moves forward to its upstream branch when no file is changed.")
         }
+    }
+}
+
+/// The sandboxes in a picker.
+struct SandboxTags: View {
+    var body: some View {
+        Text("Mac Sandbox").tag(FolderRuntime.macSandbox)
+        Text("Container").tag(FolderRuntime.container)
+        Text("macOS VM").tag(FolderRuntime.vm)
+        Text("Mac").tag(FolderRuntime.mac)
     }
 }

@@ -9,6 +9,7 @@ Click **Settings** at the bottom of the sidebar, or select **Code Grail > Settin
 ## General
 
 - **Folder**: the workspace folder. **Select Workspace Folder…** selects another folder.
+- **Default sandbox**: where a new project or group runs: **Mac Sandbox** (the default), **Container**, **macOS VM** or **Mac**. The projects and groups that you have now stay where they are. See [Sandbox](sandbox.md).
 - **Open with GitHub Desktop opens**: the app that opens the links of github.com. See [Clone](clone.md).
 
 ## Appearance

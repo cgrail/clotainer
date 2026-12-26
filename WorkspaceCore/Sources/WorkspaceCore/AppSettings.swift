@@ -93,6 +93,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var pathsInMacSandbox: [String] = []
     /// The projects whose folders run in a **Mac Sandbox**, by project path.
     public var projectsInMacSandbox: [String] = []
+    /// The projects whose folders run in a container, by project path. See `keepRuntimes`.
+    public var projectsInContainer: [String] = []
+    /// The runtime of new projects. `nil`: the settings are from version 0.3 or older, until `keepRuntimes` ran.
+    public var defaultRuntime: FolderRuntime? = .macSandbox
     /// The environments that the projects can pick, in the order of the settings.
     public var environments: [ContainerEnvironment] = []
     /// The `ContainerEnvironment.id` of each project, by project path. A project without one uses **Default**.
@@ -130,8 +134,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
     }
 
     static func set(_ isIn: Bool, path: String, in paths: inout [String]) {
-        paths.removeAll { $0 == path }
-        if isIn { paths.append(path) }
+        // An entry keeps its place, so a call without a change leaves the settings equal.
+        guard paths.contains(path) != isIn else { return }
+        if isIn { paths.append(path) } else { paths.removeAll { $0 == path } }
     }
 
     /// The most paths that `recentTargetPaths` keeps.
@@ -197,6 +202,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case pathsInContainer
         case pathsInMacSandbox
         case projectsInMacSandbox
+        case projectsInContainer
+        case defaultRuntime
         case environments
         case environmentIDs
         case hiddenViews
@@ -253,6 +260,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         pathsInContainer = try container.decodeIfPresent([String].self, forKey: .pathsInContainer) ?? []
         pathsInMacSandbox = try container.decodeIfPresent([String].self, forKey: .pathsInMacSandbox) ?? []
         projectsInMacSandbox = try container.decodeIfPresent([String].self, forKey: .projectsInMacSandbox) ?? []
+        projectsInContainer = try container.decodeIfPresent([String].self, forKey: .projectsInContainer) ?? []
+        defaultRuntime = try? container.decodeIfPresent(FolderRuntime.self, forKey: .defaultRuntime)
         environments = try container.decodeIfPresent([ContainerEnvironment].self, forKey: .environments) ?? []
         environmentIDs = try container.decodeIfPresent([String: UUID].self, forKey: .environmentIDs) ?? [:]
         // An unknown view from a newer version shows all views again.

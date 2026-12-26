@@ -48,6 +48,8 @@ Node.js 22 is in each container, also without a `package.json`, because the app 
 
 The app reads the files when a container starts. To use a new version in a file, stop the container and start it again. If an image cannot install a version, the start fails, and the log shows the reason. Select another version then. A group has no version files of its own, so select its versions.
 
+**Default sandbox** in **General** of **Settings** selects where new projects and groups run. The default is **Mac Sandbox**. The projects and groups that you have now stay where they are, and the projects of version 0.3 and older stay in their containers.
+
 **Default Sandbox for New Worktrees** on the page of a project selects where the worktrees run that you add later. A project gets this page with its first worktree. Until then, select the sandbox in **New Worktree**. The folders that the project has now stay where they are. In the **Overview** of a folder, the tag **Default** marks the default of the project.
 The **Overview** of a folder on the Mac then shows a warning in place of the graphs, and has no **Network** card.
 An editor that runs or is selected starts again the other way.

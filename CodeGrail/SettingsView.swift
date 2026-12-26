@@ -19,7 +19,7 @@ enum SettingsPage: CaseIterable {
 
     var summary: String {
         switch self {
-        case .general: "Workspace folder and links from GitHub"
+        case .general: "Workspace folder, default sandbox and links from GitHub"
         case .appearance: "Theme, accent color and terminal colors"
         case .editors: "VS Code, terminal, updates of branches, start and stop"
         case .containers: "File system, CPUs, memory and image"
@@ -97,6 +97,21 @@ struct SettingsView: View {
                 Text(model.settings.workspaceRootPath ?? "None").foregroundStyle(.secondary)
             }
             Button("Select Workspace Folder…") { model.chooseWorkspaceRoot() }
+        }
+
+        Section {
+            Picker("Default sandbox", selection: Binding(
+                get: { model.settings.defaultRuntime ?? .container },
+                set: { model.settings.defaultRuntime = $0 })) {
+                SandboxTags()
+            }
+            // Before the first scan of old settings, a change would also move the projects of now.
+            .disabled(model.settings.defaultRuntime == nil)
+            .help("Where VS Code, the terminal and the agents of a new project run.")
+        } header: {
+            Text("New projects")
+        } footer: {
+            Text("The projects and groups that you have now stay where they are. Change them in the Sandbox card of their Overview.")
         }
 
         Section {

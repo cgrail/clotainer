@@ -108,7 +108,7 @@ final class AppSettingsTests: XCTestCase {
                                    "idleStopMinutes", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "pathsWithoutAutoUpdate", "projectsWithoutContainer",
-                                   "projectsInVM", "pathsInVM", "pathsInContainer", "pathsInMacSandbox", "projectsInMacSandbox", "projectsWithOpenVMNetwork", "vmImages", "linuxSystems", "toolVersions", "environments", "environmentIDs",
+                                   "projectsInVM", "pathsInVM", "pathsInContainer", "pathsInMacSandbox", "projectsInMacSandbox", "projectsInContainer", "defaultRuntime", "projectsWithOpenVMNetwork", "vmImages", "linuxSystems", "toolVersions", "environments", "environmentIDs",
                                    "hiddenViews", "viewOrder", "terminalTabsOnLeft", "appearance", "terminalMatchesApp", "projectMemoryGB",
                                    "projectsWithoutAutoStart", "projectsWithVMAutoStart", "portMappings", "pushesAfterCommit", "groups", "claudeMode", "projectOrder", "pageLayout", "projectsOpeningServerPages"])
     }
@@ -143,6 +143,7 @@ final class AppSettingsTests: XCTestCase {
         let onMac = Sample.worktree("a", project: "app")
         let project = Sample.project("app", worktrees: [onMac])
         var settings = AppSettings.defaults
+        settings.setRuntime(.container, projectPath: project.path)
         settings.setRuntime(.mac, for: onMac)
         settings.setDefaultRuntime(.mac, for: project)
         XCTAssertEqual(settings.runtime(project.mainCheckout), .container)

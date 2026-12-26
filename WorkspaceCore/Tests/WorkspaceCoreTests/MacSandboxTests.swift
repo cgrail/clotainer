@@ -190,6 +190,7 @@ final class MacSandboxTests: XCTestCase {
     func testTheSettingsSelectASandboxForAFolderOrAProject() {
         let worktree = Sample.worktree("a", project: "app"), project = Sample.project("app", worktrees: [worktree])
         var settings = AppSettings.defaults
+        settings.setRuntime(.container, projectPath: project.path)
         settings.setRuntime(.macSandbox, for: worktree)
         XCTAssertEqual(settings.runtime(worktree), .macSandbox)
         XCTAssertEqual(settings.runtime(project.mainCheckout), .container)
