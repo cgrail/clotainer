@@ -60,7 +60,13 @@ struct NewWorktreeView: View {
     @State private var mode: NewWorktreeMode
     @State private var branch = ""
     @State private var baseRef = "main"
-    @State private var pullRequest = ""
+    @State private var pullRequest: Int?
+    /// The pull requests that GitHub found for a filter.
+    @State private var found: (filter: String, author: String?, pullRequests: [PullRequest]) = ("", nil, [])
+    /// Shows only the pull requests of this person. `nil` shows all.
+    @State private var author: String?
+    /// The list has all open pull requests when GitHub gives fewer than this.
+    @State private var pullRequestLimit = AppModel.pullRequestPage
     @State private var branches: [String] = []
     /// Where the new worktree runs. `nil` until the user selects it: the runtime of the project.
     @State private var runtime: FolderRuntime?
@@ -74,12 +80,12 @@ struct NewWorktreeView: View {
 
     private var projects: [Project] { model.snapshot?.projects ?? [] }
     private var project: Project? { projects.first { $0.path == projectPath } }
-    private var pullRequestNumber: Int? { Int(pullRequest.trimmingCharacters(in: .whitespaces)).flatMap { $0 > 0 ? $0 : nil } }
+    private var openPullRequests: [PullRequest] { model.openPullRequests[projectPath] ?? [] }
     private var nameError: WorktreePlanError? {
         mode == .newBranch ? WorktreePlanner.newBranchError(branch, existing: branches) : nil
     }
     private var branchForFolder: String {
-        mode == .pullRequest ? pullRequestNumber.map(GitSync.pullRequestBranch) ?? "" : branch
+        mode == .pullRequest ? pullRequest.map(GitSync.pullRequestBranch) ?? "" : branch
     }
 
     var body: some View {
@@ -100,17 +106,27 @@ struct NewWorktreeView: View {
                         TextField("Branch", text: $branch, prompt: Text("feature1"))
                         TextField("Start from", text: $baseRef, prompt: Text("main"))
                     case .existingBranch:
-                        Picker("Branch", selection: $branch) {
-                            Text("Select a branch").tag("")
-                            ForEach(branches, id: \.self) { Text($0).tag($0) }
-                        }
+                        FilteredList(prompt: "Filter branches", id: \.self,
+                                     selection: Binding(get: { branch }, set: { branch = $0 ?? "" }),
+                                     emptyText: "No branches",
+                                     items: { BranchFilter.branches(branches, matching: $0) },
+                                     row: { Text($0).lineLimit(1).help($0) })
+                            .id(projectPath)
                     case .pullRequest:
-                        Picker("Pull request", selection: Binding(get: { pullRequestNumber },
-                                                                  set: { pullRequest = $0.map(String.init) ?? "" })) {
-                            Text("Select a pull request").tag(Int?.none)
-                            ForEach(model.openPullRequests[projectPath] ?? []) { Text("#\($0.number) \($0.title)").tag(Optional($0.number)) }
+                        Picker("Author", selection: $author) {
+                            Text("Everyone").tag(String?.none)
+                            Text("Me").tag(Optional(PullRequest.me))
+                            Divider()
+                            ForEach(PullRequest.authors(of: openPullRequests), id: \.self) { Text($0).tag(Optional($0)) }
                         }
-                        TextField("Pull request number", text: $pullRequest, prompt: Text("12"))
+                        .help("The authors of the pull requests in the list. For another person, type author:name in the search field.")
+                        FilteredList(prompt: "Search by number, title, author or branch", id: \.number, selection: $pullRequest,
+                                     emptyText: "No pull requests", scope: author ?? "",
+                                     loadMore: openPullRequests.count >= pullRequestLimit ? loadMorePullRequests : nil,
+                                     search: searchPullRequests,
+                                     items: shownPullRequests,
+                                     row: pullRequestRow)
+                            .id(projectPath)
                     }
                     if let project, !branchForFolder.isEmpty {
                         LabeledContent("Folder") {
@@ -149,19 +165,59 @@ struct NewWorktreeView: View {
             if project == nil, let first = projects.first { projectPath = first.path }
         }
         .task(id: projectPath) {
+            // The known branches show at once. GitHub and the fetch take longer.
+            if let project { branches = await model.branches(of: project) }
             await model.loadPullRequests(of: projectPath)
             // A project without open pull requests has no Pull Request mode.
             if !model.newWorktreeModes(projectPath: projectPath).contains(mode) { mode = .newBranch }
-            await loadBranches()
+            await fetchBranches()
         }
         .onChange(of: mode) { branch = "" }
-        .onChange(of: projectPath) { runtime = nil }
+        .onChange(of: projectPath) {
+            runtime = nil
+            // The selection is from the lists of the project before. A typed name of a new branch stays.
+            if mode != .newBranch { branch = "" }
+            pullRequest = nil
+            author = nil
+            pullRequestLimit = AppModel.pullRequestPage
+            branches = []
+        }
     }
 
-    /// Shows the known branches at once, then fetches and shows the new remote branches too.
-    private func loadBranches() async {
+    private func pullRequestRow(_ pullRequest: PullRequest) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("#\(String(pullRequest.number)) \(pullRequest.title)").lineLimit(1).help(pullRequest.title)
+                Text(pullRequest.author.login + " · " + pullRequest.headRefName)
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer()
+            Text(Age.text(of: pullRequest.createdAt)).font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func shownPullRequests(_ filter: String) -> [PullRequest] {
+        PullRequest.matching(filter, author: author, in: openPullRequests,
+                             found: filter == found.filter && author == found.author ? found.pullRequests : [])
+    }
+
+    private func loadMorePullRequests() async {
+        pullRequestLimit = openPullRequests.count + AppModel.pullRequestPage
+        await model.loadPullRequests(of: projectPath, more: AppModel.pullRequestPage)
+    }
+
+    /// Finds pull requests that the list does not have. A number also selects its pull request.
+    private func searchPullRequests(_ filter: String) async {
+        let result = await HomeFeed(runner: model.runner).searchPullRequests(of: projectPath, filter: filter, author: author)
+        guard !Task.isCancelled else { return }
+        found = (filter, author, result)
+        if PullRequest.number(in: filter) != nil { pullRequest = result.first?.number }
+    }
+
+    /// Fetches and shows the new remote branches too.
+    private func fetchBranches() async {
         guard let project else { return }
-        branches = await model.branches(of: project)
         try? await model.gitSync.fetch(projectPath: project.path)
         branches = await model.branches(of: project)
     }
@@ -178,7 +234,7 @@ struct NewWorktreeView: View {
                 case .existingBranch:
                     try await model.createWorktree(project: project, branch: branch, createBranch: false, baseRef: nil, runtime: runtime)
                 case .pullRequest:
-                    guard let number = pullRequestNumber else { break }
+                    guard let number = pullRequest else { break }
                     try await model.createPullRequestWorktree(project: project, number: number, runtime: runtime)
                 }
             } catch {

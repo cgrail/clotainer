@@ -39,6 +39,48 @@ final class HomeFeedTests: XCTestCase {
                                            "--json", "number,title,createdAt,url,headRefName,author"])
     }
 
+    func testSearchesPullRequestsByNumberOrTextUnderTheNameOfNow() async {
+        let runner = FakeRunner()
+        let json = #"{"number":12,"title":"Add login","createdAt":"2026-12-18T10:00:00Z","url":"https://github.com/new/project1/pull/12","headRefName":"login","author":{"login":"ann"}}"#
+        runner.on(git(["config"]), output: "git@github.com:old/project1.git\n")
+        runner.on(["gh", "pr", "view"], output: json)
+        runner.on(["gh", "repo", "view"], output: "new/project1\n")
+        runner.on(["gh", "pr", "list"], output: "[\(json)]")
+        let feed = HomeFeed(runner: runner)
+
+        let byNumber = await feed.searchPullRequests(of: path, filter: "#12")
+        XCTAssertEqual(byNumber.map(\.number), [12])
+        XCTAssertEqual(Array(runner.calls.last?.prefix(6) ?? []), ["gh", "pr", "view", "12", "--repo", "old/project1"])
+
+        let byText = await feed.searchPullRequests(of: path, filter: "login")
+        XCTAssertEqual(byText.map(\.number), [12])
+        XCTAssertEqual(Array(runner.calls.last?.prefix(9) ?? []),
+                       ["gh", "pr", "list", "--repo", "new/project1", "--limit", "50", "--search", "login"])
+
+        _ = await feed.searchPullRequests(of: path, filter: "login", author: PullRequest.me)
+        XCTAssertTrue(runner.calls.last?.contains("author:@me login") == true)
+    }
+
+    func testPullRequestSearchFindsNothingWithoutGitHub() async {
+        let runner = FakeRunner()
+        runner.on(git(["config"]), output: "https://gitlab.com/me/project1.git\n")
+        let found = await HomeFeed(runner: runner).searchPullRequests(of: path, filter: "login")
+        XCTAssertEqual(found, [])
+        XCTAssertEqual(runner.calls.count, 1)
+    }
+
+    func testTheShortTimeShowsMoreForANewerCommit() throws {
+        func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int) throws -> Date {
+            try XCTUnwrap(Calendar.current.date(from: DateComponents(year: year, month: month, day: day, hour: hour)))
+        }
+        let now = try date(2026, 12, 26, 20)
+        let today = try date(2026, 12, 26, 9), thisYear = try date(2026, 3, 4, 9), older = try date(2024, 3, 4, 9)
+
+        XCTAssertEqual(Age.shortText(of: today, now: now), today.formatted(date: .omitted, time: .shortened))
+        XCTAssertEqual(Age.shortText(of: thisYear, now: now), thisYear.formatted(.dateTime.day().month(.abbreviated)))
+        XCTAssertEqual(Age.shortText(of: older, now: now), older.formatted(.dateTime.month(.abbreviated).year()))
+    }
+
     func testPullRequestsWithAWorktreeAreLeftOut() {
         func pullRequest(_ number: Int, branch: String) -> PullRequest {
             PullRequest(number: number, title: "t", createdAt: .now, url: URL(string: "https://github.com")!,

@@ -3,6 +3,9 @@ import WorkspaceCore
 
 /// Fetches the projects and moves branches forward to their upstream branches.
 extension AppModel {
+    /// How many pull requests **New Worktree** shows first, and how many **Load More** adds.
+    static let pullRequestPage = 50
+
     /// Fetches each project, then counts the commits of each branch against its upstream branch.
     /// With `updatesBranches`, or the setting, it moves each branch forward that has no own commits.
     func fetchAll(updatesBranches: Bool = false) async {
@@ -29,9 +32,11 @@ extension AppModel {
         fetchCount += 1
     }
 
-    /// Reads the open pull requests of the project. Without GitHub, the list is empty.
-    func loadPullRequests(of projectPath: String) async {
-        openPullRequests[projectPath] = await HomeFeed(runner: runner).openPullRequests(of: projectPath, limit: 50) ?? []
+    /// Reads the newest open pull requests of the project, and `more` than it has now. Without GitHub, the list stays.
+    func loadPullRequests(of projectPath: String, more: Int = 0) async {
+        let known = openPullRequests[projectPath] ?? []
+        let limit = max(Self.pullRequestPage, known.count + more)
+        openPullRequests[projectPath] = await HomeFeed(runner: runner).openPullRequests(of: projectPath, limit: limit) ?? known
     }
 
     /// The ways to make a worktree for the project. **Pull Request** needs an open pull request.
@@ -138,5 +143,10 @@ extension AppModel {
               let remote = snapshot?.projects.first(where: { $0.path == projectPath })?.remote else { return }
         let avatars = await CommitAvatars(runner: runner).load(of: remote)
         commitAvatars.merge(avatars) { $1 }
+    }
+
+    /// The picture of the author of `commit`, if the app knows it.
+    func avatar(of commit: Commit) -> URL? {
+        commit.email.flatMap { CommitAvatars.url(email: $0) ?? commitAvatars[$0.lowercased()] }
     }
 }

@@ -55,6 +55,13 @@ extension GitHistory {
         return GitDiff.parseChangedFiles(result.output)
     }
 
+    /// The number of files that `hash` changed, and their lines. For a merge, against its first parent.
+    public func size(of hash: String, in path: String) async throws -> (files: Int, lines: LineCounts) {
+        let result = try await runner.runChecked("git", HostGit.arguments(in: path,
+            ["show"] + Self.diffOptions + ["--shortstat", hash]))
+        return (result.output.firstMatch(of: #/(\d+) file/#).flatMap { Int($0.1) } ?? 0, WorkingChanges.parseShortStat(result.output))
+    }
+
     /// The diff of `file` in `hash`. With `ignoresWhitespace`, lines that differ only in spaces count as equal.
     public func diff(of hash: String, file: ChangedFile, in path: String, ignoresWhitespace: Bool = false) async throws -> [DiffLine] {
         let result = try await runner.runChecked("git", HostGit.arguments(in: path,

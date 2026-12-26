@@ -14,7 +14,8 @@ struct Avatar: View {
                 Image(nsImage: image).resizable()
             } else {
                 Text(name.prefix(1).uppercased()).font(.system(size: size * 0.5, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    // Not `.secondary`: on the selection color, it would be white on white.
+                    .foregroundStyle(Color(nsColor: .secondaryLabelColor))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(.quaternary).background(Color(nsColor: .controlBackgroundColor))
             }

@@ -137,7 +137,7 @@ struct IconBadge: View {
     }
 }
 
-/// The last 5 commits of a branch, as the same graph as in **Git**.
+/// The last 5 commits of a branch, as the same graph as in **Git** and **Live Map**.
 struct HistoryCard: View {
     let branch: String?
     let commits: [Commit]
@@ -154,26 +154,17 @@ struct HistoryCard: View {
             }
             let shown = Array(commits.prefix(OverviewContent.shownCommits))
             let graph = CommitGraph(shown)
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(shown) { commit in
-                    Button { open(commit.id) } label: { row(commit, graph) }.buttonStyle(.plain)
+            if !shown.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    GraphBranchLabel(name: branch ?? "detached")
+                    ForEach(shown) { commit in
+                        Button { open(commit.id) } label: { CommitGraphRow(commit: commit, graph: graph) }.buttonStyle(.plain)
+                            .commitHover(commit, leading: CommitGraphRow.textLeading(graph))
+                    }
                 }
             }
-            // The pictures start at the edge of the card, under its icon.
-            .padding(.leading, -7)
             ShowAllButton(action: showAll)
         }
         .card()
-    }
-
-    private func row(_ commit: Commit, _ graph: CommitGraph) -> some View {
-        var lines = graph.rows[commit.id] ?? .plain
-        // Nothing is above the newest commit here.
-        if commit.id == commits.first?.id { lines.above = [] }
-        return CommitRow(commit: commit)
-            .padding(.vertical, 9)
-            .padding(.leading, CommitGraphView.width(laneCount: graph.laneCount))
-            .background { CommitGraphView(commit: commit, row: lines, emphasized: false) }
-            .contentShape(Rectangle())
     }
 }

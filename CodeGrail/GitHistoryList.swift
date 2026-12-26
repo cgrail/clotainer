@@ -53,13 +53,13 @@ struct GitHistoryList<Actions: View>: View {
     private var list: some View {
         let graph = self.graph
         return GitList(items: shownCommits, selection: revealed, reveals: reveals, loadMore: loadMore) { commit in
-            GitCommitRow(commit: commit, graph: graph.rows[commit.id] ?? .plain, laneCount: graph.laneCount,
-                         selected: selectedHash == commit.id, active: active)
+            row(commit, graph)
                 .onTapGesture {
                     selectedHash = commit.id
                     activate(.history)
                 }
                 .accessibilityAddTraits(selectedHash == commit.id ? [.isButton, .isSelected] : .isButton)
+                .commitHover(commit, leading: 14 + CommitGraphRow.textLeading(graph, showsTime: showsTime))
                 .onGeometryChange(for: CGRect.self) {
                     let frame = $0.frame(in: .global)
                     return CGRect(x: frame.minX, y: 0, width: frame.width, height: 0)
@@ -100,6 +100,17 @@ struct GitHistoryList<Actions: View>: View {
         }
     }
 
+    /// A narrow column leaves its room to the messages.
+    private var showsTime: Bool { listFrame.width >= 320 }
+
+    private func row(_ commit: Commit, _ graph: CommitGraph) -> some View {
+        let selected = commit.id == selectedHash
+        return CommitGraphRow(commit: commit, graph: graph, showsTime: showsTime, showsOneRef: true, emphasized: selected && active)
+            .padding(.leading, 14)
+            .gitSelected(selected, active: active, inset: 3)
+            .contentShape(Rectangle())
+    }
+
     /// The lines need all commits, so a filtered list shows one straight line.
     private var graph: CommitGraph { CommitGraph(filter.isEmpty ? commits : []) }
 
@@ -117,8 +128,7 @@ struct GitHistoryList<Actions: View>: View {
     private func pinnedCopy(_ graph: CommitGraph) -> some View {
         if let pinned, let commit = commits.first(where: { $0.id == selectedHash }) {
             Button { reveals += 1 } label: {
-                GitCommitRow(commit: commit, graph: graph.rows[commit.id] ?? .plain, laneCount: graph.laneCount,
-                             selected: true, active: active)
+                row(commit, graph)
             }
             .buttonStyle(.plain)
             .background(Color(nsColor: .textBackgroundColor))

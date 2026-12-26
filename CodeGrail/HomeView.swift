@@ -171,6 +171,7 @@ struct HomeView: View {
                     Text(commit.subject).fontWeight(.medium).lineLimit(1)
                     Text(commit.author + " · " + Age.text(of: commit.date, now: now)).foregroundStyle(.secondary)
                 }
+                .help("Commit \(commit.shortHash)")
                 .commitMenu(commit)
             }
         }

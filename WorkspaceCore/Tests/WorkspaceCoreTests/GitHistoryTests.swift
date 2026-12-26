@@ -22,6 +22,7 @@ final class GitHistoryTests: XCTestCase {
             Commit(hash: "bbb222", shortHash: "bbb", author: "Bob", date: Date(timeIntervalSince1970: 1_690_000_000),
                    subject: "Initial commit", refs: [], email: "bob@example.com", parents: []),
         ])
+        XCTAssertEqual(commits.map(\.message), ["Add login, with tests\n\nThe form checks the password.\n\nCloses #4", "Initial commit"])
         XCTAssertEqual(Array(runner.calls[0].prefix(3)), ["git", "-C", "/ws/p"])
         XCTAssertTrue(runner.calls[0].contains("--max-count=200"))
     }

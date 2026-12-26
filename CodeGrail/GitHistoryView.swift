@@ -80,6 +80,7 @@ struct GitHistoryView: View {
             }
         }
         .background(Color(nsColor: .textBackgroundColor))
+        .showsCommitDetails(in: path)
         .readsHistory(of: path, model: model, limit: limit, into: $commits, message: $message)
         .task(id: path) {
             // The container can change files at any time.

@@ -54,7 +54,7 @@ struct GitCommitSummary: View {
             Text(commit.subject).font(.title3.bold()).lineLimit(1).help(commit.subject)
             if !commit.body.isEmpty { messageBody }
             HStack(spacing: 12) {
-                GitAuthor(commit: commit)
+                GitAuthor(commit: commit).help(commit.author)
                 Button {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(commit.hash, forType: .string)

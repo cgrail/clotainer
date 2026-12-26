@@ -49,6 +49,15 @@ public enum Age {
         if now.timeIntervalSince(date) < 60 { return "just now" }
         return date.formatted(.relative(presentation: .named))
     }
+
+    /// A short time for a narrow column: the time of today, else the day, or the month and the year of an older year.
+    public static func shortText(of date: Date, now: Date = .now) -> String {
+        let calendar = Calendar.current
+        if calendar.isDate(date, inSameDayAs: now) { return date.formatted(date: .omitted, time: .shortened) }
+        return calendar.isDate(date, equalTo: now, toGranularity: .year)
+            ? date.formatted(.dateTime.day().month(.abbreviated))
+            : date.formatted(.dateTime.month(.abbreviated).year())
+    }
 }
 
 /// What the home page and the page of a project show: the last commits of the main branch,
@@ -98,15 +107,38 @@ public struct HomeFeed: Sendable {
     /// The newest `limit` open pull requests on GitHub, the newest first. Empty when the project is not on GitHub.
     /// `nil` when GitHub does not answer, or the GitHub CLI is missing or not signed in.
     public func openPullRequests(of projectPath: String, limit: Int) async -> [PullRequest]? {
-        guard let remote = try? await runner.run("git", HostGit.arguments(in: projectPath, ["config", "--get", "remote.origin.url"])),
-              let repository = Self.gitHubRepository(remoteURL: remote.output) else { return [] }
-        guard let result = try? await runner.run(GitHubProjects.tool, [
-                "pr", "list", "--repo", repository, "--limit", String(limit),
-                "--json", "number,title,createdAt,url,headRefName,author"]),
+        guard let repository = await gitHubRepository(of: projectPath) else { return [] }
+        return await read(["pr", "list", "--repo", repository, "--limit", String(limit)])
+    }
+
+    /// The pull requests on GitHub that `filter` finds. A number like `12` or `#12` finds only this pull request, also a closed one.
+    /// Another text finds the open ones, at most 50, and only of `author`, if there is one. Empty when GitHub does not answer.
+    public func searchPullRequests(of projectPath: String, filter: String, author: String? = nil) async -> [PullRequest] {
+        guard let repository = await gitHubRepository(of: projectPath) else { return [] }
+        if let number = PullRequest.number(in: filter) {
+            let found: PullRequest? = await read(["pr", "view", String(number), "--repo", repository])
+            return found.map { [$0] } ?? []
+        }
+        // The search finds nothing under the old name of a repository that moved, so it needs the name of now.
+        guard let view = try? await runner.run(GitHubProjects.tool, ["repo", "view", repository, "--json", "nameWithOwner", "--jq", ".nameWithOwner"]),
+              view.succeeded else { return [] }
+        let name = view.output.trimmingCharacters(in: .whitespacesAndNewlines)
+        return await read(["pr", "list", "--repo", name, "--limit", "50", "--search",
+                           [author.map { "author:" + $0 }, filter].compactMap { $0 }.joined(separator: " ")]) ?? []
+    }
+
+    private func gitHubRepository(of projectPath: String) async -> String? {
+        guard let remote = try? await runner.run("git", HostGit.arguments(in: projectPath, ["config", "--get", "remote.origin.url"]))
+        else { return nil }
+        return Self.gitHubRepository(remoteURL: remote.output)
+    }
+
+    private func read<Value: Decodable>(_ arguments: [String]) async -> Value? {
+        guard let result = try? await runner.run(GitHubProjects.tool, arguments + ["--json", "number,title,createdAt,url,headRefName,author"]),
               result.succeeded else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return try? decoder.decode([PullRequest].self, from: Data(result.output.utf8))
+        return try? decoder.decode(Value.self, from: Data(result.output.utf8))
     }
 
     /// The pull requests that no worktree has: neither on its `pr-<number>` branch nor on its own branch.

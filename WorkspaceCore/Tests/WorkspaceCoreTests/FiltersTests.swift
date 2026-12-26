@@ -30,6 +30,42 @@ final class FiltersTests: XCTestCase {
         XCTAssertFalse(commit.matches("Ada"))
     }
 
+    func testFindsPullRequestsByNumberTitleAuthorOrBranch() {
+        let pullRequest = PullRequest(number: 123, title: "Fix the Café menu", createdAt: .now, url: URL(string: "https://github.com")!,
+                                      headRefName: "menu-colors", author: .init(login: "ada"))
+
+        for filter in ["", "12", "#12 ", "cafe", "ADA", "colors"] { XCTAssertTrue(pullRequest.matches(filter), filter) }
+        for filter in ["23", "#3", "login"] { XCTAssertFalse(pullRequest.matches(filter), filter) }
+    }
+
+    func testShowsTheKnownPullRequestsBeforeTheOnesFromGitHub() {
+        func pullRequest(_ number: Int, _ title: String, by author: String = "ada") -> PullRequest {
+            PullRequest(number: number, title: title, createdAt: .distantPast, url: URL(string: "https://github.com")!,
+                        headRefName: "branch", author: .init(login: author))
+        }
+        let menu = pullRequest(9, "Fix the menu"), login = pullRequest(8, "Add login"), old = pullRequest(2, "Old menu")
+
+        XCTAssertEqual(PullRequest.matching("menu", in: [menu, login], found: [old, menu]), [menu, old])
+        XCTAssertEqual(PullRequest.matching("", in: [menu, login], found: []), [menu, login])
+
+        let other = pullRequest(7, "Another menu", by: "Bob")
+        XCTAssertEqual(PullRequest.matching("menu", author: "Bob", in: [menu, other], found: []), [other])
+        XCTAssertEqual(PullRequest.matching("", author: PullRequest.me, in: [menu, other], found: [menu]), [menu])
+        XCTAssertEqual(PullRequest.authors(of: [other, menu, login]), ["ada", "Bob"])
+    }
+
+    func testReadsThePullRequestNumberInAFilter() {
+        XCTAssertEqual(["12", " #12 ", "0", "-3", "12a", "#", ""].map(PullRequest.number), [12, 12, nil, nil, nil, nil, nil])
+    }
+
+    func testFindsBranchesByAPartOfTheName() {
+        let branches = ["feature/Login", "main"]
+
+        XCTAssertEqual(BranchFilter.branches(branches, matching: " "), branches)
+        XCTAssertEqual(BranchFilter.branches(branches, matching: "login"), ["feature/Login"])
+        XCTAssertEqual(BranchFilter.branches(branches, matching: "zzz"), [])
+    }
+
     func testTheSidebarShowsTheNumberOfChangedFiles() {
         XCTAssertNil(WorkingChanges.badge(count: nil))
         XCTAssertNil(WorkingChanges.badge(count: 0))

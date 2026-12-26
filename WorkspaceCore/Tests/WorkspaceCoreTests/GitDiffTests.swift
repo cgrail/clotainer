@@ -22,6 +22,18 @@ final class GitDiffTests: XCTestCase {
         XCTAssertTrue(runner.calls[0].contains("--no-textconv"))
     }
 
+    func testReadsTheSizeOfACommit() async throws {
+        let runner = FakeRunner()
+        runner.on(["git"], output: " 12 files changed, 30 insertions(+), 1 deletion(-)\n")
+
+        let size = try await GitHistory(runner: runner).size(of: "abc", in: "/ws/p")
+
+        XCTAssertEqual(size.files, 12)
+        XCTAssertEqual(size.lines, LineCounts(added: 30, removed: 1))
+        XCTAssertEqual(Array(runner.calls[0].suffix(2)), ["--shortstat", "abc"])
+        XCTAssertTrue(runner.calls[0].contains("--no-ext-diff"))
+    }
+
     func testDiffPassesBothPathsOfARename() async throws {
         let runner = FakeRunner()
         _ = try await GitHistory(runner: runner).diff(of: "abc", file: ChangedFile(status: "R", path: "new.md", oldPath: "old.md"), in: "/ws/p")

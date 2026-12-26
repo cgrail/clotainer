@@ -42,6 +42,7 @@ struct ProjectPage: View {
             sandboxCard
             DiskSpaceCard(projects: [project])
         }
+        .showsCommitDetails(in: project.path)
         .readsHistory(of: project.path, model: model, into: model.overviewCommits(project.path), message: $historyMessage)
     }
 

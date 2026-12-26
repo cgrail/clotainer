@@ -2,8 +2,10 @@
 
 ## 0.4.0
 
+- Hold the pointer over a commit in **Git** or in **Git history** to see its details, like in **Live Map**: the author, the age, the message and the number of changed files and lines.
+- **New Worktree** shows the branches and the open pull requests in a list. Type in the field above the list to filter it. For pull requests, it also searches on GitHub, and a number selects its pull request. **Author** shows only your pull requests or the ones of another person. **Load More** shows older ones. A pull request shows its author, its branch and its age.
 - **Overview** shows **Changed files** only when files are changed. Without them, **Git history** uses the full width. **Show All** is below its last commit.
-- **History** in **Git** is a git graph like **Live Map**: each merged branch has a line with its own color, and each commit shows the picture of its author on GitHub. An author without a picture shows the first letter of the name. **Git history** in **Overview** looks the same.
+- **History** in **Git** is a git graph like **Live Map**: each merged branch has a line with its own color, and each commit shows the picture of its author on GitHub. An author without a picture shows the first letter of the name. A merge shows a check mark. The time is at the left, or the day for older commits. **Git history** in **Overview** looks the same.
 - **Load More** at the end of **History** in **Git** shows 200 older commits.
 - The sidebar shows the 3 largest changed files under each project and worktree, and a line like "+50 other files" for the rest. **Uncommitted changes** in **Git** has the same list. The icon of a file shows if it is changed, new, deleted or renamed. The list updates about a second after a file changes. Click a file to see its changes in **Git**. Lock files, like `package-lock.json`, come after all other files.
 - In the terminal of a **Mac Sandbox**, `cd` alone goes to the folder of the project or worktree. `cd ~` goes to the home folder of the sandbox.

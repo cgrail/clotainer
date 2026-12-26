@@ -29,15 +29,9 @@ struct CommitForm: View {
     private var titleFill: Color { emphasized ? theme.selection : theme.inactiveSelection }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            TimelineDot(color: selected ? theme.selection : .secondary.opacity(0.6), filled: selected, dashed: !selected)
-                .padding(.top, 14)
-            card
-        }
+        card
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        // The dashed line leaves the dot and leads down to the commits.
-        .timelineRail(color: .secondary.opacity(0.3), dashed: true, top: 34)
         // A click anywhere on the row selects the changes. The buttons and the field still work.
         .contentShape(Rectangle())
         .simultaneousGesture(TapGesture().onEnded { if count > 0 { select(nil) } })

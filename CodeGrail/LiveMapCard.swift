@@ -46,8 +46,7 @@ struct LiveMapCard: View {
     private func rows(_ map: LiveMap, mainBranch: String) -> some View {
         let highlighted = map.rows.first { $0.id == hoveredID }
         return VStack(alignment: .leading, spacing: 0) {
-            Label(mainBranch, systemImage: "arrow.triangle.branch").font(.caption).chip()
-                .padding(.leading, LiveMapRow.timeWidth)
+            GraphBranchLabel(name: mainBranch)
             ForEach(Array(map.rows.enumerated()), id: \.element.id) { index, row in
                 LiveMapRow(row: row, laneCount: map.laneCount, isLast: index == map.rows.count - 1,
                            highlighted: highlighted?.pullRequest?.number, color: color(of:))
@@ -60,8 +59,8 @@ struct LiveMapCard: View {
                     .overlay(alignment: index * 2 < map.rows.count ? .bottomLeading : .topLeading) {
                         if row.id == hoveredID {
                             let isBelow = index * 2 < map.rows.count
-                            LiveMapDetails(row: row, now: now)
-                                .padding(.leading, LiveMapRow.timeWidth + LiveMapRow.graphWidth(map.laneCount) + 12)
+                            details(of: row)
+                                .padding(.leading, GraphRow.textLeading(map.laneCount))
                                 // Without a height, the details start at the edge of the row and do not cover it.
                                 .frame(height: 0, alignment: isBelow ? .top : .bottom)
                                 .allowsHitTesting(false)
@@ -72,6 +71,13 @@ struct LiveMapCard: View {
         }
     }
 
+    /// The message of a commit or the text of a pull request.
+    private func details(of row: LiveMap.Row) -> some View {
+        HoverDetails(name: row.person.name, avatar: row.person.avatar, age: Age.text(of: row.date, now: now),
+                     text: row.details.isEmpty ? row.title : row.details, files: row.commit?.files,
+                     lines: row.commit.map { LineCounts(added: $0.additions, removed: $0.deletions) })
+    }
+
     private func color(of pullRequest: Int?) -> Color {
         pullRequest.map { theme.map[$0 % theme.map.count] } ?? .secondary
     }
@@ -79,9 +85,6 @@ struct LiveMapCard: View {
 
 /// One event of the map: its time, its part of the graph and what happened.
 private struct LiveMapRow: View {
-    static let height: CGFloat = 50, timeWidth: CGFloat = 64, laneWidth: CGFloat = 24
-    static func graphWidth(_ laneCount: Int) -> CGFloat { CGFloat(laneCount) * laneWidth + 8 }
-
     let row: LiveMap.Row
     let laneCount: Int
     let isLast: Bool
@@ -90,35 +93,17 @@ private struct LiveMapRow: View {
     let color: (Int?) -> Color
 
     var body: some View {
+        let tint = color(row.pullRequest?.number)
+        let meetsMain = row.event == .open || row.event == .merged
         Button {
             if let url = row.url, url.scheme == "https" { NSWorkspace.shared.open(url) }
         } label: {
-            HStack(spacing: 0) {
-                Text(row.date.formatted(date: .omitted, time: .shortened))
-                    .font(.callout.monospacedDigit()).foregroundStyle(.secondary)
-                    .frame(width: Self.timeWidth, alignment: .leading)
-                graph.frame(width: Self.graphWidth(laneCount), height: Self.height)
-                HStack(spacing: 10) {
-                    if row.event == .open { Avatar(name: row.person.name, url: row.person.avatar, size: 30) }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(row.title).fontWeight(.medium).lineLimit(1)
-                        HStack(spacing: 6) {
-                            Text(row.person.name).foregroundStyle(.secondary)
-                            if let pullRequest = row.pullRequest {
-                                Text(row.commit == nil ? "#\(String(pullRequest.number))" : pullRequest.title).lineLimit(1)
-                                    .foregroundStyle(color(pullRequest.number))
-                                    .padding(.horizontal, 6).padding(.vertical, 1)
-                                    .background(color(pullRequest.number).opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
-                            }
-                        }
-                        .font(.callout)
-                    }
-                    Spacer(minLength: 12)
-                    Label(status.text, systemImage: status.icon).font(.callout).foregroundStyle(.secondary).fixedSize()
-                }
-                .padding(.leading, 12).padding(.trailing, 8)
-            }
-            .contentShape(Rectangle())
+            GraphRow(time: row.date.formatted(date: .omitted, time: .shortened), lines: lines, laneCount: laneCount,
+                     node: node(tint), nodeLane: meetsMain ? 0 : row.lane, title: row.title, name: row.person.name, avatar: row.person.avatar,
+                     tags: row.pullRequest.map {
+                         [GraphTag(text: row.commit == nil ? "#\(String($0.number))" : $0.title, color: tint)]
+                     } ?? [],
+                     pointer: row.event == .open ? tint : nil, status: status)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(row.title), \(row.person.name), \(status.text)")
@@ -135,83 +120,24 @@ private struct LiveMapRow: View {
         }
     }
 
-    private func x(_ lane: Int) -> CGFloat { CGFloat(lane) * Self.laneWidth + Self.laneWidth / 2 }
-
-    private var graph: some View {
-        let meetsMain = row.event == .open || row.event == .merged
-        let tint = color(row.pullRequest?.number)
-        return Canvas { context, size in
-            let middle = size.height / 2
-            let main = Path { $0.move(to: CGPoint(x: x(0), y: 0)); $0.addLine(to: CGPoint(x: x(0), y: isLast ? middle : size.height)) }
-            context.stroke(main, with: .color(.primary.opacity(0.6)), lineWidth: 2)
-            for strand in row.strands {
-                var line = context
-                if let highlighted, highlighted != strand.pullRequest { line.opacity = 0.25 }
-                draw(strand, middle: middle, height: size.height, in: line)
-            }
-            if row.event == .open {
-                let path = Path { $0.move(to: CGPoint(x: x(0), y: middle)); $0.addLine(to: CGPoint(x: size.width + 8, y: middle)) }
-                context.stroke(path, with: .color(tint.opacity(0.5)), lineWidth: 1.5)
-            }
-        }
-        .overlay {
-            node(tint).position(x: x(meetsMain ? 0 : row.lane), y: Self.height / 2)
-        }
-    }
-
-    /// The line of a pull request, with a round corner where it meets the main branch.
-    private func draw(_ strand: LiveMap.Strand, middle: CGFloat, height: CGFloat, in context: GraphicsContext) {
-        let x = x(strand.lane)
-        for (style, end) in [(strand.above, CGFloat(0)), (strand.below, height)] where style != .none {
-            let path = Path.lane(from: CGPoint(x: x, y: end), to: CGPoint(x: strand.joinsMain ? self.x(0) : x, y: middle))
-            context.stroke(path, with: .color(color(strand.pullRequest)),
-                           style: StrokeStyle(lineWidth: 2, dash: style == .dashed ? [4, 4] : []))
-        }
-    }
-
-    @ViewBuilder private func node(_ tint: Color) -> some View {
-        let background = Color(nsColor: .controlBackgroundColor)
+    private func node(_ tint: Color) -> GraphNode {
         switch row.event {
-        case .pushed:
-            Avatar(name: row.person.name, url: row.person.avatar, size: 20).padding(2).background(tint, in: Circle())
-        case .open, .started:
-            Circle().fill(background).overlay { Circle().strokeBorder(tint, lineWidth: 2.5) }.frame(width: 12, height: 12)
-        case .merged, .closed:
-            Image(systemName: row.event == .merged ? "checkmark.circle.fill" : "xmark.circle.fill").font(.system(size: 18))
-                .foregroundStyle(background, row.event == .merged ? Color.primary : tint)
+        case .pushed: .person(color: tint)
+        case .open, .started: .ring(color: tint)
+        case .merged: .merged
+        case .closed: .closed(color: tint)
         }
     }
-}
 
-/// The message of a commit or the text of a pull request, while the pointer is on its row.
-private struct LiveMapDetails: View {
-    @Environment(\.theme) private var theme
-    let row: LiveMap.Row
-    let now: Date
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Avatar(name: row.person.name, url: row.person.avatar, size: 24)
-                Text(row.person.name).fontWeight(.medium)
-                Text(Age.text(of: row.date, now: now)).foregroundStyle(.secondary)
-            }
-            Text(row.details.isEmpty ? row.title : row.details).lineLimit(6).fixedSize(horizontal: false, vertical: true)
-            if let commit = row.commit {
-                Divider()
-                HStack(spacing: 8) {
-                    if let files = commit.files { Text(files == 1 ? "1 file changed" : "\(files) files changed").foregroundStyle(.secondary) }
-                    Text("+\(commit.additions)").foregroundStyle(theme.added)
-                    Text("−\(commit.deletions)").foregroundStyle(theme.removed)
-                }
-                .monospacedDigit()
+    /// The main branch, then the lines of the pull requests over it.
+    private var lines: [GraphLine] {
+        let main = (isLast ? [VerticalEdge.top] : [.top, .bottom]).map { GraphLine(lane: 0, edge: $0, end: 0, color: .primary.opacity(0.6)) }
+        return main + row.strands.flatMap { strand in
+            let isPale = highlighted != nil && highlighted != strand.pullRequest
+            return [(strand.above, VerticalEdge.top), (strand.below, .bottom)].filter { $0.0 != .none }.map { style, edge in
+                GraphLine(lane: strand.lane, edge: edge, end: strand.joinsMain ? 0 : strand.lane,
+                          color: color(strand.pullRequest).opacity(isPale ? 0.25 : 1), dashed: style == .dashed)
             }
         }
-        .font(.callout)
-        .padding(12)
-        .frame(width: 340, alignment: .leading)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.separator))
-        .shadow(color: .black.opacity(0.15), radius: 10, y: 3)
     }
 }

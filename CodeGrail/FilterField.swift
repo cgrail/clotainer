@@ -11,7 +11,10 @@ struct FilterField: View {
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-            TextField(prompt, text: $text)
+            // In a form, the title is a label before the field and the text is at the right.
+            TextField(prompt, text: $text, prompt: Text(prompt))
+                .labelsHidden()
+                .multilineTextAlignment(.leading)
                 .textFieldStyle(.plain)
                 .focused($focused)
                 .onChange(of: focusRequests) { focused = true }

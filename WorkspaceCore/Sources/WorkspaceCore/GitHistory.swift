@@ -17,6 +17,8 @@ public struct Commit: Codable, Equatable, Identifiable, Sendable {
     public var parents: [String]?
 
     public var id: String { hash }
+    /// The subject and the other lines, like git shows them.
+    public var message: String { body.isEmpty ? subject : subject + "\n\n" + body }
 }
 
 /// Reads the history of a worktree with git on the Mac.

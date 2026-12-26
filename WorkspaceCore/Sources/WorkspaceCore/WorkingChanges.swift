@@ -131,4 +131,9 @@ public struct WorkingChanges: Sendable {
 public struct LineCounts: Equatable, Sendable {
     public var added: Int
     public var removed: Int
+
+    public init(added: Int, removed: Int) {
+        self.added = added
+        self.removed = removed
+    }
 }
