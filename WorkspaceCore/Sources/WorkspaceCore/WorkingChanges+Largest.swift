@@ -4,7 +4,7 @@ import Foundation
 extension WorkingChanges {
     /// The most files that a row in the sidebar names.
     static let largestLimit = 3
-    // shortcut: only the first 300 new files count their lines, because the sidebar asks every 10 seconds. Cache the counts if people miss a file.
+    // shortcut: only the first 300 new files count their lines, because the sidebar asks after each change of a file. Cache the counts if people miss a file.
     static let newFileLimit = 300
 
     /// The files with the most added and removed lines. A binary file has no lines.

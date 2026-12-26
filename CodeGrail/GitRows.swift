@@ -127,10 +127,7 @@ struct ChangedFileRow: View {
             .help(file.oldPath.map { "Renamed from " + $0 } ?? file.path)
             Spacer(minLength: 0)
             if inGit {
-                Image(systemName: status.icon)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(prominence == .increased ? theme.onSelection : status.tint)
-                    .accessibilityLabel(file.statusName).help(file.statusName)
+                FileStatusIcon(file: file, size: 14).help(file.statusName)
             } else {
                 let tint = prominence == .increased ? Color.white : color(file)
                 Text(file.statusName)
@@ -165,6 +162,29 @@ struct ChangedFileRow: View {
         }
     }
 
+    private func color(_ file: ChangedFile) -> Color {
+        switch file.status {
+        case "A", "?": theme.added
+        case "D", "U": theme.removed
+        default: theme.renamed
+        }
+    }
+}
+
+/// What changed in a file, as a colored icon in **Git** and in the sidebar.
+struct FileStatusIcon: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.backgroundProminence) private var prominence
+    let file: ChangedFile
+    let size: CGFloat
+
+    var body: some View {
+        Image(systemName: status.icon)
+            .font(.system(size: size, weight: .semibold))
+            .foregroundStyle(prominence == .increased ? theme.onSelection : status.tint)
+            .accessibilityLabel(file.statusName)
+    }
+
     private var status: (icon: String, tint: Color) {
         switch file.status {
         case "A": ("plus.square", theme.added)
@@ -174,14 +194,6 @@ struct ChangedFileRow: View {
         case "C": ("plus.square.on.square", theme.added)
         case "R": ("arrow.right.square", theme.renamed)
         default: ("dot.square", theme.modified)
-        }
-    }
-
-    private func color(_ file: ChangedFile) -> Color {
-        switch file.status {
-        case "A", "?": theme.added
-        case "D", "U": theme.removed
-        default: theme.renamed
         }
     }
 }

@@ -2,7 +2,7 @@
 
 ## 0.4.0
 
-- The sidebar shows the 3 largest changed files under each project and worktree, and a line like "+50 other files" for the rest. Click a file to see its changes in **Git**. Lock files, like `package-lock.json`, come after all other files.
+- The sidebar shows the 3 largest changed files under each project and worktree, and a line like "+50 other files" for the rest. The icon of a file shows if it is changed, new, deleted or renamed. The list updates about a second after a file changes. Click a file to see its changes in **Git**. Lock files, like `package-lock.json`, come after all other files.
 - In the terminal of a **Mac Sandbox**, `cd` alone goes to the folder of the project or worktree. `cd ~` goes to the home folder of the sandbox.
 - The prompt in the terminal of a **Mac Sandbox** says `sandbox` and shows the path from the folder, like `sandbox my-app/src`.
 - Claude Code in a **Mac Sandbox** uses the same sign-in, settings and history as in the containers. If you did not sign in there, a bar in **Terminal** tells you to sign in one time for all.

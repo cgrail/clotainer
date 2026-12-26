@@ -12,11 +12,11 @@ private struct SidebarChanges: View {
         if count > 0 {
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(files) { file in
-                    button((file.path as NSString).lastPathComponent, icon: "doc", file: file.id)
+                    button((file.path as NSString).lastPathComponent, file: file)
                         .help("\(file.path) (\(file.statusName)). Click to show its changes in Git.")
                 }
                 if let others = WorkingChanges.othersTitle(count: count, named: files.count) {
-                    button(others, icon: "ellipsis", file: nil).help("Show all changed files in Git")
+                    button(others, file: nil).help("Show all changed files in Git")
                 }
             }
             .font(.caption)
@@ -24,10 +24,17 @@ private struct SidebarChanges: View {
         }
     }
 
-    private func button(_ title: String, icon: String, file: ChangedFile.ID?) -> some View {
-        Button { model.showChanges(of: target, file: file) } label: {
+    private func button(_ title: String, file: ChangedFile?) -> some View {
+        Button { model.showChanges(of: target, file: file?.id) } label: {
             HStack(spacing: 4) {
-                Image(systemName: icon).imageScale(.small).frame(width: 12).accessibilityHidden(true)
+                Group {
+                    if let file {
+                        FileStatusIcon(file: file, size: 10)
+                    } else {
+                        Image(systemName: "ellipsis").imageScale(.small).accessibilityHidden(true)
+                    }
+                }
+                .frame(width: 12)
                 Text(title).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
             }

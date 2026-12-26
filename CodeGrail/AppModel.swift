@@ -15,7 +15,7 @@ final class AppModel {
     var branchSyncs: [String: BranchSync] = [:]
     /// The open pull requests of each project on GitHub, by project path, from the last fetch.
     var openPullRequests: [String: [PullRequest]] = [:]
-    /// The number of changed files that are not committed, by target path. `watchChangedFiles` fills it.
+    /// The number of changed files that are not committed, by target path. `noteChanges` fills it.
     var changedFileCounts: [String: Int] = [:]
     /// The largest of these files, by target path. The sidebar names them.
     var largestChanges: [String: [ChangedFile]] = [:]
@@ -116,6 +116,10 @@ final class AppModel {
     /// The last stop or delete of each editor, by path. The next start waits for it, because it uses the same container name.
     @ObservationIgnored var stops: [String: Task<Void, Never>] = [:]
     @ObservationIgnored var isFetching = false
+    /// See `watchWorkspace` and `readChangedFiles`.
+    @ObservationIgnored var workspaceWatcher: FolderWatcher?
+    @ObservationIgnored var foldersToRead: Set<String> = []
+    @ObservationIgnored var readsChangedFiles = false
     /// Counts the fetches of all projects that ended, so that **Home** reads its lists again.
     var fetchCount = 0
 
@@ -177,6 +181,7 @@ final class AppModel {
             let scanned = try await WorkspaceScanner(runner: runner).scan(rootPath: root)
             snapshot = scanned
             updateSnapshot()
+            watchWorkspace()
             overviews.keep(scanned.projects)
             // The scanner uses the parent folder when the user selected a project folder.
             if scanned.rootPath != root { settings.workspaceRootPath = scanned.rootPath }

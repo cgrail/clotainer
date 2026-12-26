@@ -76,20 +76,46 @@ extension AppModel {
         branchSyncs[target.path] = await gitSync.status(of: target)
     }
 
-    /// Counts the changed files of each target every 10 seconds, because the container can change files at any time.
+    /// Reads the changed files of the folders of the last scan now, and again when a file in the workspace folder changes.
+    func watchWorkspace() {
+        guard let snapshot else { return }
+        if workspaceWatcher?.path != snapshot.rootPath {
+            workspaceWatcher = FolderWatcher(path: snapshot.rootPath) { [weak self] paths in
+                Task { @MainActor in
+                    guard let self, let folders = self.snapshot?.folders(changedBy: paths) else { return }
+                    await self.readChangedFiles(of: folders)
+                }
+            }
+        }
+        Task { await readChangedFiles(of: Set(snapshot.folderPaths)) }
+    }
+
+    /// Reads the changed files of all folders every 10 seconds too, because macOS can leave out reports,
+    /// and a worktree can be outside the workspace folder.
     func watchChangedFiles() {
         Task { [weak self] in
             while true {
-                await self?.countChangedFiles()
+                if let self { await self.readChangedFiles(of: Set(self.snapshot?.folderPaths ?? [])) }
                 try? await Task.sleep(for: .seconds(10))
             }
         }
     }
 
-    private func countChangedFiles() async {
+    /// Reads the folders at the same time. A folder that changes during a read waits for the next one, so an old result never wins.
+    private func readChangedFiles(of folders: Set<String>) async {
+        foldersToRead.formUnion(folders)
+        guard !readsChangedFiles else { return }
+        readsChangedFiles = true
+        defer { readsChangedFiles = false }
         let changes = WorkingChanges(runner: runner)
-        for target in (snapshot?.projects ?? []).flatMap({ [$0.mainCheckout] + $0.worktrees }) {
-            await noteChanges(try? await changes.files(in: target.path), in: target.path)
+        while !foldersToRead.isEmpty {
+            let paths = foldersToRead
+            foldersToRead = []
+            await withTaskGroup(of: Void.self) { group in
+                for path in paths {
+                    group.addTask { await self.noteChanges(try? await changes.files(in: path), in: path) }
+                }
+            }
         }
     }
 
