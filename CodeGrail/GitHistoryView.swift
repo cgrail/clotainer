@@ -151,7 +151,10 @@ struct GitHistoryView: View {
     private var timeline: some View {
         VStack(spacing: 0) {
             CommitForm(path: path, files: workingFiles, lines: workingLines, selected: showsChanges,
-                       active: activePane == .history, select: { selectedHash = WorkingChanges.id }) { await reload() }
+                       active: activePane == .history, select: { file in
+                           selectedHash = WorkingChanges.id
+                           if let file { selectedFile = file }
+                       }) { await reload() }
                 .id(path)
             GitHistoryList(commits: commits, message: message, selectedHash: $selectedHash,
                            revealed: showsChanges ? nil : selectedHash, hasChanges: !workingFiles.isEmpty,

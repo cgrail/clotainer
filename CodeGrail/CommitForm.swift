@@ -12,8 +12,8 @@ struct CommitForm: View {
     let selected: Bool
     /// `false` while **Changed files** has the keyboard focus. Then the selected title is gray, like in a Finder column without it.
     let active: Bool
-    /// Shows the changes in **Changed files** and the diff.
-    let select: () -> Void
+    /// Shows the changes in **Changed files** and the diff of a file. `nil` keeps the selected file.
+    let select: (ChangedFile.ID?) -> Void
     let onCommit: () async -> Void
     @State private var message = ""
     @State private var isWorking = false
@@ -40,7 +40,7 @@ struct CommitForm: View {
         .timelineRail(color: .secondary.opacity(0.3), dashed: true, top: 34)
         // A click anywhere on the row selects the changes. The buttons and the field still work.
         .contentShape(Rectangle())
-        .simultaneousGesture(TapGesture().onEnded { if count > 0 { select() } })
+        .simultaneousGesture(TapGesture().onEnded { if count > 0 { select(nil) } })
     }
 
     private var card: some View {
@@ -82,11 +82,12 @@ struct CommitForm: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 10) {
+            LargestChanges(path: path, show: select).font(.callout)
             TextField("Commit message", text: $message, axis: .vertical)
                 .lineLimit(expanded ? 12...30 : 3...6)
                 .textFieldStyle(.roundedBorder)
                 .focused($typing)
-                .onChange(of: typing) { if typing { select() } }
+                .onChange(of: typing) { if typing { select(nil) } }
             HStack {
                 Button("Write with Claude", systemImage: "sparkles") { work { message = try await suggestion() } }
                     .help("Claude Code on the Mac writes a message from the diff")

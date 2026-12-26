@@ -1,14 +1,16 @@
 import SwiftUI
 import WorkspaceCore
 
-/// The largest changed files of a folder under its row in the sidebar. A click opens **Git** with the file.
-private struct SidebarChanges: View {
+/// The largest changed files of the folder in `path`, in the sidebar and in **Uncommitted changes**.
+struct LargestChanges: View {
     @Environment(AppModel.self) private var model
-    let target: EditorTarget
+    let path: String
+    /// Shows a file in **Git**, or all changed files with `nil`.
+    let show: (ChangedFile.ID?) -> Void
 
     var body: some View {
-        let count = model.changedFileCounts[target.path] ?? 0
-        let files = model.largestChanges[target.path] ?? []
+        let count = model.changedFileCounts[path] ?? 0
+        let files = model.largestChanges[path] ?? []
         if count > 0 {
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(files) { file in
@@ -19,13 +21,12 @@ private struct SidebarChanges: View {
                     button(others, file: nil).help("Show all changed files in Git")
                 }
             }
-            .font(.caption)
             .foregroundStyle(.secondary)
         }
     }
 
     private func button(_ title: String, file: ChangedFile?) -> some View {
-        Button { model.showChanges(of: target, file: file?.id) } label: {
+        Button { show(file?.id) } label: {
             HStack(spacing: 4) {
                 Group {
                     if let file {
@@ -44,12 +45,22 @@ private struct SidebarChanges: View {
     }
 }
 
-extension View {
-    /// Shows the largest changed files of `target` under the row.
-    func sidebarChanges(of target: EditorTarget?) -> some View {
+/// Shows the largest changed files of `target` under its row in the sidebar.
+private struct SidebarChanges: ViewModifier {
+    @Environment(AppModel.self) private var model
+    let target: EditorTarget?
+
+    func body(content: Content) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            self
-            if let target { SidebarChanges(target: target).padding(.leading, 24) }
+            content
+            if let target {
+                LargestChanges(path: target.path) { model.showChanges(of: target, file: $0) }
+                    .font(.caption).padding(.leading, 24)
+            }
         }
     }
+}
+
+extension View {
+    func sidebarChanges(of target: EditorTarget?) -> some View { modifier(SidebarChanges(target: target)) }
 }
