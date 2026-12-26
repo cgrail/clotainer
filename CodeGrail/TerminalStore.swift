@@ -54,7 +54,7 @@ final class TerminalStore {
         WorkView.shown(picked: pickedViews[path], default: defaultView, isProject: false, hidden: hiddenViews())
     }
 
-    /// Consumed once by Git when a row in Overview opens it.
+    /// Consumed once by Git when a row in Overview or in the sidebar opens it.
     var gitSelection: [String: (commit: String, file: String?)] = [:]
 
     func showGit(path: String, commit: String?, file: String? = nil) {

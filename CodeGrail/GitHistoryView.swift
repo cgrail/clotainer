@@ -80,23 +80,16 @@ struct GitHistoryView: View {
         .background(Color(nsColor: .textBackgroundColor))
         .readsHistory(of: path, runner: model.runner, into: $commits, message: $message)
         .task(id: path) {
-            var request = model.terminals.gitSelection.removeValue(forKey: path)
             // The container can change files at any time.
             while !Task.isCancelled {
                 await readChanges()
-                if let selection = request {
-                    request = nil
-                    if selection.commit == WorkingChanges.id {
-                        if !workingFiles.isEmpty {
-                            selectedHash = WorkingChanges.id
-                            selectedFile = workingFiles.first { $0.id == selection.file }?.id
-                        }
-                    } else {
-                        selectedHash = selection.commit
-                    }
-                }
+                showRequest()
                 try? await Task.sleep(for: .seconds(5))
             }
+        }
+        // A click in the sidebar can ask for a file while Git already shows.
+        .onChange(of: model.terminals.gitSelection[path] != nil) { _, isRequested in
+            if isRequested { Task { await readChanges(); showRequest() } }
         }
         .onChange(of: commits) { keepSelection() }
         .onChange(of: workingFiles) {
@@ -236,6 +229,15 @@ struct GitHistoryView: View {
         return true
     }
 
+    /// Selects the commit or the changed file that another view asked for with `TerminalStore.showGit`.
+    private func showRequest() {
+        guard let request = model.terminals.gitSelection.removeValue(forKey: path) else { return }
+        guard request.commit == WorkingChanges.id else { return selectedHash = request.commit }
+        guard !workingFiles.isEmpty else { return }
+        selectedHash = WorkingChanges.id
+        selectedFile = (workingFiles.first { $0.id == request.file } ?? workingFiles.first)?.id
+    }
+
     /// Selects the first commit when the selected row is gone.
     private func keepSelection() {
         let exists = showsChanges ? !workingFiles.isEmpty : commits.contains(where: { $0.id == selectedHash })
@@ -258,7 +260,7 @@ struct GitHistoryView: View {
         let changes = WorkingChanges(runner: model.runner)
         workingFiles = (try? await changes.files(in: path)) ?? []
         // So that the number at the top of the window changes with a commit at once.
-        model.changedFileCounts[path] = workingFiles.count
+        await model.noteChanges(workingFiles, in: path)
         workingLines = try? await changes.lineCounts(in: path)
         if let target = model.snapshot?.target(withPath: path) { await model.refreshSync(of: target) }
     }

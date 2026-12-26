@@ -216,6 +216,7 @@ struct SidebarView: View {
                 .help("Add a worktree or delete the project")
             }
         }
+        .sidebarChanges(of: deletion == nil ? project.onlyFolder : nil)
         .padding(.top, 8)
         .tag(project.selection as String?)
         .contextMenu {
@@ -251,6 +252,7 @@ struct SidebarView: View {
             Spacer()
             SidebarStatus(target: target)
         }
+        .sidebarChanges(of: target)
         .tag(target.path as String?)
         .contextMenu {
             if model.deletions[target.projectPath] == nil { SidebarFolderActions(target: target) }

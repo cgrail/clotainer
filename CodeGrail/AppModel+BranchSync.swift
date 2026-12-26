@@ -89,7 +89,20 @@ extension AppModel {
     private func countChangedFiles() async {
         let changes = WorkingChanges(runner: runner)
         for target in (snapshot?.projects ?? []).flatMap({ [$0.mainCheckout] + $0.worktrees }) {
-            changedFileCounts[target.path] = (try? await changes.files(in: target.path))?.count
+            await noteChanges(try? await changes.files(in: target.path), in: target.path)
         }
+    }
+
+    /// Keeps the number of the changed files and the largest ones for the sidebar. `nil` when git failed.
+    func noteChanges(_ files: [ChangedFile]?, in path: String) async {
+        let largest = try? await WorkingChanges(runner: runner).largest(of: files ?? [], in: path)
+        changedFileCounts[path] = files?.count
+        largestChanges[path] = largest
+    }
+
+    /// Selects the folder and shows its changes in **Git**, with `file` or else the first file.
+    func showChanges(of target: EditorTarget, file: ChangedFile.ID?) {
+        selectedPath = target.path
+        terminals.showGit(path: target.path, commit: WorkingChanges.id, file: file)
     }
 }
