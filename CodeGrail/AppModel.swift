@@ -19,6 +19,8 @@ final class AppModel {
     var changedFileCounts: [String: Int] = [:]
     /// The largest of these files, by target path. The sidebar names them.
     var largestChanges: [String: [ChangedFile]] = [:]
+    /// The pictures of commit authors on GitHub, by email. **Git** loads them.
+    var commitAvatars: [String: URL] = [:]
     /// The step of each project that the app deletes now, by project path. The sidebar shows it.
     var deletions: [String: String] = [:]
     var selectedPath: String? {

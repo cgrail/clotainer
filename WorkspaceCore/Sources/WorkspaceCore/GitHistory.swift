@@ -11,6 +11,10 @@ public struct Commit: Codable, Equatable, Identifiable, Sendable {
     public let refs: [String]
     /// The lines of the message after the subject. Empty when the message has one line.
     public var body = ""
+    /// The email of the author. `nil` in lists that an older version of the app saved, like `parents`.
+    public var email: String?
+    /// The commits before this one. A merge has two or more, the branch that got the merge first.
+    public var parents: [String]?
 
     public var id: String { hash }
 }
@@ -29,7 +33,7 @@ public struct GitHistory: Sendable {
 
     /// The last `limit` commits of `revision` in `path`, the newest first.
     public func commits(in path: String, limit: Int = 200, of revision: String = "HEAD") async throws -> [Commit] {
-        let format = ["%H", "%h", "%an", "%at", "%s", "%D", "%b"].joined(separator: Self.separator) + Self.terminator
+        let format = ["%H", "%h", "%an", "%at", "%s", "%D", "%ae", "%P", "%b"].joined(separator: Self.separator) + Self.terminator
         let result = try await runner.runChecked("git", HostGit.arguments(in: path, [
             "log", "--max-count=\(limit)", "--format=" + format, revision]))
         return Self.parse(result.output)
@@ -38,13 +42,14 @@ public struct GitHistory: Sendable {
     static func parse(_ output: String) -> [Commit] {
         output.components(separatedBy: terminator).compactMap { record in
             let fields = record.trimmingCharacters(in: .newlines).components(separatedBy: separator)
-            guard fields.count == 7, let seconds = TimeInterval(fields[3]) else { return nil }
+            guard fields.count == 9, let seconds = TimeInterval(fields[3]) else { return nil }
             let refs = fields[5].components(separatedBy: ", ")
                 .map { $0.replacingOccurrences(of: "HEAD -> ", with: "").replacingOccurrences(of: "tag: ", with: "") }
                 .filter { !$0.isEmpty && $0 != "HEAD" }
             return Commit(hash: fields[0], shortHash: fields[1], author: fields[2],
                           date: Date(timeIntervalSince1970: seconds), subject: fields[4], refs: refs,
-                          body: fields[6].trimmingCharacters(in: .whitespacesAndNewlines))
+                          body: fields[8].trimmingCharacters(in: .whitespacesAndNewlines),
+                          email: fields[6], parents: fields[7].split(separator: " ").map(String.init))
         }
     }
 }

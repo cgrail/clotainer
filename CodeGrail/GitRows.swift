@@ -22,6 +22,8 @@ struct GitAuthor: View {
 struct GitCommitRow: View {
     @Environment(\.theme) private var theme
     let commit: Commit
+    let graph: CommitGraph.Row
+    let laneCount: Int
     let selected: Bool
     /// `true` while **History** has the keyboard focus.
     var active = true
@@ -29,16 +31,13 @@ struct GitCommitRow: View {
     private var emphasized: Bool { selected && active }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            TimelineDot(color: emphasized ? theme.onSelection : selected ? theme.selection : .secondary.opacity(0.6), filled: selected)
-                .padding(.top, 3)
-            content
-        }
+        content
         .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, 9)
-        .padding(.horizontal, 14)
+        .padding(.leading, CommitGraphView.width(laneCount: laneCount))
+        .padding(.trailing, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .timelineRail(color: .secondary.opacity(0.3))
+        .background { CommitGraphView(commit: commit, row: graph, emphasized: emphasized) }
         .gitSelected(selected, active: active, inset: 3)
         .contentShape(Rectangle())
         .commitMenu(commit)

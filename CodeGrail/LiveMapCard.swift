@@ -37,7 +37,7 @@ struct LiveMapCard: View {
 
     private func people(_ people: [LiveRepository.Person]) -> some View {
         HStack(spacing: 8) {
-            HStack(spacing: -6) { ForEach(people.prefix(5), id: \.self) { Avatar(person: $0, size: 20) } }
+            HStack(spacing: -6) { ForEach(people.prefix(5), id: \.self) { Avatar(name: $0.name, url: $0.avatar, size: 20) } }
             Text(people.count == 1 ? "1 person today" : "\(people.count) people today").foregroundStyle(.secondary)
         }
         .help(people.map(\.name).formatted())
@@ -99,7 +99,7 @@ private struct LiveMapRow: View {
                     .frame(width: Self.timeWidth, alignment: .leading)
                 graph.frame(width: Self.graphWidth(laneCount), height: Self.height)
                 HStack(spacing: 10) {
-                    if row.event == .open { Avatar(person: row.person, size: 30) }
+                    if row.event == .open { Avatar(name: row.person.name, url: row.person.avatar, size: 30) }
                     VStack(alignment: .leading, spacing: 3) {
                         Text(row.title).fontWeight(.medium).lineLimit(1)
                         HStack(spacing: 6) {
@@ -161,17 +161,9 @@ private struct LiveMapRow: View {
 
     /// The line of a pull request, with a round corner where it meets the main branch.
     private func draw(_ strand: LiveMap.Strand, middle: CGFloat, height: CGFloat, in context: GraphicsContext) {
-        let x = x(strand.lane), corner: CGFloat = 8
+        let x = x(strand.lane)
         for (style, end) in [(strand.above, CGFloat(0)), (strand.below, height)] where style != .none {
-            let path = Path { path in
-                path.move(to: CGPoint(x: x, y: end))
-                if strand.joinsMain {
-                    path.addArc(tangent1End: CGPoint(x: x, y: middle), tangent2End: CGPoint(x: self.x(0), y: middle), radius: corner)
-                    path.addLine(to: CGPoint(x: self.x(0), y: middle))
-                } else {
-                    path.addLine(to: CGPoint(x: x, y: middle))
-                }
-            }
+            let path = Path.lane(from: CGPoint(x: x, y: end), to: CGPoint(x: strand.joinsMain ? self.x(0) : x, y: middle))
             context.stroke(path, with: .color(color(strand.pullRequest)),
                            style: StrokeStyle(lineWidth: 2, dash: style == .dashed ? [4, 4] : []))
         }
@@ -181,7 +173,7 @@ private struct LiveMapRow: View {
         let background = Color(nsColor: .controlBackgroundColor)
         switch row.event {
         case .pushed:
-            Avatar(person: row.person, size: 20).padding(2).background(tint, in: Circle())
+            Avatar(name: row.person.name, url: row.person.avatar, size: 20).padding(2).background(tint, in: Circle())
         case .open, .started:
             Circle().fill(background).overlay { Circle().strokeBorder(tint, lineWidth: 2.5) }.frame(width: 12, height: 12)
         case .merged, .closed:
@@ -200,7 +192,7 @@ private struct LiveMapDetails: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Avatar(person: row.person, size: 24)
+                Avatar(name: row.person.name, url: row.person.avatar, size: 24)
                 Text(row.person.name).fontWeight(.medium)
                 Text(Age.text(of: row.date, now: now)).foregroundStyle(.secondary)
             }
@@ -221,23 +213,5 @@ private struct LiveMapDetails: View {
         .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.separator))
         .shadow(color: .black.opacity(0.15), radius: 10, y: 3)
-    }
-}
-
-/// The picture of a person on GitHub, or the first letter of the name.
-private struct Avatar: View {
-    let person: LiveRepository.Person
-    let size: CGFloat
-
-    var body: some View {
-        AsyncImage(url: person.avatar) { $0.resizable() } placeholder: {
-            Text(person.name.prefix(1).uppercased()).font(.system(size: size * 0.5, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.quaternary).background(Color(nsColor: .controlBackgroundColor))
-        }
-        .frame(width: size, height: size)
-        .clipShape(Circle())
-        .accessibilityHidden(true)
     }
 }

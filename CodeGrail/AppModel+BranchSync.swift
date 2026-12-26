@@ -131,4 +131,12 @@ extension AppModel {
         selectedPath = target.path
         terminals.showGit(path: target.path, commit: WorkingChanges.id, file: file)
     }
+
+    /// Reads the pictures of the authors in the project of the folder in `path`, if it is on GitHub.
+    func loadCommitAvatars(path: String) async {
+        guard let projectPath = snapshot?.target(withPath: path)?.projectPath,
+              let remote = snapshot?.projects.first(where: { $0.path == projectPath })?.remote else { return }
+        let avatars = await CommitAvatars(runner: runner).load(of: remote)
+        commitAvatars.merge(avatars) { $1 }
+    }
 }

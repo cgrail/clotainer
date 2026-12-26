@@ -49,8 +49,10 @@ struct GitHistoryList<Actions: View>: View {
     }
 
     private var list: some View {
-        GitList(items: shownCommits, selection: revealed, reveals: reveals) { commit in
-            GitCommitRow(commit: commit, selected: selectedHash == commit.id, active: active)
+        let graph = self.graph
+        return GitList(items: shownCommits, selection: revealed, reveals: reveals) { commit in
+            GitCommitRow(commit: commit, graph: graph.rows[commit.id] ?? .plain, laneCount: graph.laneCount,
+                         selected: selectedHash == commit.id, active: active)
                 .onTapGesture {
                     selectedHash = commit.id
                     activate(.history)
@@ -88,13 +90,16 @@ struct GitHistoryList<Actions: View>: View {
         // The user selects a row that shows, and the list scrolls to a selection from Overview.
         .onChange(of: selectedHash) { pinned = nil }
         .accessibilityLabel("Git history")
-        .overlay(alignment: pinned == .bottom ? .bottom : .top) { pinnedCopy }
+        .overlay(alignment: pinned == .bottom ? .bottom : .top) { pinnedCopy(graph) }
         .overlay {
             if !commits.isEmpty, !commits.contains(where: { $0.matches(filter) }) {
                 Text("No commit matches the filter.").foregroundStyle(.secondary)
             }
         }
     }
+
+    /// The lines need all commits, so a filtered list shows one straight line.
+    private var graph: CommitGraph { CommitGraph(filter.isEmpty ? commits : []) }
 
     private var shownCommits: [Commit] { commits.filter { $0.matches(filter) } }
 
@@ -107,10 +112,11 @@ struct GitHistoryList<Actions: View>: View {
     }
 
     @ViewBuilder
-    private var pinnedCopy: some View {
+    private func pinnedCopy(_ graph: CommitGraph) -> some View {
         if let pinned, let commit = commits.first(where: { $0.id == selectedHash }) {
             Button { reveals += 1 } label: {
-                GitCommitRow(commit: commit, selected: true, active: active)
+                GitCommitRow(commit: commit, graph: graph.rows[commit.id] ?? .plain, laneCount: graph.laneCount,
+                             selected: true, active: active)
             }
             .buttonStyle(.plain)
             .background(Color(nsColor: .textBackgroundColor))

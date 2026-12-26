@@ -79,6 +79,7 @@ struct GitHistoryView: View {
         }
         .background(Color(nsColor: .textBackgroundColor))
         .readsHistory(of: path, runner: model.runner, into: $commits, message: $message)
+        .task(id: path) { await model.loadCommitAvatars(path: path) }
         .task(id: path) {
             // The container can change files at any time.
             while !Task.isCancelled {
