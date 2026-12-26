@@ -15,6 +15,8 @@ struct GitList<Item: Identifiable, Row: View>: View where Item.ID == String {
     let items: [Item]
     let selection: String?
     var reveals = 0
+    /// Shows **Load More** after the last row. `nil` when the list has all rows.
+    var loadMore: (() -> Void)?
     @ViewBuilder let row: (Item) -> Row
 
     var body: some View {
@@ -22,6 +24,9 @@ struct GitList<Item: Identifiable, Row: View>: View where Item.ID == String {
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(items) { item in row(item).id(item.id) }
+                    if let loadMore {
+                        Button("Load More", action: loadMore).buttonStyle(.link).padding(16)
+                    }
                 }
             }
             .task(id: [selection ?? "", String(reveals)]) {

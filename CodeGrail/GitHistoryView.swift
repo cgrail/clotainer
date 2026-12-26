@@ -8,6 +8,8 @@ struct GitHistoryView: View {
     @Environment(AppModel.self) private var model
     let path: String
     @State private var commits: [Commit] = []
+    /// How many commits the list reads. **Load More** raises it.
+    @State private var limit = GitHistory.pageSize
     @State private var message: String?
     @State private var workingFiles: [ChangedFile] = []
     @State private var workingLines: LineCounts?
@@ -78,8 +80,7 @@ struct GitHistoryView: View {
             }
         }
         .background(Color(nsColor: .textBackgroundColor))
-        .readsHistory(of: path, runner: model.runner, into: $commits, message: $message)
-        .task(id: path) { await model.loadCommitAvatars(path: path) }
+        .readsHistory(of: path, model: model, limit: limit, into: $commits, message: $message)
         .task(id: path) {
             // The container can change files at any time.
             while !Task.isCancelled {
@@ -159,7 +160,8 @@ struct GitHistoryView: View {
                 .id(path)
             GitHistoryList(commits: commits, message: message, selectedHash: $selectedHash,
                            revealed: showsChanges ? nil : selectedHash, hasChanges: !workingFiles.isEmpty,
-                           hasFiles: !shownFiles.isEmpty, active: activePane == .history, activate: activate) {
+                           hasFiles: !shownFiles.isEmpty, active: activePane == .history, activate: activate,
+                           loadMore: GitHistory.hasMore(count: commits.count, limit: limit) ? { limit += GitHistory.pageSize } : nil) {
                 if let target = model.snapshot?.target(withPath: path), target.branch != nil {
                     GitSyncRow(target: target) { await readAll() }
                         .padding(.horizontal, 14)
@@ -256,7 +258,7 @@ struct GitHistoryView: View {
 
     /// Reads the history and the changes again, for example after a fetch or an update. The selection stays.
     private func readAll() async {
-        commits = (try? await GitHistory(runner: model.runner).commits(in: path)) ?? commits
+        commits = (try? await GitHistory(runner: model.runner).commits(in: path, limit: limit)) ?? commits
         await readChanges()
     }
 

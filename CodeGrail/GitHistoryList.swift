@@ -19,6 +19,8 @@ struct GitHistoryList<Actions: View>: View {
     let active: Bool
     /// Gives a column the selection color and the arrow keys.
     let activate: (GitPane) -> Void
+    /// Reads older commits. `nil` when the list has all commits.
+    let loadMore: (() -> Void)?
     /// The buttons between the title and the first commit. They do not scroll with the commits.
     @ViewBuilder let actions: Actions
     @State private var filter = ""
@@ -50,7 +52,7 @@ struct GitHistoryList<Actions: View>: View {
 
     private var list: some View {
         let graph = self.graph
-        return GitList(items: shownCommits, selection: revealed, reveals: reveals) { commit in
+        return GitList(items: shownCommits, selection: revealed, reveals: reveals, loadMore: loadMore) { commit in
             GitCommitRow(commit: commit, graph: graph.rows[commit.id] ?? .plain, laneCount: graph.laneCount,
                          selected: selectedHash == commit.id, active: active)
                 .onTapGesture {

@@ -44,14 +44,15 @@ extension View {
             }
     }
 
-    /// Reads the last commits of the branch in `path` while the view shows.
+    /// Reads the last `limit` commits of the branch in `path` and the pictures of their authors while the view shows.
     /// The container can commit at any time, so it reads them again every 5 seconds.
-    func readsHistory(of path: String, runner: CommandRunner, into commits: Binding<[Commit]>,
+    func readsHistory(of path: String, model: AppModel, limit: Int = GitHistory.pageSize, into commits: Binding<[Commit]>,
                       message: Binding<String?>) -> some View {
-        task(id: path) {
+        task(id: path) { await model.loadCommitAvatars(path: path) }
+        .task(id: [path, String(limit)]) {
             while !Task.isCancelled {
                 do {
-                    commits.wrappedValue = try await GitHistory(runner: runner).commits(in: path)
+                    commits.wrappedValue = try await GitHistory(runner: model.runner).commits(in: path, limit: limit)
                     message.wrappedValue = nil
                 } catch {
                     message.wrappedValue = error.localizedDescription

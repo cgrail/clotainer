@@ -27,7 +27,7 @@ struct OverviewView: View {
                 OverviewRows(available: availableCards, card: card)
             }
         }
-        .readsHistory(of: target.path, runner: model.runner, into: model.overviewCommits(target.path), message: $historyMessage)
+        .readsHistory(of: target.path, model: model, into: model.overviewCommits(target.path), message: $historyMessage)
         .task(id: target.path) {
             // The container can commit or change files at any time.
             while !Task.isCancelled {

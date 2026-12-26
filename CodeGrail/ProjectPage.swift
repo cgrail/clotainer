@@ -42,7 +42,7 @@ struct ProjectPage: View {
             sandboxCard
             DiskSpaceCard(projects: [project])
         }
-        .readsHistory(of: project.path, runner: model.runner, into: model.overviewCommits(project.path), message: $historyMessage)
+        .readsHistory(of: project.path, model: model, into: model.overviewCommits(project.path), message: $historyMessage)
     }
 
     /// The **Sandbox** card in the overview of a folder has the network and the other settings, and the **Container** card the memory.

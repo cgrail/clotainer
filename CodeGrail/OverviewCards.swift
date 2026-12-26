@@ -137,9 +137,8 @@ struct IconBadge: View {
     }
 }
 
-/// The last 5 commits of a branch on a time line.
+/// The last 5 commits of a branch, as the same graph as in **Git**.
 struct HistoryCard: View {
-    @Environment(\.theme) private var theme
     let branch: String?
     let commits: [Commit]
     let message: String?
@@ -160,28 +159,31 @@ struct HistoryCard: View {
             if let message {
                 Text(message).foregroundStyle(.secondary)
             }
-            VStack(alignment: .leading, spacing: 16) {
-                ForEach(Array((showsMore ? commits : Array(commits.prefix(OverviewContent.shownCommits))).enumerated()), id: \.element.id) { index, commit in
-                    HStack(alignment: .top, spacing: 14) {
-                        Circle()
-                            .strokeBorder(index == 0 ? theme.accent : Color.secondary, lineWidth: 2)
-                            .background(Circle().fill(Color(nsColor: .controlBackgroundColor)))
-                            .frame(width: 12, height: 12)
-                            .padding(.top, 3)
-                        if let open {
-                            Button { open(commit.id) } label: { CommitRow(commit: commit) }
-                                .buttonStyle(.plain)
-                        } else {
-                            CommitRow(commit: commit)
-                        }
+            let shown = showsMore ? commits : Array(commits.prefix(OverviewContent.shownCommits))
+            let graph = CommitGraph(shown)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(shown) { commit in
+                    if let open {
+                        Button { open(commit.id) } label: { row(commit, graph) }.buttonStyle(.plain)
+                    } else {
+                        row(commit, graph)
                     }
                 }
             }
-            // The line of the time line runs through the centers of the circles.
-            .background(alignment: .leading) {
-                Rectangle().fill(.separator).frame(width: 1.5).padding(.leading, 5.25).padding(.vertical, 8)
-            }
+            // The pictures start at the edge of the card, under its icon.
+            .padding(.leading, -7)
         }
         .card()
+    }
+
+    private func row(_ commit: Commit, _ graph: CommitGraph) -> some View {
+        var lines = graph.rows[commit.id] ?? .plain
+        // Nothing is above the newest commit here.
+        if commit.id == commits.first?.id { lines.above = [] }
+        return CommitRow(commit: commit)
+            .padding(.vertical, 9)
+            .padding(.leading, CommitGraphView.width(laneCount: graph.laneCount))
+            .background { CommitGraphView(commit: commit, row: lines, emphasized: false) }
+            .contentShape(Rectangle())
     }
 }

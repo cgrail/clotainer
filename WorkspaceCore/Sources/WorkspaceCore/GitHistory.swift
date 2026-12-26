@@ -27,12 +27,18 @@ public struct GitHistory: Sendable {
     /// Record separator after each commit: the body of a message can have more lines.
     static let terminator = "\u{1e}"
 
+    /// How many commits **Git** shows first, and how many **Load More** adds.
+    public static let pageSize = 200
+
+    /// `true` when git can have more commits than the `count` that it gave for `limit`.
+    public static func hasMore(count: Int, limit: Int) -> Bool { count >= limit }
+
     public init(runner: CommandRunner) {
         self.runner = runner
     }
 
     /// The last `limit` commits of `revision` in `path`, the newest first.
-    public func commits(in path: String, limit: Int = 200, of revision: String = "HEAD") async throws -> [Commit] {
+    public func commits(in path: String, limit: Int = pageSize, of revision: String = "HEAD") async throws -> [Commit] {
         let format = ["%H", "%h", "%an", "%at", "%s", "%D", "%ae", "%P", "%b"].joined(separator: Self.separator) + Self.terminator
         let result = try await runner.runChecked("git", HostGit.arguments(in: path, [
             "log", "--max-count=\(limit)", "--format=" + format, revision]))

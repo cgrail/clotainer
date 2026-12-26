@@ -25,4 +25,12 @@ final class GitHistoryTests: XCTestCase {
         XCTAssertEqual(Array(runner.calls[0].prefix(3)), ["git", "-C", "/ws/p"])
         XCTAssertTrue(runner.calls[0].contains("--max-count=200"))
     }
+
+    func testLoadsMoreUntilGitGivesFewerCommits() async throws {
+        let runner = FakeRunner()
+        _ = try await GitHistory(runner: runner).commits(in: "/ws/p", limit: 2 * GitHistory.pageSize)
+        XCTAssertTrue(runner.calls[0].contains("--max-count=400"))
+        XCTAssertTrue(GitHistory.hasMore(count: 200, limit: 200))
+        XCTAssertFalse(GitHistory.hasMore(count: 350, limit: 400))
+    }
 }

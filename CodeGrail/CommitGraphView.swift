@@ -1,7 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
-/// The graph at the left of a commit in **History**: the lines of the branches, and the picture of the author on its line.
+/// The graph at the left of a commit in **History** and in the history card of **Overview**: the lines of the branches, and the picture of the author on its line.
 /// It looks like **Live Map** on **Home**.
 struct CommitGraphView: View {
     @Environment(\.theme) private var theme
