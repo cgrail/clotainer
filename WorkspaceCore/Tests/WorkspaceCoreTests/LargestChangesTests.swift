@@ -6,7 +6,7 @@ final class LargestChangesTests: XCTestCase {
         ChangedFile(status: status, path: path, oldPath: nil)
     }
 
-    func testNamesTheLargestChangesWithoutLockFiles() async throws {
+    func testNamesTheLargestChangesBeforeLockFiles() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).path
         try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(atPath: folder) }
@@ -30,9 +30,21 @@ final class LargestChangesTests: XCTestCase {
         XCTAssertEqual(largest.map(\.path), ["a", "b"])
     }
 
-    func testAsksGitForNothingWhenOnlyLockFilesChanged() async throws {
+    func testNamesALockFileAfterTheOtherFiles() async throws {
         let runner = FakeRunner()
-        let largest = try await WorkingChanges(runner: runner).largest(of: [file("Cargo.lock"), file("a/Package.resolved")], in: "/ws/p")
+        runner.on(["git"], output: "900\t10\tpackage-lock.json\u{0}1\t0\tsmall.swift\u{0}")
+        let changes = WorkingChanges(runner: runner)
+
+        let alone = try await changes.largest(of: [file("package-lock.json")], in: "/ws/p")
+        let both = try await changes.largest(of: [file("package-lock.json"), file("small.swift")], in: "/ws/p")
+
+        XCTAssertEqual(alone.map(\.path), ["package-lock.json"])
+        XCTAssertEqual(both.map(\.path), ["small.swift", "package-lock.json"])
+    }
+
+    func testAsksGitForNothingWithoutChanges() async throws {
+        let runner = FakeRunner()
+        let largest = try await WorkingChanges(runner: runner).largest(of: [], in: "/ws/p")
         XCTAssertEqual(largest, [])
         XCTAssertEqual(runner.calls, [])
     }
@@ -40,7 +52,6 @@ final class LargestChangesTests: XCTestCase {
     func testTellsHowManyFilesItDoesNotName() {
         XCTAssertEqual(WorkingChanges.othersTitle(count: 53, named: 3), "+50 other files")
         XCTAssertEqual(WorkingChanges.othersTitle(count: 4, named: 3), "+1 other file")
-        XCTAssertEqual(WorkingChanges.othersTitle(count: 1, named: 0), "1 changed file")
         XCTAssertNil(WorkingChanges.othersTitle(count: 2, named: 2))
         XCTAssertNil(WorkingChanges.othersTitle(count: 0, named: 0))
     }

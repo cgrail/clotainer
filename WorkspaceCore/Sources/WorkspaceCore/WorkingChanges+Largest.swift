@@ -7,15 +7,16 @@ extension WorkingChanges {
     // shortcut: only the first 300 new files count their lines, because the sidebar asks every 10 seconds. Cache the counts if people miss a file.
     static let newFileLimit = 300
 
-    /// The files with the most added and removed lines, without the files that a tool writes. A binary file has no lines.
+    /// The files with the most added and removed lines. A binary file has no lines.
+    /// The files that a tool writes come last: their changes are large, but say little.
     public func largest(of files: [ChangedFile], in path: String) async throws -> [ChangedFile] {
-        let candidates = files.filter { !Self.isGenerated($0.path) }
-        guard !candidates.isEmpty else { return [] }
+        guard !files.isEmpty else { return [] }
         var sizes = Self.parseNumStat(try await git(path, ["diff", "HEAD"] + GitHistory.plainDiffOptions + ["--numstat", "-z"]))
-        for file in candidates.filter({ $0.status == "?" }).prefix(Self.newFileLimit) {
+        for file in files.filter({ $0.status == "?" && !Self.isGenerated($0.path) }).prefix(Self.newFileLimit) {
             sizes[file.path] = Self.lineCount(ofNewFiles: [file.path], in: path)
         }
-        let sorted = candidates.sorted { (sizes[$0.path] ?? 0, $1.path) > (sizes[$1.path] ?? 0, $0.path) }
+        func rank(_ file: ChangedFile) -> (Int, Int) { (Self.isGenerated(file.path) ? 0 : 1, sizes[file.path] ?? 0) }
+        let sorted = files.sorted { rank($0) == rank($1) ? $0.path < $1.path : rank($0) > rank($1) }
         return Array(sorted.prefix(Self.largestLimit))
     }
 
@@ -23,8 +24,7 @@ extension WorkingChanges {
     public static func othersTitle(count: Int, named: Int) -> String? {
         let others = count - named
         guard others > 0 else { return nil }
-        let noun = others == 1 ? "file" : "files"
-        return named == 0 ? "\(others) changed \(noun)" : "+\(others) other \(noun)"
+        return "+\(others) other " + (others == 1 ? "file" : "files")
     }
 
     /// `true` for lock files, source maps and minified files, for example `package-lock.json`.
