@@ -48,7 +48,7 @@ struct ClaudeChatView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 16) {
+        HStack(spacing: 16) {
             PageIcon(systemImage: "sparkle")
             VStack(alignment: .leading, spacing: 8) {
                 Text("Claude").font(.largeTitle.weight(.bold))

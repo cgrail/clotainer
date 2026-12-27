@@ -17,7 +17,7 @@ struct FolderSizesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 16) {
+            HStack(spacing: 16) {
                 PageIcon(systemImage: "square.grid.3x3.square")
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Folder Sizes").font(.largeTitle.weight(.bold))

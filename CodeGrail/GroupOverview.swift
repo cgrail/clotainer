@@ -12,7 +12,7 @@ struct GroupOverview: View {
 
     var body: some View {
         CardPage {
-            HStack(alignment: .top, spacing: 16) {
+            HStack(spacing: 16) {
                 PageIcon(systemImage: "square.stack.3d.up")
                 VStack(alignment: .leading, spacing: 8) {
                     // The name and the folders open the same Edit Group.

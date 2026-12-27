@@ -45,7 +45,7 @@ struct NetworkAccessView: View {
 
     var body: some View {
         CardPage {
-            HStack(alignment: .top, spacing: 16) {
+            HStack(spacing: 16) {
                 PageIcon(systemImage: "network")
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Network Access").font(.largeTitle.weight(.bold))

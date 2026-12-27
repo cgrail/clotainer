@@ -15,7 +15,7 @@ struct ProjectPage: View {
     var body: some View {
         CardPage {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top, spacing: 16) {
+                HStack(spacing: 16) {
                     PageIcon(systemImage: "folder")
                     VStack(alignment: .leading, spacing: 8) {
                         Text(project.name).font(.largeTitle.weight(.bold)).lineLimit(1)

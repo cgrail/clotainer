@@ -34,7 +34,7 @@ struct ClonePage: View {
 
     var body: some View {
         CardPage {
-            HStack(alignment: .top, spacing: 16) {
+            HStack(spacing: 16) {
                 PageIcon(systemImage: "arrow.down.circle")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(clone.repository.name).font(.largeTitle.weight(.bold))

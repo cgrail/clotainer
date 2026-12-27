@@ -92,7 +92,7 @@ struct OverviewView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 16) {
+            HStack(spacing: 16) {
                 PageIcon(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch")
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 12) {

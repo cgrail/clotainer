@@ -97,7 +97,7 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 16) {
+        HStack(spacing: 16) {
             PageIcon(systemImage: "house")
             HStack(spacing: 10) {
                 Text("Home").font(.largeTitle.weight(.bold))
