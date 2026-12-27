@@ -37,7 +37,6 @@ struct HomeView: View {
             }
         }
         .showsCommitDetails()
-        .toolbar { PageEditButton(isEditing: $isEditing) }
         .task(id: projects.map(\.path) + [String(model.snapshot == nil), String(model.fetchCount), String(reloads)]) {
             // Before the first scan, the projects are the saved ones.
             guard model.snapshot != nil else { return }
@@ -100,7 +99,10 @@ struct HomeView: View {
     private var header: some View {
         HStack(alignment: .top, spacing: 16) {
             PageIcon(systemImage: "house")
-            Text("Home").font(.largeTitle.weight(.bold))
+            HStack(spacing: 10) {
+                Text("Home").font(.largeTitle.weight(.bold))
+                PageEditButton(isEditing: $isEditing)
+            }
             Spacer()
             if model.settings.pageLayout[.refresh] { refreshButton.frame(maxWidth: 400) }
         }

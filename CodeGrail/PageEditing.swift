@@ -1,14 +1,18 @@
 import SwiftUI
 import WorkspaceCore
 
-/// The button in the toolbar of **Home** and **Overview** that starts and ends the edit of the cards.
+/// The button after the title of **Home** and **Overview** that starts and ends the edit of the cards.
 struct PageEditButton: View {
     @Binding var isEditing: Bool
+    var systemImage = "pencil"
 
     var body: some View {
-        Button(isEditing ? "Done" : "Edit", systemImage: isEditing ? "checkmark" : "slider.horizontal.3") {
+        Button(isEditing ? "Done" : "Edit Cards", systemImage: isEditing ? "checkmark" : systemImage) {
             withAnimation { isEditing.toggle() }
         }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
+        .font(.title2)
         .help(isEditing ? "End the edit of the cards" : "Hide, show and move the cards of this page")
     }
 }

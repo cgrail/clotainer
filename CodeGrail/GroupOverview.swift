@@ -23,6 +23,8 @@ struct GroupOverview: View {
                             .font(.title2)
                             .help("Rename the group")
                             .accessibilityLabel("Edit Group")
+                        // The pencil of a group is for its name.
+                        PageEditButton(isEditing: $isEditing, systemImage: "slider.horizontal.3")
                     }
                     FolderLine(path: target.path)
                 }
@@ -35,7 +37,6 @@ struct GroupOverview: View {
                              isEditing: isEditing, card: card)
             }
         }
-        .toolbar { PageEditButton(isEditing: $isEditing) }
         .task(id: target.path) {
             while !Task.isCancelled {
                 connections = await model.connections(path: target.path) ?? []

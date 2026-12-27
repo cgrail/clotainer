@@ -3,7 +3,7 @@ import SwiftUI
 import WorkspaceCore
 
 /// The state of one worktree at a glance. The header has the branch, and a row with **Fetch**, **Push**, and the main branch card. **Update Automatically** is at the top right.
-/// Below it, cards show for example the git history, the changed files and the container. **Edit** in the toolbar and the settings set their order and hide them.
+/// Below it, cards show for example the git history, the changed files and the container. The pencil after the name and the settings set their order and hide them.
 /// A folder without changed files has no card for them, and one without a container has no network card. The only folder of a project also has the branches and the pull requests.
 struct OverviewView: View {
     @Environment(\.theme) private var theme
@@ -29,7 +29,6 @@ struct OverviewView: View {
             }
         }
         .showsCommitDetails()
-        .toolbar { PageEditButton(isEditing: $isEditing) }
         .readsHistory(of: target.path, model: model, into: model.overviewCommits(target.path), message: $historyMessage)
         .task(id: target.path) {
             // The container can commit or change files at any time.
@@ -98,6 +97,7 @@ struct OverviewView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 12) {
                         Text(target.name).font(.largeTitle.weight(.bold)).lineLimit(1)
+                        PageEditButton(isEditing: $isEditing)
                         Label(target.branch ?? "detached", systemImage: "arrow.triangle.branch")
                             .foregroundStyle(.tint)
                             .padding(.horizontal, 4)
