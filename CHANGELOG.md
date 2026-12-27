@@ -3,6 +3,7 @@
 ## 0.6.0
 
 - **Commands** shows the install again when the packages of a `package.json` are for another system. For example, after a switch from **Mac Sandbox** to **Container**, `npm install` shows until the packages for Linux are there. Then `npm start` shows again.
+- **View > Show Disk Space** opens **Home** at **Disk Space**, with **Clean Up All…**.
 
 ## 0.5.0
 

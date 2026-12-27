@@ -68,6 +68,8 @@ struct CodeGrailApp: App {
                 }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
                 .disabled(model.selectedTarget == nil)
+                Button("Show Disk Space") { model.showDiskSpace() }
+                    .disabled(!model.settings.pageLayout[.diskSpace])
             }
             CommandGroup(before: .help) {
                 Button("Ask Claude…") { model.askClaude(problem: nil) }

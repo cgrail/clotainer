@@ -9,6 +9,13 @@ extension AppModel {
 
     func showSettings() { selectedPath = Self.settingsSelection }
 
+    /// **View > Show Disk Space**: the card is at the bottom of **Home**, so it is hard to find there.
+    func showDiskSpace() {
+        selectedPath = Self.homeSelection
+        closeSubViews()
+        scrollsToDiskSpace = true
+    }
+
     /// The project of **Network Access** when it shows on the overview of a folder.
     var shownNetworkAccessPath: String? {
         guard let path = networkAccessPath else { return nil }

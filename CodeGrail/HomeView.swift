@@ -22,18 +22,28 @@ struct HomeView: View {
         let gitHubProjects = model.workspaceRootPath.map {
             GitHubProjects.newest(model.home.repositories ?? [], notIn: model.clonedPaths, rootPath: $0, limit: .max)
         } ?? []
-        TimelineView(.periodic(from: .now, by: 30)) { context in
-            CardPage {
-                header
-                if isEditing { HiddenPageItems(section: .homeCards, available: PageSection.homeCards.items) }
-                let shown = model.settings.pageLayout.shownItems(in: .homeCards)
-                ForEach(shown, id: \.self) { item in
-                    // An empty card takes no space, so the bar is not in a stack with it. The bar is closer to its own card.
-                    if isEditing { PageItemBar(item: item, section: .homeCards, shown: shown).padding(.bottom, -12) }
-                    card(item, projects: projects, gitHubProjects: gitHubProjects, now: context.date)
-                        .disabled(isEditing)
-                        .pageItemDrop(on: item, in: .homeCards, isEditing: isEditing, model: model)
+        ScrollViewReader { proxy in
+            TimelineView(.periodic(from: .now, by: 30)) { context in
+                CardPage {
+                    header
+                    if isEditing { HiddenPageItems(section: .homeCards, available: PageSection.homeCards.items) }
+                    let shown = model.settings.pageLayout.shownItems(in: .homeCards)
+                    ForEach(shown, id: \.self) { item in
+                        // An empty card takes no space, so the bar is not in a stack with it. The bar is closer to its own card.
+                        if isEditing { PageItemBar(item: item, section: .homeCards, shown: shown).padding(.bottom, -12) }
+                        card(item, projects: projects, gitHubProjects: gitHubProjects, now: context.date)
+                            .id(item)
+                            .disabled(isEditing)
+                            .pageItemDrop(on: item, in: .homeCards, isEditing: isEditing, model: model)
+                    }
                 }
+            }
+            .task(id: model.scrollsToDiskSpace) {
+                guard model.scrollsToDiskSpace else { return }
+                // The cards need a layout before the page can scroll.
+                await Task.yield()
+                withAnimation { proxy.scrollTo(PageItem.diskSpace, anchor: .top) }
+                model.scrollsToDiskSpace = false
             }
         }
         .showsCommitDetails()

@@ -48,6 +48,8 @@ final class AppModel {
     var settingsPage: SettingsPage?
     /// The folder whose **Folder Sizes** shows as a sub view, or `nil`.
     var folderSizesPath: String?
+    /// `true` until **Home** scrolls to **Disk Space**.
+    var scrollsToDiskSpace = false
     /// `true` while **Open Quickly** (⌘G) shows.
     var showsQuickOpen = false
     /// The action of **Open Quickly** that runs when its sheet closes, so that the action can open a sub view.
