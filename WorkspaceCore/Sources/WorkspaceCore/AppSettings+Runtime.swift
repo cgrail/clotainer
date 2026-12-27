@@ -23,6 +23,16 @@ public enum FolderRuntime: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// When to select it, in one line under its name.
+    public var useCase: String {
+        switch self {
+        case .macSandbox: "For most projects. It uses the tools on your Mac."
+        case .container: "For code that you do not trust. It has its own Linux and tools."
+        case .vm: "For macOS tools that stay apart from your Mac, like Xcode."
+        case .mac: "For your own code, if a sandbox blocks a tool that you need."
+        }
+    }
+
     /// `true` when the programs run on macOS of the Mac itself: they use its tools, its memory and its network.
     public var isOnMac: Bool { self == .mac || self == .macSandbox }
 }

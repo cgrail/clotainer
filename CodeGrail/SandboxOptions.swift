@@ -1,7 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
-/// The choice of a container, a VM, a sandbox on the Mac or the Mac. Each option shows how secure it is and its system.
+/// The choice of a container, a VM, a sandbox on the Mac or the Mac. Each option shows how secure it is, its system and when to select it.
 /// **Show More** shows what it costs and what it protects. The **Sandbox** card, the page of a project and **New Worktree** show it.
 struct SandboxOptions: View {
     @Environment(\.theme) private var theme
@@ -137,6 +137,7 @@ struct SandboxOptions: View {
                         .fixedSize()
                     Text(facts.system).font(.caption).foregroundStyle(.secondary).lineLimit(isOneRow ? 2 : 1)
                 }
+                Text(runtime.useCase).font(.callout).fixedSize(horizontal: false, vertical: true)
                 if showsMore {
                     Divider()
                     Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 3) {
