@@ -75,7 +75,7 @@ The git history, the changed files and the button of the main branch show the st
   - Xcode: build and test of the shared schemes, for a folder in a VM or on the Mac.
 
   Commands that need an install or a build show only after it, also the ones that you ran before. The app looks for the result in the folder after each command in the terminal, and every 10 seconds:
-  - `package.json` with dependencies: the scripts show when `node_modules` exists, or `.pnp.cjs` of Yarn. The packages of an npm or Yarn workspace can be in the root folder.
+  - `package.json` with dependencies: the scripts show when `node_modules` exists, or `.pnp.cjs` of Yarn. The packages of an npm or Yarn workspace can be in the root folder. If the packages are for another system, only the install shows. For example, after a switch from **Mac Sandbox** to **Container**, run `npm install` again. The app sees this from packages like `@esbuild/darwin-arm64`. It does not see it for packages that the install compiled itself.
   - Python with `.venv`: start and test show when `.venv` exists. With uv or Poetry, they always show.
   - Maven and Gradle: run and test show when `target` or `build` exists. In a project with modules, they always show.
 

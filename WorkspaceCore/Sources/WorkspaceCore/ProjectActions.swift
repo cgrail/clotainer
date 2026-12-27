@@ -85,8 +85,8 @@ public enum ProjectActions {
         let read = { (name: String) in names.contains(name) ? ProjectFile.read(path + "/" + name) : nil }
         // The packages of an npm or Yarn workspace are in the root folder.
         let sharesPackages = !folder.isEmpty && ProjectFile.object(ProjectFile.read(root + "/package.json"))?["workspaces"] != nil
-            && hasPackages(Set((try? FileManager.default.contentsOfDirectory(atPath: root)) ?? []))
-        let found = [node(names, read, missingTools, sharesPackages: sharesPackages), python(names, read), maven(names, read), gradle(names, read), make(names, read), macOS ? xcode(names, path) : nil]
+            && hasPackages(in: root, macOS: macOS)
+        let found = [node(names, read, missingTools, isInstalled: sharesPackages || hasPackages(in: path, macOS: macOS)), python(names, read), maven(names, read), gradle(names, read), make(names, read), macOS ? xcode(names, path) : nil]
         return found.compactMap { $0 }.map {
             ProjectActionGroup(tool: $0.tool, folder: folder, main: $0.main, others: $0.others, waiting: $0.waiting, done: $0.done, labels: $0.labels)
         }
@@ -101,10 +101,7 @@ public enum ProjectActions {
         var labels: [String: String] = [:]
     }
 
-    /// `true` after an install of npm, pnpm, Yarn or Bun. Yarn can write `.pnp.cjs` in place of `node_modules`.
-    private static func hasPackages(_ names: Set<String>) -> Bool { !names.isDisjoint(with: ["node_modules", ".pnp.cjs"]) }
-
-    private static func node(_ names: Set<String>, _ read: (String) -> String?, _ missingTools: Set<String>, sharesPackages: Bool) -> Commands? {
+    private static func node(_ names: Set<String>, _ read: (String) -> String?, _ missingTools: Set<String>, isInstalled: Bool) -> Commands? {
         guard let package = ProjectFile.object(read("package.json")) else { return nil }
         let locks = [("pnpm-lock.yaml", "pnpm"), ("yarn.lock", "yarn"), ("bun.lock", "bun"), ("bun.lockb", "bun")]
         let named = (package["packageManager"] as? String)?.split(separator: "@").first.map(String.init)
@@ -119,7 +116,6 @@ public enum ProjectActions {
         // Without packages, an install makes no folder, so the scripts would wait forever.
         let needsPackages = ["dependencies", "devDependencies", "optionalDependencies"].contains { (package[$0] as? [String: Any])?.isEmpty == false }
             || package["workspaces"] != nil
-        let isInstalled = hasPackages(names) || sharesPackages
         if needsPackages, !isInstalled {
             // The user can also type the short form, like `pnpm dev` or `npm test`.
             let short = (tool == "npm" ? scripts.filter { $0 == "test" } : scripts).map { command + " " + TerminalCommand.quoted($0) }

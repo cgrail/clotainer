@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- **Commands** shows the install again when the packages of a `package.json` are for another system. For example, after a switch from **Mac Sandbox** to **Container**, `npm install` shows until the packages for Linux are there. Then `npm start` shows again.
+
 ## 0.5.0
 
 - The app has the same features as version 0.4.0. The README and the documentation show a video and screenshots.

@@ -36,6 +36,20 @@ final class ProjectActionsInstallTests: XCTestCase {
         XCTAssertEqual(commands.top(path: "/a", groups: groups), ["pnpm run dev", "docker ps", "pnpm dev"], "the install is done")
     }
 
+    func testScriptsWaitForAnInstallOnTheSystemOfTheFolder() throws {
+        try write(["package.json": #"{"scripts":{"dev":"x"},"dependencies":{"vite":"1"}}"#, "node_modules/@esbuild/darwin-arm64/a": ""])
+        XCTAssertEqual(shown, ["npm install"], "the packages are for macOS, and the folder runs in Linux")
+        let onMac = { ProjectActions.groups(in: self.root.path, macOS: true).flatMap { $0.main + $0.others }.map(\.line) }
+        XCTAssertEqual(onMac(), ["npm run dev", "npm install"])
+        try write(["node_modules/@esbuild/linux-arm64/a": ""])
+        XCTAssertEqual(shown, ["npm run dev", "npm install"])
+        try FileManager.default.removeItem(at: root.appendingPathComponent("node_modules"))
+        try write(["node_modules/.pnpm/@esbuild+linux-x64@0.25.0/a": ""])
+        XCTAssertEqual(onMac(), ["npm install"])
+        try write([".pnp.cjs": ""])
+        XCTAssertEqual(onMac(), ["npm run dev", "npm install"], "Yarn keeps the packages outside of the folder")
+    }
+
     func testAWorkspaceHasItsPackagesInTheRoot() throws {
         let ui = #"{"scripts":{"test":"x"},"dependencies":{"a":"1"}}"#
         try write(["package.json": #"{"workspaces":["ui"]}"#, "ui/package.json": ui])
