@@ -70,7 +70,9 @@ struct HomeView: View {
 
     /// GitHub needs some seconds for it, so the other lists do not wait. Without an answer, the last map stays.
     private func loadLiveMap() async {
-        guard model.settings.pageLayout[.liveMap], let repositories = await LiveRepositories(runner: model.runner).load(),
+        guard model.settings.pageLayout[.liveMap] else { return }
+        let picked = UserDefaults.standard.string(forKey: LiveMapCard.pickedKey) ?? ""
+        guard let repositories = await LiveRepositories(runner: model.runner).load(picked: picked, old: model.home.liveRepositories ?? []),
               !Task.isCancelled else { return }
         model.home.liveRepositories = repositories
     }

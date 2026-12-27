@@ -8,6 +8,12 @@ extension AppModel {
     /// The folders that **Clone from GitHub** and **Home** do not offer: the projects and the clones.
     var clonedPaths: [String] { (snapshot?.projects ?? home.projects).map(\.path) + clones.map(\.path) }
 
+    /// `true` when a project or a clone has the GitHub repository `name`, in a folder with any name.
+    func hasClone(of name: String) -> Bool {
+        (snapshot?.projects ?? home.projects).contains { $0.remote?.isGitHub(name) ?? false }
+            || clones.contains { $0.repository.nameWithOwner.lowercased() == name.lowercased() }
+    }
+
     /// Clones a repository into the workspace folder and selects the row of the clone in the sidebar.
     func cloneProject(_ repository: GitHubRepository, options: CloneOptions) {
         guard let root = workspaceRootPath else { return }

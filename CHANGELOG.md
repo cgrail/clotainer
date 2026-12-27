@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- **Live Map** stays on the repository that you select, also after a refresh. The arrows at the left and right of the card show the previous and the next repository. **Load More** at the bottom shows older commits and pull requests. Only repositories with more than 10 entries in the last day are in its menu. **Clone…** clones the repository, if it is not in the workspace folder.
 - **Default sandbox** in **General** of **Settings** selects where new projects and groups run. The default is now **Mac Sandbox**, not **Container**. The projects and groups that you have now stay where they are.
 - Hold the pointer over a commit in **Git** or in **Git history** to see its details, like in **Live Map**: the author, the age, the message and the number of changed files and lines.
 - **New Worktree** shows the branches and the open pull requests in a list. Type in the field above the list to filter it. For pull requests, it also searches on GitHub, and a number selects its pull request. **Author** shows only your pull requests or the ones of another person. **Load More** shows older ones. A pull request shows its author, its branch and its age.
@@ -14,7 +15,7 @@
 - Claude Code in a **Mac Sandbox** uses the same sign-in, settings and history as in the containers. If you did not sign in there, a bar in **Terminal** tells you to sign in one time for all.
 - **Write with Claude, Commit and Push** in **Git** always pushes the branch, also when **Push** is off. **Push** applies only to the **Commit** button.
 - **Sandbox** shows its four options side by side in one row: **Mac Sandbox**, **Container**, **macOS VM** and **Mac**. If the window is narrow, they stay in two rows.
-- **Live Map** on **Home** shows what happened in the last day in your GitHub repositories and in the ones with your star. It is a git graph of the commits and pull requests of one repository. Move the pointer over a row to see its details, and click it to open its page on GitHub. If nothing happened, the card does not show.
+- **Live Map** on **Home** shows what happened in the last day in your GitHub repositories and in the ones with your star. It is a git graph of the commits and pull requests of one repository. Move the pointer over a row to see its details, and click it to open its page on GitHub. If no repository is busy, the card does not show.
 - **Mac Sandbox** is a new option in **Sandbox**, between a container and the Mac. VS Code and the terminal run on your Mac with your installed tools, but they read and change only the folder. Your other files, your other projects and the Keychain stay closed. It needs no `container` tool and no download of an image. The network is open.
 - **Open on the Mac** in **Overview** also opens the folder in the text editor Kiri, if it is installed.
 - The app updates itself. It downloads a new version in the background, and then **Update and Restart** shows at the top right of the window. Nothing is installed until you click it.

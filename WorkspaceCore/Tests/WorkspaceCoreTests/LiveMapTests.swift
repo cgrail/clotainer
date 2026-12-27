@@ -69,6 +69,70 @@ final class LiveMapTests: XCTestCase {
         XCTAssertEqual(self.map([], commits: (1...20).map { commit("\($0)", Double($0)) }, limit: 5)?.rows.count, 5)
     }
 
+    func testThePickedRepositoryStaysWhenItIsQuietOrGone() {
+        let repository = { (name: String, count: Int, hours: Double) in
+            LiveRepository(name: name, mainBranch: "main", commits: (1...count).map { self.commit("\($0)", hours) }, pullRequests: [])
+        }
+        let repositories = [repository("me/new", 11, 1), repository("me/small", 10, 1), repository("me/picked", 11, 30)]
+        let choices = LiveMapChoice.all(repositories, picked: "me/picked", now: now)
+        XCTAssertEqual(choices.map(\.repository.name), ["me/new", "me/picked"])
+        XCTAssertEqual(choices.map { $0.map == nil }, [false, true])
+        XCTAssertEqual(LiveMapChoice.all(repositories, picked: "me/gone", now: now).map(\.repository.name), ["me/new", "me/gone"])
+        XCTAssertEqual(LiveMapChoice.all(repositories, picked: "", now: now).map(\.repository.name), ["me/new"])
+        XCTAssertEqual(LiveMapChoice.all([repository("me/picked", 11, 30)], picked: "me/picked", now: now), [])
+        XCTAssertEqual(LiveMapChoice.all(repositories, picked: "me/small", now: now).map(\.repository.name), ["me/new", "me/small"])
+        XCTAssertEqual(LiveMapChoice.all([repository("me/small", 1, 1)], picked: "", now: now), [])
+    }
+
+    func testTheArrowsGoAroundTheRepositories() {
+        let choices = LiveMapChoice.all(["a/1", "a/2", "a/3"].map {
+            LiveRepository(name: $0, mainBranch: "main", commits: (1...11).map { commit("\($0)", 1) }, pullRequests: [])
+        }, picked: "a/1", now: now)
+        XCTAssertEqual(choices.name(1, from: "a/1"), "a/2")
+        XCTAssertEqual(choices.name(1, from: "a/3"), "a/1")
+        XCTAssertEqual(choices.name(-1, from: "a/1"), "a/3")
+        XCTAssertEqual(choices.name(1, from: "a/other"), "a/1")
+    }
+
+    func testReadsThePickedRepositoryAndKeepsItWithoutAnAnswer() async {
+        let changes = ["gh", "api", "graphql", "-f", "query=" + LiveRepositories.changesQuery]
+        let list = #"[{"name":"me/a","isStarred":false,"changedAt":"\#(ago(1).formatted(.iso8601))"}]"#
+        let runner = FakeRunner()
+        runner.on(changes, output: list)
+        // The answer has another name than the picked repository, so the picked one has no answer.
+        runner.on(["gh"], output: #"{"name":"me/a","mainBranch":"main","commits":[],"pullRequests":[]}"#)
+        let old = LiveRepository(name: "me/picked", mainBranch: "dev", commits: [], pullRequests: [])
+        let repositories = await LiveRepositories(runner: runner).load(picked: "me/picked", old: [old], now: now)
+        XCTAssertEqual(repositories?.map(\.name), ["me/a", "me/picked"])
+        XCTAssertEqual(repositories?.last, old)
+        XCTAssertTrue(runner.calls.contains { $0[4].contains(#"repository(owner: "me", name: "picked")"#) })
+    }
+
+    func testLoadMoreShowsOlderEvents() throws {
+        let repository = LiveRepository(name: "a/b", mainBranch: "main", commits: (1...40).map { commit("\($0)", Double($0) * 10) }, pullRequests: [])
+        let first = try XCTUnwrap(LiveMap(repository, now: now))
+        XCTAssertEqual(first.rows.count, 2)
+        XCTAssertEqual(first.nextLimit, 36)
+        let second = try XCTUnwrap(LiveMap(repository, now: now, limit: 36, showsOlder: true))
+        XCTAssertEqual(second.rows.count, 36)
+        XCTAssertEqual(second.nextLimit, 60)
+        let all = try XCTUnwrap(LiveMap(repository, now: now, limit: 60, showsOlder: true))
+        XCTAssertEqual(all.rows.count, 40)
+        XCTAssertNil(all.nextLimit, "the map has all events")
+        XCTAssertNil(LiveMap(repository, now: now, limit: 84)?.nextLimit)
+    }
+
+    func testReadsOlderEventsOfOneRepository() async {
+        let runner = FakeRunner()
+        runner.on(["gh"], output: #"{"name":"me/a","mainBranch":"main","commits":[],"pullRequests":[]}"#)
+        let repository = await LiveRepositories(runner: runner).older("me/a", limit: 84)
+        XCTAssertEqual(repository?.name, "me/a")
+        XCTAssertTrue(runner.calls[0][4].contains("history(first: 84)"), "no limit of the time")
+        XCTAssertTrue(runner.calls[0][4].contains("pullRequests(first: 50,"))
+        let wrong = await LiveRepositories(runner: runner).older("me", limit: 36)
+        XCTAssertNil(wrong)
+    }
+
     func testPutsTheOwnRepositoriesFirst() {
         let change = { LiveRepositories.Change(name: $0, isStarred: $1, changedAt: self.ago($2)) }
         XCTAssertEqual(LiveRepositories.active([change("x/star", true, 1), change("me/old", false, 30), change("me/a", false, 5),
@@ -86,6 +150,7 @@ final class LiveMapTests: XCTestCase {
         XCTAssertEqual(repositories, [LiveRepository(name: "me/a", mainBranch: "main", commits: [], pullRequests: [])])
         XCTAssertEqual(repositories?.first?.id, "me/a")
         XCTAssertTrue(runner.calls[1][4].contains(#"repository(owner: "me", name: "a")"#))
+        XCTAssertTrue(runner.calls[1][4].contains("history(first: 12, since:"), "enough commits for a busy repository without pull requests")
 
         let failing = FakeRunner()
         failing.on(["gh", "api", "graphql", "-f", "query=" + LiveRepositories.changesQuery],

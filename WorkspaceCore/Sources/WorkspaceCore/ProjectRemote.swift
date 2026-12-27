@@ -29,6 +29,11 @@ public struct ProjectRemote: Codable, Hashable, Sendable {
         owner = parts.dropLast().last { $0 != "_git" }
     }
 
+    /// `true` for the GitHub repository `name`, like `ggml-org/llama.cpp`. GitHub ignores the case of names.
+    public func isGitHub(_ name: String) -> Bool {
+        host == GitHubProjects.host && url.path.lowercased() == "/" + name.lowercased()
+    }
+
     /// For example "Codeberg on codeberg.org". `nil` for a GitHub repository of `gitHubOwners`, the user and the organizations of the user.
     public func context(gitHubOwners: [String]) -> String? {
         if host == GitHubProjects.host, let owner, gitHubOwners.contains(where: { $0.lowercased() == owner.lowercased() }) { return nil }

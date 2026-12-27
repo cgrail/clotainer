@@ -6,33 +6,112 @@ import WorkspaceCore
 /// The pointer on a row shows its details and highlights its pull request. A click opens its page on GitHub.
 struct LiveMapCard: View {
     @Environment(\.theme) private var theme
+    @Environment(AppModel.self) private var model
     let repositories: [LiveRepository]
     let now: Date
-    /// The repository that the user picked. The first one shows until then, and when the picked one is quiet.
-    @AppStorage("liveMapRepository") private var picked = ""
+    static let pickedKey = "liveMapRepository"
+    /// The repository that shows. It is the first one at the start, and then only the user changes it.
+    @AppStorage(Self.pickedKey) private var picked = ""
     @State private var hoveredID: String?
+    /// What **Load More** asked for, and the last answer to it.
+    @State private var wanted: History?
+    @State private var loaded: (history: History, repository: LiveRepository)?
+
+    private struct History: Equatable {
+        let name: String
+        let limit: Int
+    }
+
+    /// A new `repository` after a refresh reads the older events again too.
+    private struct LoadID: Equatable {
+        let history: History?
+        let repository: LiveRepository
+    }
 
     var body: some View {
-        let maps = repositories.compactMap { repository in LiveMap(repository, now: now).map { (repository: repository, map: $0) } }
-        if let shown = maps.first(where: { $0.repository.name == picked }) ?? maps.first {
+        let choices = LiveMapChoice.all(repositories, picked: picked, now: now)
+        if let shown = choices.first(where: { $0.repository.name == picked }) ?? choices.first {
+            let name = shown.repository.name
+            let older = loaded.flatMap { $0.history.name == name ? $0 : nil }
+            let history = wanted.flatMap { $0.name == name ? $0 : nil }
+            let map = older.map { LiveMap($0.repository, now: now, limit: $0.history.limit, showsOlder: true) } ?? shown.map
             VStack(alignment: .leading, spacing: 12) {
                 CardHeader("Live Map", systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
                     HStack(spacing: 12) {
-                        people(shown.map.people)
-                        Picker("Repository", selection: Binding(get: { shown.repository.name }, set: { picked = $0 })) {
-                            ForEach(maps, id: \.repository.name) { Text($0.repository.name).tag($0.repository.name) }
+                        people(shown.map?.people ?? [])
+                        if model.workspaceRootPath != nil, !model.hasClone(of: name), let link = RepositoryLink(address: name) {
+                            // A fork with the same name can have the folder.
+                            Button("Clone…") { model.open(link, ownFolder: true) }
+                                .help("Show the options of \(name), then clone it into the workspace folder")
+                        }
+                        Picker("Repository", selection: Binding(get: { name }, set: { picked = $0 })) {
+                            ForEach(choices, id: \.repository.name) { Text($0.repository.name).tag($0.repository.name) }
                         }
                         .labelsHidden()
                         .fixedSize()
-                        .help("Your repositories and the ones with your star that changed in the last day")
+                        .help("Your repositories and the ones with your star with more than 10 entries in the last day")
                     }
                 }
-                rows(shown.map, mainBranch: shown.repository.mainBranch)
+                if let map {
+                    rows(map, mainBranch: shown.repository.mainBranch)
+                } else {
+                    Text(older == nil ? "No events in the last 24 hours." : "No events.").foregroundStyle(.secondary)
+                }
+                if let next = map?.nextLimit ?? (older == nil ? LiveMap.firstLimit : nil) {
+                    let isLoading = history != nil && history != older?.history
+                    Button(isLoading ? "Loading…" : "Load More") { wanted = History(name: name, limit: next) }
+                        .buttonStyle(.link)
+                        .disabled(isLoading)
+                        .help("Show older commits and pull requests")
+                        .frame(maxWidth: .infinity)
+                }
             }
             .card()
+            .overlay { if choices.count > 1 { arrows(choices, from: name) } }
+            .onAppear { picked = name }
+            .task(id: LoadID(history: history, repository: shown.repository)) {
+                if let history { await loadOlder(history) }
+            }
             // The details of the last rows can cover the next card.
             .zIndex(1)
         }
+    }
+
+    private func loadOlder(_ history: History) async {
+        let repository = await LiveRepositories(runner: model.runner).older(history.name, limit: history.limit)
+        guard !Task.isCancelled else { return }
+        if let repository {
+            loaded = (history, repository)
+        } else if loaded?.history != history {
+            // The events that show stay, and the button works again.
+            wanted = loaded.flatMap { $0.history.name == history.name ? $0.history : nil }
+            model.errorMessage = "GitHub did not send the older events of \(history.name). Try again."
+        }
+    }
+
+    /// The arrows in the margins of the page, in the middle of the part of the card that the window shows.
+    private func arrows(_ choices: [LiveMapChoice], from name: String) -> some View {
+        GeometryReader { proxy in
+            let card = CGRect(origin: .zero, size: proxy.size)
+            let visible = card.intersection(proxy.bounds(of: .scrollView) ?? card)
+            let y = visible.isEmpty ? card.midY : visible.midY
+            arrow("Previous Repository", systemImage: "chevron.left", to: choices.name(-1, from: name)).position(x: -12, y: y)
+            arrow("Next Repository", systemImage: "chevron.right", to: choices.name(1, from: name)).position(x: card.maxX + 12, y: y)
+        }
+    }
+
+    private func arrow(_ title: String, systemImage: String, to name: String?) -> some View {
+        Button { if let name { picked = name } } label: {
+            Label(title, systemImage: systemImage)
+                .labelStyle(.iconOnly)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.secondary)
+                // The margin of the page is 24 points wide.
+                .frame(width: 24, height: 60)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(title + (name.map { ": " + $0 } ?? ""))
     }
 
     private func people(_ people: [LiveRepository.Person]) -> some View {
@@ -48,7 +127,7 @@ struct LiveMapCard: View {
         return VStack(alignment: .leading, spacing: 0) {
             GraphBranchLabel(name: mainBranch)
             ForEach(Array(map.rows.enumerated()), id: \.element.id) { index, row in
-                LiveMapRow(row: row, laneCount: map.laneCount, isLast: index == map.rows.count - 1,
+                LiveMapRow(row: row, now: now, laneCount: map.laneCount, isLast: index == map.rows.count - 1,
                            highlighted: highlighted?.pullRequest?.number, color: color(of:))
                     .background(row.id == hoveredID ? AnyShapeStyle(.quaternary.opacity(0.5)) : AnyShapeStyle(.clear),
                                 in: RoundedRectangle(cornerRadius: 8))
@@ -86,6 +165,7 @@ struct LiveMapCard: View {
 /// One event of the map: its time, its part of the graph and what happened.
 private struct LiveMapRow: View {
     let row: LiveMap.Row
+    let now: Date
     let laneCount: Int
     let isLast: Bool
     /// The pull request under the pointer. The others are pale.
@@ -98,7 +178,7 @@ private struct LiveMapRow: View {
         Button {
             if let url = row.url, url.scheme == "https" { NSWorkspace.shared.open(url) }
         } label: {
-            GraphRow(time: row.date.formatted(date: .omitted, time: .shortened), lines: lines, laneCount: laneCount,
+            GraphRow(time: time, lines: lines, laneCount: laneCount,
                      node: node(tint), nodeLane: meetsMain ? 0 : row.lane, title: row.title, name: row.person.name, avatar: row.person.avatar,
                      tags: row.pullRequest.map {
                          [GraphTag(text: row.commit == nil ? "#\(String($0.number))" : $0.title, color: tint)]
@@ -108,6 +188,12 @@ private struct LiveMapRow: View {
         .buttonStyle(.plain)
         .accessibilityLabel("\(row.title), \(row.person.name), \(status.text)")
         .accessibilityHint("Opens the page on GitHub")
+    }
+
+    /// The time in the last day, else the day.
+    private var time: String {
+        now.timeIntervalSince(row.date) < LiveRepositories.period
+            ? row.date.formatted(date: .omitted, time: .shortened) : Age.shortText(of: row.date, now: now)
     }
 
     private var status: (text: String, icon: String) {

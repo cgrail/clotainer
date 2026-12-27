@@ -25,6 +25,12 @@ final class ProjectRemoteTests: XCTestCase {
         XCTAssertNil(ProjectRemote(address: "https://github.com/Me/app")?.context(gitHubOwners: ["me", "my-org"]))
     }
 
+    func testFindsTheCloneOfAGitHubRepository() {
+        XCTAssertEqual(ProjectRemote(address: "git@github.com:GGML-org/llama.cpp.git")?.isGitHub("ggml-org/llama.cpp"), true)
+        XCTAssertEqual(ProjectRemote(address: "https://github.com/me/llama.cpp")?.isGitHub("ggml-org/llama.cpp"), false, "a fork")
+        XCTAssertEqual(ProjectRemote(address: "https://gitlab.com/ggml-org/llama.cpp")?.isGitHub("ggml-org/llama.cpp"), false)
+    }
+
     func testTheScanReadsTheRemote() async throws {
         let runner = FakeRunner()
         runner.on(["git"] + HostGit.arguments(in: "/ws/app", ["config"]), output: "https://codeberg.org/a/app\n")

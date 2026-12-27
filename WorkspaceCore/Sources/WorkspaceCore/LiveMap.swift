@@ -42,10 +42,17 @@ public struct LiveMap: Equatable, Sendable {
     /// The people of the events, the last active first.
     public let people: [LiveRepository.Person]
 
+    /// The number of events that **Load More** reads next. `nil` when the map has all events, or as many as it can show.
+    public let nextLimit: Int?
+    /// How many events show first.
+    public static let firstLimit = 12
+    static let step = 24, maxLimit = 84
+
     public var openCount: Int { rows.count { $0.event == .open } }
 
     /// The map of the last day, or `nil` when nothing happened. The open pull requests come first, then the newest `limit` events.
-    public init?(_ repository: LiveRepository, now: Date = .now, limit: Int = 12) {
+    /// With `showsOlder`, the events can be older than a day.
+    public init?(_ repository: LiveRepository, now: Date = .now, limit: Int = firstLimit, showsOlder: Bool = false) {
         let isNew = { (date: Date?) in date.map { now.timeIntervalSince($0) < LiveRepositories.period } ?? false }
         let all = repository.pullRequests
         // The commits of a pull request and of its merge are on the main branch too.
@@ -57,7 +64,9 @@ public struct LiveMap: Equatable, Sendable {
             if let date = pullRequest.mergedAt { events.append(Self.row(.merged, date, pullRequest)) }
             else if let date = pullRequest.closedAt { events.append(Self.row(.closed, date, pullRequest)) }
         }
-        events = Array(events.filter { isNew($0.date) }.sorted { $0.date > $1.date }.prefix(limit))
+        events = Array(events.filter { showsOlder || isNew($0.date) }.sorted { $0.date > $1.date }.prefix(limit))
+        let isComplete = showsOlder && events.count < limit
+        nextLimit = isComplete || limit + Self.step > Self.maxLimit ? nil : limit + Self.step
         let open = all.filter { $0.isOpen && isNew($0.updatedAt) }.map { Self.row(.open, $0.updatedAt, $0) }
         var rows = open + events
         guard !rows.isEmpty else { return nil }

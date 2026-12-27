@@ -54,7 +54,8 @@ public struct LiveRepository: Codable, Equatable, Identifiable, Sendable {
 public struct LiveRepositories: Sendable {
     /// The map shows what happened in this time.
     public static let period: TimeInterval = 24 * 3600
-    static let limit = 8
+    /// More than the menu needs, because it leaves out the quiet ones.
+    static let limit = 20
 
     struct Change: Decodable, Equatable {
         let name: String
@@ -68,17 +69,25 @@ public struct LiveRepositories: Sendable {
         self.runner = runner
     }
 
-    /// The own and the starred repositories that changed in the last day. `nil` when GitHub does not answer.
-    public func load(now: Date = .now) async -> [LiveRepository]? {
+    /// The own and the starred repositories that changed in the last day, and always the `picked` one. `nil` when GitHub does not answer.
+    /// A repository that GitHub does not answer for stays as in `old`.
+    public func load(picked: String = "", old: [LiveRepository] = [], now: Date = .now) async -> [LiveRepository]? {
         guard let changes: [Change] = await read(Self.changesQuery, jq: Self.changesFilter) else { return nil }
-        let names = Self.active(changes, now: now)
+        var names = Self.active(changes, now: now)
+        if Self.isName(picked), !names.contains(picked) { names.append(picked) }
         // One query for each repository at the same time: one query for all takes too long, and one error would lose all.
         let repositories = await withTaskGroup(of: LiveRepository?.self) { group in
             for name in names { group.addTask { await read(Self.query(for: name, since: now - Self.period), jq: Self.filter) } }
             return await group.reduce(into: [LiveRepository]()) { if let repository = $1 { $0.append(repository) } }
         }
         guard names.isEmpty || !repositories.isEmpty else { return nil }
-        return names.compactMap { name in repositories.first { $0.name == name } }
+        return names.compactMap { name in repositories.first { $0.name == name } ?? old.first { $0.name == name } }
+    }
+
+    /// A repository with enough commits and pull requests for the newest `limit` events of any age. `nil` when GitHub does not answer.
+    public func older(_ name: String, limit: Int) async -> LiveRepository? {
+        guard Self.isName(name) else { return nil }
+        return await read(Self.query(for: name, since: nil, count: limit), jq: Self.filter)
     }
 
     /// The repositories that changed in the last day: the own ones first, then the starred ones, the newest change first.
@@ -87,9 +96,11 @@ public struct LiveRepositories: Sendable {
             .sorted { ($0.isStarred ? 1 : 0, $1.changedAt) < ($1.isStarred ? 1 : 0, $0.changedAt) }
         // An own repository can have a star too. The names go into the next query.
         return sorted.reduce(into: [String]()) { names, change in
-            if !names.contains(change.name), change.name.wholeMatch(of: #/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/#) != nil { names.append(change.name) }
+            if !names.contains(change.name), isName(change.name) { names.append(change.name) }
         }.prefix(limit).map { $0 }
     }
+
+    private static func isName(_ text: String) -> Bool { text.wholeMatch(of: #/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/#) != nil }
 
     private func read<Value: Decodable>(_ query: String, jq: String) async -> Value? {
         guard let result = try? await runner.run(GitHubProjects.tool, ["api", "graphql", "-f", "query=" + query, "--jq", jq]),
@@ -113,15 +124,17 @@ public struct LiveRepositories: Sendable {
         .data.viewer | [(.own.nodes[] | r(false)), (.starred.nodes[] | r(true))] | map(select(.changedAt))
         """
 
-    static func query(for name: String, since: Date) -> String {
+    /// shortcut: at most 50 pull requests, because GitHub fails on 100. Read more pages if old events are missing in a busy repository.
+    static func query(for name: String, since: Date?, count: Int = LiveMap.firstLimit) -> String {
+        let since = since.map { ", since: \"\($0.formatted(.iso8601))\"" } ?? ""
         let parts = name.split(separator: "/")
         return "query { repository(owner: \"\(parts[0])\", name: \"\(parts[1])\") { ...R } } " + """
             fragment P on Actor { login avatarUrl(size: 64) } \
             fragment C on Commit { oid messageHeadline messageBody committedDate additions deletions changedFilesIfAvailable url \
             author { name user { login avatarUrl(size: 64) } } } \
             fragment R on Repository { nameWithOwner \
-            defaultBranchRef { name target { ... on Commit { history(first: 10, since: "\(since.formatted(.iso8601))") { nodes { ...C } } } } } \
-            pullRequests(first: 10, orderBy: {field: UPDATED_AT, direction: DESC}) { nodes { \
+            defaultBranchRef { name target { ... on Commit { history(first: \(count)\(since)) { nodes { ...C } } } } } \
+            pullRequests(first: \(min(count, 50)), orderBy: {field: UPDATED_AT, direction: DESC}) { nodes { \
             number title bodyText url state isDraft createdAt updatedAt mergedAt closedAt mergeCommit { oid } \
             author { ...P } mergedBy { ...P } commits(last: 8) { nodes { commit { ...C } } } } } }
             """
