@@ -75,6 +75,10 @@ final class DevToolTests: XCTestCase {
         XCTAssertEqual(DevTool.node.title(version: "20"), "20")
     }
 
+    func testTheImageHasTheLibraryThatNewNodeVersionsNeed() {
+        XCTAssertTrue(ImageFiles.containerfile.contains(" libatomic1 "))
+    }
+
     func testAVersionCannotCarryACommand() {
         XCTAssertEqual(found([".nvmrc": "20; rm -rf /", ".python-version": "$(id)"]), [])
         XCTAssertEqual(found(["package.json": #"{"packageManager":"pnpm@9 && id"}"#]), [])
