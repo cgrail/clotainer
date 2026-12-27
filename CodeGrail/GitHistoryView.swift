@@ -80,7 +80,7 @@ struct GitHistoryView: View {
             }
         }
         .background(Color(nsColor: .textBackgroundColor))
-        .showsCommitDetails(in: path)
+        .showsCommitDetails()
         .readsHistory(of: path, model: model, limit: limit, into: $commits, message: $message)
         .task(id: path) {
             // The container can change files at any time.
@@ -159,7 +159,7 @@ struct GitHistoryView: View {
                            if let file { selectedFile = file }
                        }) { await reload() }
                 .id(path)
-            GitHistoryList(commits: commits, message: message, selectedHash: $selectedHash,
+            GitHistoryList(path: path, commits: commits, message: message, selectedHash: $selectedHash,
                            revealed: showsChanges ? nil : selectedHash, hasChanges: !workingFiles.isEmpty,
                            hasFiles: !shownFiles.isEmpty, active: activePane == .history, activate: activate,
                            loadMore: GitHistory.hasMore(count: commits.count, limit: limit) ? { limit += GitHistory.pageSize } : nil) {

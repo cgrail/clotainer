@@ -28,6 +28,7 @@ struct HomeView: View {
                 }
             }
         }
+        .showsCommitDetails()
         .task(id: projects.map(\.path) + [String(model.snapshot == nil), String(model.fetchCount), String(reloads)]) {
             // Before the first scan, the projects are the saved ones.
             guard model.snapshot != nil else { return }
@@ -40,7 +41,9 @@ struct HomeView: View {
                 content.disk = model.home.disk
                 model.home = content
                 isLoading = false
-                await loadLiveMap()
+                async let liveMap: Void = loadLiveMap()
+                await loadAvatars(of: projects)
+                await liveMap
                 // Each project asks GitHub for its pull requests, so read less often than the history.
                 try? await Task.sleep(for: .seconds(120))
             }
@@ -58,7 +61,7 @@ struct HomeView: View {
             if model.workspaceRootPath != nil { CloneAddressCard() }
         case .projects:
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 20)], spacing: 20) {
-                ForEach(projects) { projectCard($0, now: now) }
+                ForEach(projects) { projectCard($0) }
             }
         case .recentChanges:
             if !model.home.changes.isEmpty { recentCard(now: now) }
@@ -75,6 +78,14 @@ struct HomeView: View {
         guard let repositories = await LiveRepositories(runner: model.runner).load(picked: picked, old: model.home.liveRepositories ?? []),
               !Task.isCancelled else { return }
         model.home.liveRepositories = repositories
+    }
+
+    /// Asks GitHub only for the projects that show an author without a known picture.
+    private func loadAvatars(of projects: [Project]) async {
+        for project in projects where !Task.isCancelled {
+            guard (model.home.commits[project.path] ?? []).contains(where: { model.avatar(of: $0) == nil }) else { continue }
+            await model.loadCommitAvatars(path: project.path)
+        }
     }
 
     private var header: some View {
@@ -155,8 +166,8 @@ struct HomeView: View {
         .card()
     }
 
-    /// The last commits of the main branch of a project.
-    private func projectCard(_ project: Project, now: Date) -> some View {
+    /// The last commits of the main branch of a project. A click on a commit shows it in **Git**.
+    private func projectCard(_ project: Project) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader(project.name, systemImage: "folder") {
                 Button("Open") { model.selectedPath = project.selection }
@@ -167,14 +178,13 @@ struct HomeView: View {
             if projectCommits.isEmpty {
                 Text(model.home.commits[project.path] == nil ? "Loading…" : "No commits yet.").foregroundStyle(.secondary)
             }
-            ForEach(Array(projectCommits.enumerated()), id: \.element.id) { index, commit in
-                if index > 0 { Divider() }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(commit.subject).fontWeight(.medium).lineLimit(1)
-                    Text(commit.author + " · " + Age.text(of: commit.date, now: now)).foregroundStyle(.secondary)
+            CommitGraphList(commits: projectCommits, path: project.path, showsOneRef: true) { hash in
+                model.selectedPath = project.selection
+                if project.onlyFolder == nil {
+                    model.terminals.showProjectGit(path: project.path, commit: hash)
+                } else {
+                    model.terminals.showGit(path: project.path, commit: hash)
                 }
-                .help("Commit \(commit.shortHash)")
-                .commitMenu(commit)
             }
         }
         .card()

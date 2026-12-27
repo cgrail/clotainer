@@ -139,6 +139,7 @@ struct IconBadge: View {
 
 /// The last 5 commits of a branch, as the same graph as in **Git** and **Live Map**.
 struct HistoryCard: View {
+    let path: String
     let branch: String?
     let commits: [Commit]
     let message: String?
@@ -153,14 +154,10 @@ struct HistoryCard: View {
                 Text(message).foregroundStyle(.secondary)
             }
             let shown = Array(commits.prefix(OverviewContent.shownCommits))
-            let graph = CommitGraph(shown)
             if !shown.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
                     GraphBranchLabel(name: branch ?? "detached")
-                    ForEach(shown) { commit in
-                        Button { open(commit.id) } label: { CommitGraphRow(commit: commit, graph: graph) }.buttonStyle(.plain)
-                            .commitHover(commit, leading: CommitGraphRow.textLeading(graph))
-                    }
+                    CommitGraphList(commits: shown, path: path, open: open)
                 }
             }
             ShowAllButton(action: showAll)

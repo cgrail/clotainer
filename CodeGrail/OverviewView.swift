@@ -27,7 +27,7 @@ struct OverviewView: View {
                 OverviewRows(available: availableCards, card: card)
             }
         }
-        .showsCommitDetails(in: target.path)
+        .showsCommitDetails()
         .readsHistory(of: target.path, model: model, into: model.overviewCommits(target.path), message: $historyMessage)
         .task(id: target.path) {
             // The container can commit or change files at any time.
@@ -52,7 +52,7 @@ struct OverviewView: View {
     private func card(_ item: PageItem) -> some View {
         switch item {
         case .history:
-            HistoryCard(branch: target.branch, commits: content.commits, message: historyMessage, open: { hash in
+            HistoryCard(path: target.path, branch: target.branch, commits: content.commits, message: historyMessage, open: { hash in
                 model.terminals.showGit(path: target.path, commit: hash)
             }, showAll: {
                 model.terminals.showGit(path: target.path, commit: nil)

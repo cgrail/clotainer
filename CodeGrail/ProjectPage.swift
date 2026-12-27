@@ -34,7 +34,7 @@ struct ProjectPage: View {
                 PullRequestsCard(project: project)
             }
             // Git of the project page, not of the main checkout: a selection of the main checkout starts its container.
-            HistoryCard(branch: project.mainCheckout.branch, commits: content.commits, message: historyMessage, open: { hash in
+            HistoryCard(path: project.path, branch: project.mainCheckout.branch, commits: content.commits, message: historyMessage, open: { hash in
                 model.terminals.showProjectGit(path: project.path, commit: hash)
             }, showAll: {
                 model.terminals.showProjectGit(path: project.path, commit: nil)
@@ -42,7 +42,7 @@ struct ProjectPage: View {
             sandboxCard
             DiskSpaceCard(projects: [project])
         }
-        .showsCommitDetails(in: project.path)
+        .showsCommitDetails()
         .readsHistory(of: project.path, model: model, into: model.overviewCommits(project.path), message: $historyMessage)
     }
 

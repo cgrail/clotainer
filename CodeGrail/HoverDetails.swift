@@ -1,7 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
-/// The details of a commit or a pull request while the pointer is on its row, in **Live Map**, **History** and **Git history**.
+/// The details of a commit or a pull request while the pointer is on its row, in each git graph.
 struct HoverDetails: View {
     static let width: CGFloat = 340
 
@@ -60,6 +60,7 @@ private struct CommitDetails: View {
 private struct HoveredCommit: PreferenceKey {
     struct Row {
         let commit: Commit
+        let path: String
         let row: Anchor<CGRect>
         let leading: CGFloat
     }
@@ -70,6 +71,7 @@ private struct HoveredCommit: PreferenceKey {
 
 private struct CommitHover: ViewModifier {
     let commit: Commit
+    let path: String
     let leading: CGFloat
     @State private var isInside = false
     @State private var shows = false
@@ -85,27 +87,27 @@ private struct CommitHover: ViewModifier {
                 shows = true
             }
             .anchorPreference(key: HoveredCommit.self, value: .bounds) {
-                shows && isInside ? HoveredCommit.Row(commit: commit, row: $0, leading: leading) : nil
+                shows && isInside ? HoveredCommit.Row(commit: commit, path: path, row: $0, leading: leading) : nil
             }
     }
 }
 
 extension View {
-    /// Shows the details of `commit` while the pointer stays on this row, `leading` points from its left edge.
+    /// Shows the details of `commit` of the project in `path` while the pointer stays on this row, `leading` points from its left edge.
     /// A parent view with `showsCommitDetails` draws them.
-    func commitHover(_ commit: Commit, leading: CGFloat) -> some View {
-        modifier(CommitHover(commit: commit, leading: leading))
+    func commitHover(_ commit: Commit, in path: String, leading: CGFloat) -> some View {
+        modifier(CommitHover(commit: commit, path: path, leading: leading))
     }
 
     /// Draws the details of the commit under the pointer above this whole view, so that no list or card cuts them off.
-    func showsCommitDetails(in path: String) -> some View {
+    func showsCommitDetails() -> some View {
         overlayPreferenceValue(HoveredCommit.self) { hovered in
             GeometryReader { geometry in
                 if let hovered {
                     let row = geometry[hovered.row]
                     // Below the row, or above it in the lower half of the view.
                     let isBelow = row.midY < geometry.size.height / 2
-                    CommitDetails(commit: hovered.commit, path: path)
+                    CommitDetails(commit: hovered.commit, path: hovered.path)
                         .id(hovered.commit.id)
                         // Without a height, the details start at the edge of the row and do not cover it.
                         .frame(height: 0, alignment: isBelow ? .top : .bottom)

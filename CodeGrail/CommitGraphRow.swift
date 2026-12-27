@@ -1,7 +1,27 @@
 import SwiftUI
 import WorkspaceCore
 
-/// A commit of git as a row of the graph, in **Git history** of **Overview** and in **History** of **Git**.
+/// The commits of a card as a graph, in **Git history** and in the project cards of **Home**. A click on a commit calls `open`.
+struct CommitGraphList: View {
+    let commits: [Commit]
+    /// The folder where git finds the commits.
+    let path: String
+    var showsOneRef = false
+    let open: (Commit.ID) -> Void
+
+    var body: some View {
+        let graph = CommitGraph(commits)
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(commits) { commit in
+                Button { open(commit.id) } label: { CommitGraphRow(commit: commit, graph: graph, showsOneRef: showsOneRef) }
+                    .buttonStyle(.plain)
+                    .commitHover(commit, in: path, leading: CommitGraphRow.textLeading(graph))
+            }
+        }
+    }
+}
+
+/// A commit of git as a row of the graph, in `CommitGraphList` and in **History** of **Git**.
 struct CommitGraphRow: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model

@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- The project cards on **Home** show the last commits as a git graph with the pictures of the authors, like **Git history** in **Overview**. Click a commit to see it in **Git**.
 - **Live Map** stays on the repository that you select, also after a refresh. The arrows at the left and right of the card show the previous and the next repository. **Load More** at the bottom shows older commits and pull requests. Only repositories with more than 10 entries in the last day are in its menu. **Clone…** clones the repository, if it is not in the workspace folder.
 - **Default sandbox** in **General** of **Settings** selects where new projects and groups run. The default is now **Mac Sandbox**, not **Container**. The projects and groups that you have now stay where they are.
 - Hold the pointer over a commit in **Git** or in **Git history** to see its details, like in **Live Map**: the author, the age, the message and the number of changed files and lines.

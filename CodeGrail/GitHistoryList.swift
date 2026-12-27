@@ -5,6 +5,7 @@ import WorkspaceCore
 /// When the selected commit scrolls out of view, a copy of it stays at the top or bottom edge. A click on the copy scrolls back to it.
 struct GitHistoryList<Actions: View>: View {
     @Environment(AppModel.self) private var model
+    let path: String
     let commits: [Commit]
     /// An error that git gave instead of the commits.
     let message: String?
@@ -59,7 +60,7 @@ struct GitHistoryList<Actions: View>: View {
                     activate(.history)
                 }
                 .accessibilityAddTraits(selectedHash == commit.id ? [.isButton, .isSelected] : .isButton)
-                .commitHover(commit, leading: 14 + CommitGraphRow.textLeading(graph, showsTime: showsTime))
+                .commitHover(commit, in: path, leading: 14 + CommitGraphRow.textLeading(graph, showsTime: showsTime))
                 .onGeometryChange(for: CGRect.self) {
                     let frame = $0.frame(in: .global)
                     return CGRect(x: frame.minX, y: 0, width: frame.width, height: 0)
