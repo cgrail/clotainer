@@ -96,6 +96,13 @@ public struct PageLayout: Codable, Equatable, Sendable {
         order = order.filter { !names.contains($0) } + names
     }
 
+    /// Moves `item` to the place of `target`: in front of it on the way up, and behind it on the way down.
+    public mutating func move(_ item: PageItem, onto target: PageItem, in section: PageSection) {
+        let items = items(in: section)
+        guard let from = items.firstIndex(of: item), let to = items.firstIndex(of: target) else { return }
+        move(item, before: from < to ? items.dropFirst(to + 1).first : target, in: section)
+    }
+
     /// Puts the cards of **Overview** in rows of one or two cards.
     public static func rows(_ items: [PageItem]) -> [[PageItem]] {
         items.reduce(into: []) { rows, item in

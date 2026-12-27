@@ -14,6 +14,8 @@ struct HomeView: View {
     @State private var reloads = 0
     /// How many projects **Projects on GitHub** shows. **Show More** adds 10.
     @State private var shownGitHubProjects = 3
+    /// `true` while the cards have bars to move and hide them.
+    @State private var isEditing = false
 
     var body: some View {
         let projects = model.snapshot?.projects ?? model.home.projects
@@ -23,12 +25,19 @@ struct HomeView: View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             CardPage {
                 header
-                ForEach(model.settings.pageLayout.shownItems(in: .homeCards), id: \.self) { item in
+                if isEditing { HiddenPageItems(section: .homeCards, available: PageSection.homeCards.items) }
+                let shown = model.settings.pageLayout.shownItems(in: .homeCards)
+                ForEach(shown, id: \.self) { item in
+                    // An empty card takes no space, so the bar is not in a stack with it. The bar is closer to its own card.
+                    if isEditing { PageItemBar(item: item, section: .homeCards, shown: shown).padding(.bottom, -12) }
                     card(item, projects: projects, gitHubProjects: gitHubProjects, now: context.date)
+                        .disabled(isEditing)
+                        .pageItemDrop(on: item, in: .homeCards, isEditing: isEditing, model: model)
                 }
             }
         }
         .showsCommitDetails()
+        .toolbar { PageEditButton(isEditing: $isEditing) }
         .task(id: projects.map(\.path) + [String(model.snapshot == nil), String(model.fetchCount), String(reloads)]) {
             // Before the first scan, the projects are the saved ones.
             guard model.snapshot != nil else { return }

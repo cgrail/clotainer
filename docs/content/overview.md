@@ -44,7 +44,7 @@ If a start fails, the log stays open. If the container stopped, the log shows it
 Switch to **Overview** at the top of the window, or press ⌘1. ⌘2 shows **VS Code**, ⌘3 the **Terminal**, ⌘4 **Git** and ⌘5 **GitHub**. The names at the top of the window show these shortcuts. **Views** in **Settings** changes the order. On the page of a project, ⌘1 shows **Overview** and ⌘2 **Git**: the number is the place of the name at the top of the window.
 
 A folder in a macOS VM also has **VM** after **VS Code** (⌘3). The views after it move one number up. **Open Screen** in **VM** shows the desktop of the VM in Screen Sharing. The user and the password are `admin`.
-The header is at the top. Below it, cards show the git history and the changed files, and then the container and the network.
+The header is at the top. Below it, cards show the git history and the changed files, and then the container and the network. **Edit** at the top right of the window [moves and hides the cards](settings.md#edit-the-cards-on-the-page).
 
 The git history, the changed files and the button of the main branch show the state of the last time at once, also after a restart. The app reads the new state when you open **Overview**. The button works when the new state is there.
 

@@ -25,6 +25,18 @@ final class PageLayoutTests: XCTestCase {
         XCTAssertEqual(layout.items(in: .worktreeButtons), [.checkOutBranch, .newBranch, .checkOutPullRequest])
     }
 
+    func testACardTakesThePlaceOfAnotherCard() {
+        var layout = PageLayout()
+        layout.move(.liveMap, onto: .cloneAddress, in: .homeCards)
+        XCTAssertEqual(layout.items(in: .homeCards), [.gitHubProjects, .cloneAddress, .liveMap, .projects, .recentChanges, .diskSpace])
+        layout.move(.projects, onto: .gitHubProjects, in: .homeCards)
+        layout.move(.liveMap, onto: .diskSpace, in: .homeCards)
+        layout.move(.liveMap, onto: .liveMap, in: .homeCards)
+        // A card of another page can be dropped here too.
+        layout.move(.sandbox, onto: .projects, in: .homeCards)
+        XCTAssertEqual(layout.items(in: .homeCards), [.projects, .gitHubProjects, .cloneAddress, .recentChanges, .diskSpace, .liveMap])
+    }
+
     func testNarrowCardsShareARow() {
         XCTAssertEqual(PageLayout.rows(PageSection.overviewCards.items),
                        [[.history, .changedFiles], [.commands], [.sandbox], [.container, .network], [.branches], [.pullRequests]])

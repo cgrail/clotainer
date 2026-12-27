@@ -29,7 +29,7 @@ The window title shows the selected project and, under it, the branch.
 
 The app starts with **Home**. Home also shows when nothing else is selected. To go back to it, select **Home** at the top of the sidebar.
 Home looks like **Overview**: a header, and cards below it. **Refresh** is at the top right.
-The **Settings** set which cards show, and their order. The text below describes the standard order.
+**Edit** at the top right of the window changes which cards show, and their order. See [Edit the cards](settings.md#edit-the-cards-on-the-page). The text below describes the standard order.
 
 Home shows the lists and sizes of the last time at once, also after a restart. While it reads the new ones, **Refresh** shows **Refreshing…** with a small wheel. Then all lists change at the same time. **Live Map** follows some seconds later. Home reads its lists when it opens, after each fetch of all projects and every 2 minutes. **Disk Space** has its own wheel, because it takes longer. Its delete buttons work when the new sizes are there.
 

@@ -8,6 +8,7 @@ struct GroupOverview: View {
     @Environment(AppModel.self) private var model
     let target: EditorTarget
     @State private var connections: [NetworkConnection] = []
+    @State private var isEditing = false
 
     var body: some View {
         CardPage {
@@ -30,9 +31,11 @@ struct GroupOverview: View {
             .padding(.horizontal, 4)
             VStack(spacing: 0) {
                 folders
-                OverviewRows(available: model.settings.usesContainer(target) ? [.sandbox, .container, .network] : [.sandbox, .container], card: card)
+                OverviewRows(available: model.settings.usesContainer(target) ? [.sandbox, .container, .network] : [.sandbox, .container],
+                             isEditing: isEditing, card: card)
             }
         }
+        .toolbar { PageEditButton(isEditing: $isEditing) }
         .task(id: target.path) {
             while !Task.isCancelled {
                 connections = await model.connections(path: target.path) ?? []

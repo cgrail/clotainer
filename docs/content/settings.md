@@ -42,6 +42,17 @@ Drag **VS Code**, **Terminal**, **Git** and **GitHub** to change their order at 
 
 These two pages set the cards and the buttons of **Home** and **Overview**. **Overview** also has **Buttons in Overview** and **Worktree Buttons in Overview**. Turn off the cards and the buttons that you do not use. Drag a card or a button to change its place, or select **Move Up** or **Move Down** in the context menu. **Refresh** on **Home** and **Update Automatically** in **Overview** have a fixed place, and you can turn them off. The branches still update as set before. The settings apply to all folders. An **Overview** shows only the cards that apply to its folder: for example, a group has only **Sandbox**, **Container** and **Network** after its **Folders**.
 
+### Edit the cards on the page
+
+You can also change the cards on **Home** and **Overview** themselves:
+
+1. Click **Edit** at the top right of the window. Each card gets a bar with its name. The cards do not react to clicks during the edit.
+2. To move a card, drag its bar onto another card. The card takes the place of that card. You can also click the arrows in the bar.
+3. To hide a card, click **−** in its bar. **Hidden Cards** at the top of the page lists it. Click **+** there to show it again.
+4. Click **Done**.
+
+The app saves each change at once, in the same settings as above. A change in an **Overview** applies to all folders. **Hidden Cards** lists only the cards that apply to the folder. The buttons of the header change only in **Settings**.
+
 ## Network settings of a project
 
 These settings are not in **Settings**, but in the **Sandbox** card of each project.
