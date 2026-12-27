@@ -91,7 +91,9 @@ struct HomeView: View {
     /// Asks GitHub only for the projects that show an author without a known picture.
     private func loadAvatars(of projects: [Project]) async {
         for project in projects where !Task.isCancelled {
-            guard (model.home.commits[project.path] ?? []).contains(where: { model.avatar(of: $0) == nil }) else { continue }
+            guard (model.home.commits[project.path] ?? []).contains(where: { model.avatar(of: $0) == nil })
+                || model.home.changes.contains(where: { $0.projectPath == project.path && $0.kind == .branch && model.avatar(of: $0) == nil })
+            else { continue }
             await model.loadCommitAvatars(path: project.path)
         }
     }
@@ -203,22 +205,19 @@ struct HomeView: View {
 
     @ViewBuilder
     private func changeLabel(_ change: RecentChange) -> some View {
-        let project = (change.projectPath as NSString).lastPathComponent
-        switch change.kind {
-        case .branch:
-            IconBadge(systemImage: "arrow.triangle.branch", color: theme.accent)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(change.title).fontWeight(.medium).lineLimit(1)
-                Text(project).foregroundStyle(.secondary)
-            }
-        case .pullRequest(let number, let url):
-            IconBadge(systemImage: "arrow.triangle.pull", color: theme.success)
-            VStack(alignment: .leading, spacing: 2) {
-                Button("#\(number) \(change.title)") { NSWorkspace.shared.open(url) }
+        let isBranch = change.kind == .branch
+        IconBadge(systemImage: isBranch ? "arrow.triangle.branch" : "arrow.triangle.pull", color: isBranch ? theme.accent : theme.success)
+        if let author = change.author { Avatar(name: author, url: model.avatar(of: change), size: 30) }
+        VStack(alignment: .leading, spacing: 2) {
+            if case .pullRequest(let number, let url) = change.kind {
+                Button("#\(String(number)) \(change.title)") { NSWorkspace.shared.open(url) }
                     .buttonStyle(.link)
                     .lineLimit(1)
-                Text(project).foregroundStyle(.secondary)
+            } else {
+                Text(change.title).fontWeight(.medium).lineLimit(1)
             }
+            Text([(change.projectPath as NSString).lastPathComponent, change.author].compactMap { $0 }.joined(separator: " · "))
+                .foregroundStyle(.secondary).lineLimit(1)
         }
     }
 }

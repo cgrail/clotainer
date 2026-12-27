@@ -7,6 +7,8 @@ final class CommitAvatarsTests: XCTestCase {
         XCTAssertEqual(CommitAvatars.url(email: "ada-l@users.noreply.github.com")?.absoluteString, "https://github.com/ada-l.png?size=64")
         XCTAssertNil(CommitAvatars.url(email: "ada@example.com"))
         XCTAssertNil(CommitAvatars.url(email: "../x@users.noreply.github.com"))
+        XCTAssertEqual(CommitAvatars.url(login: "ada-l")?.absoluteString, "https://github.com/ada-l.png?size=64")
+        XCTAssertNil(CommitAvatars.url(login: "../x"))
     }
 
     func testAsksGitHubForTheOtherAuthors() async throws {

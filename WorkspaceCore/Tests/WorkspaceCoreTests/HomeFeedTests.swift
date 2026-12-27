@@ -21,19 +21,21 @@ final class HomeFeedTests: XCTestCase {
         let runner = FakeRunner()
         runner.on(git(["symbolic-ref"]), output: "origin/main\n")
         runner.on(git(["for-each-ref"]), output: [
-            "origin\(s)1700000300", "origin/main\(s)1700000200", "origin/feature1\(s)1700000100",
+            "origin\(s)1700000300\(s)Ann\(s)a@b.c", "origin/main\(s)1700000200\(s)Ann\(s)a@b.c", "origin/feature1\(s)1700000100\(s)Bob\(s)bob@b.c",
         ].joined(separator: "\n") + "\n")
         let branches = await HomeFeed(runner: runner).branches(of: path)
         XCTAssertEqual(branches, [RecentChange(projectPath: path, title: "feature1",
-                                               date: Date(timeIntervalSince1970: 1_700_000_100), kind: .branch)])
+                                               date: Date(timeIntervalSince1970: 1_700_000_100), kind: .branch,
+                                               author: "Bob", email: "bob@b.c")])
     }
 
     func testPullRequestsComeFromTheGitHubRepositoryOfOrigin() async {
         let runner = FakeRunner()
         runner.on(git(["config"]), output: "git@github.com:me/project1.git\n")
-        runner.on(["gh"], output: #"[{"number":12,"title":"Add login","createdAt":"2026-12-18T10:00:00Z","url":"https://github.com/me/project1/pull/12","headRefName":"login","author":{"login":"ann"}}]"#)
+        runner.on(["gh"], output: #"[{"number":12,"title":"Add login","createdAt":"2026-12-18T10:00:00Z","url":"https://github.com/me/project1/pull/12","headRefName":"login","author":{"login":"ann"}},{"number":11,"title":"Update","createdAt":"2026-12-17T10:00:00Z","url":"https://github.com/me/project1/pull/11","headRefName":"up","author":{"login":"app/dependabot"}}]"#)
         let pullRequests = await HomeFeed(runner: runner).pullRequests(of: path)
-        XCTAssertEqual(pullRequests.map(\.title), ["Add login"])
+        XCTAssertEqual(pullRequests.map(\.title), ["Add login", "Update"])
+        XCTAssertEqual(pullRequests.map(\.author), ["ann", "dependabot"])
         XCTAssertEqual(pullRequests.first?.kind, .pullRequest(number: 12, url: URL(string: "https://github.com/me/project1/pull/12")!))
         XCTAssertEqual(runner.calls.last, ["gh", "pr", "list", "--repo", "me/project1", "--limit", "5",
                                            "--json", "number,title,createdAt,url,headRefName,author"])

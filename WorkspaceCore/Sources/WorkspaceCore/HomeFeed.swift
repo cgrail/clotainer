@@ -13,12 +13,19 @@ public struct RecentChange: Codable, Equatable, Identifiable, Sendable {
     /// For a branch the time of its last commit, because git does not keep the time it was made.
     public let date: Date
     public let kind: Kind
+    /// Who made the pull request: the login on GitHub. For a branch, the author of its last commit.
+    /// `nil` in lists that an older version of the app saved.
+    public var author: String?
+    /// The email of the author of a branch.
+    public var email: String?
 
-    public init(projectPath: String, title: String, date: Date, kind: Kind) {
+    public init(projectPath: String, title: String, date: Date, kind: Kind, author: String? = nil, email: String? = nil) {
         self.projectPath = projectPath
         self.title = title
         self.date = date
         self.kind = kind
+        self.author = author
+        self.email = email
     }
 
     public var id: String { "\(projectPath) \(kind) \(title)" }
@@ -80,17 +87,18 @@ public struct HomeFeed: Sendable {
     /// The branches of `origin` with the newest last commits, without the main branch.
     public func branches(of projectPath: String, limit: Int = 5) async -> [RecentChange] {
         let main = await GitSync(runner: runner).mainBranch(in: projectPath)
-        let format = "%(refname:short)" + GitHistory.separator + "%(creatordate:unix)"
+        let format = ["%(refname:short)", "%(creatordate:unix)", "%(authorname)", "%(authoremail:trim)"].joined(separator: GitHistory.separator)
         guard let result = try? await runner.run("git", HostGit.arguments(in: projectPath, [
             "for-each-ref", "--sort=-creatordate", "--count=\(limit + 2)", "--format=" + format, "refs/remotes/origin"])),
               result.succeeded else { return [] }
         let changes = result.output.split(separator: "\n").compactMap { line -> RecentChange? in
             let fields = line.components(separatedBy: GitHistory.separator)
             // `origin/HEAD` shows as `origin`.
-            guard fields.count == 2, fields[0].hasPrefix("origin/"), fields[0] != main,
+            guard fields.count == 4, fields[0].hasPrefix("origin/"), fields[0] != main,
                   let seconds = TimeInterval(fields[1]) else { return nil }
             return RecentChange(projectPath: projectPath, title: String(fields[0].dropFirst("origin/".count)),
-                                date: Date(timeIntervalSince1970: seconds), kind: .branch)
+                                date: Date(timeIntervalSince1970: seconds), kind: .branch,
+                                author: fields[2], email: fields[3])
         }
         return Array(changes.prefix(limit))
     }
@@ -100,7 +108,9 @@ public struct HomeFeed: Sendable {
     public func pullRequests(of projectPath: String, limit: Int = 5) async -> [RecentChange] {
         (await openPullRequests(of: projectPath, limit: limit) ?? []).map {
             RecentChange(projectPath: projectPath, title: $0.title, date: $0.createdAt,
-                         kind: .pullRequest(number: $0.number, url: $0.url))
+                         kind: .pullRequest(number: $0.number, url: $0.url),
+                         // The GitHub CLI writes a bot as `app/dependabot`.
+                         author: $0.author.login.replacing(#/^app//#, with: ""))
         }
     }
 

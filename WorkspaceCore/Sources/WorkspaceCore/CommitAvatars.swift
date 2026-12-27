@@ -15,9 +15,14 @@ public struct CommitAvatars: Sendable {
             return URL(string: "https://avatars.githubusercontent.com/u/\(match.1)?s=64")
         }
         if let match = email.wholeMatch(of: #/([A-Za-z0-9-]+)@users\.noreply\.github\.com/#) {
-            return URL(string: "https://github.com/\(match.1).png?size=64")
+            return url(login: String(match.1))
         }
         return nil
+    }
+
+    /// The picture of a GitHub account. `nil` for a name that is no plain login.
+    public static func url(login: String) -> URL? {
+        login.wholeMatch(of: #/[A-Za-z0-9-]+/#) == nil ? nil : URL(string: "https://github.com/\(login).png?size=64")
     }
 
     /// The pictures of the authors in the repository of `remote`, by email in lowercase. Empty when it is not on GitHub or GitHub does not answer.

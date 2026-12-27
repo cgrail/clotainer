@@ -146,7 +146,14 @@ extension AppModel {
     }
 
     /// The picture of the author of `commit`, if the app knows it.
-    func avatar(of commit: Commit) -> URL? {
-        commit.email.flatMap { CommitAvatars.url(email: $0) ?? commitAvatars[$0.lowercased()] }
+    func avatar(of commit: Commit) -> URL? { avatar(email: commit.email) }
+
+    /// The picture of the person who made a pull request, or the last commit of a branch.
+    func avatar(of change: RecentChange) -> URL? {
+        change.kind == .branch ? avatar(email: change.email) : change.author.flatMap(CommitAvatars.url(login:))
+    }
+
+    private func avatar(email: String?) -> URL? {
+        email.flatMap { CommitAvatars.url(email: $0) ?? commitAvatars[$0.lowercased()] }
     }
 }
