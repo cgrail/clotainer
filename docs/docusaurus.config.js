@@ -11,7 +11,7 @@ const version = readFileSync(new URL('../Config/Version.xcconfig', import.meta.u
 /** @type {import('@docusaurus/types').Config} */
 export default {
   title: 'Code Grail',
-  tagline: 'Each project and each worktree gets its own VS Code in its own Linux container',
+  tagline: 'Each project and each worktree gets its own VS Code in its own sandbox',
   url: 'https://grails.de',
   // GitHub Pages serves the repository at its name.
   baseUrl: '/code-grail/',

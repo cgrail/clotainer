@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+- The app has the same features as version 0.4.0. The README and the documentation show a video and screenshots.
+
 ## 0.4.0
 
 - The header of each page centers the icon, the name and the controls at the right on one line.

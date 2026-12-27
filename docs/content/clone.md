@@ -14,9 +14,9 @@ The app clones GitHub repositories with the GitHub CLI on the Mac. It uses the s
 4. Select the owner and the repository. The list does not show the repositories that are already projects in the workspace folder.
 5. Set the options of the project, then click **Clone**:
    - **Sandbox**: **Mac Sandbox**, **Container**, **macOS VM** or **Mac**, for the main checkout and as the default for new worktrees. **Default sandbox** in **General** of **Settings** is selected first.
-   - **Start the container when you select a folder**, on by default. For a VM it is off by default.
-   - **Memory** of each container or VM of the project. The default is **Memory** in **Containers** of **Settings**.
-   - **Network Access**: **Full** is the default and allows all hosts. **Limited** turns on the firewall. Select it only if you know which hosts the project needs: installs, builds and tools can fail until you allow their hosts. The option does not show for the **Mac**, which has no firewall.
+   - **Start the container when you select a folder**, only for a container or a VM. It is on by default for a container and off for a VM.
+   - **Memory** of each container or VM of the project, only for these two. The default is **Memory** in **Containers** of **Settings**.
+   - **Network Access**: **Full** is the default and allows all hosts. **Limited** turns on the firewall. Select it only if you know which hosts the project needs: installs, builds and tools can fail until you allow their hosts. The option does not show for **Mac Sandbox** and **Mac**, which have no firewall.
    - **Update Automatically**: after each fetch, the main checkout moves forward to its upstream branch when no file is changed. It is on by default.
 
    The app sets the options before it opens the project. Change them later in the **Overview** of each folder. **Default Sandbox for New Worktrees** on the page of the project changes the default.

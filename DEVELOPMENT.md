@@ -1,6 +1,6 @@
 # Development
 
-You need these items only to build the app. The App Store version does not need them.
+You need these items only to build the app. The released app does not need them.
 
 - Xcode 16 or later.
 - Only to build the terminal library from source: Zig 0.17 and the Metal Toolchain. `scripts/get-ghostty.sh` installs them if they are missing.

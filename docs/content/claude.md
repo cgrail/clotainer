@@ -32,15 +32,15 @@ If the extension asks you to sign in again, reload the editor window.
 
 ## Your Claude Code settings, skills and plugins
 
-Each container gets the Claude Code setup of your Mac when it starts:
+Each container and each Mac sandbox gets the Claude Code setup of your Mac when it starts. A VM does not get it.
 
-- `~/.claude/settings.json`: the container copies it. Changes in the container stay until the next start.
-- `~/.claude/skills` and `~/.claude/plugins`: the container mounts them read-only.
+- `~/.claude/settings.json`: the sandbox copies it. Changes in the sandbox stay until the next start.
+- `~/.claude/skills` and `~/.claude/plugins`: the sandbox can only read them.
 
 Install and update plugins on the Mac, then restart the editor.
-If a plugin needs a host that the firewall blocks, add the host in **Network Access** of the project.
+If a plugin in a container needs a host that the firewall blocks, add the host in **Network Access** of the project.
 
 ## Install the Claude Code extension
 
-The extensions folder is shared by all containers.
-Install the Claude Code extension one time from the Extensions view of any editor.
+All containers share one extensions folder, and all Mac sandboxes share another one.
+Install the Claude Code extension one time for each of them, from the Extensions view of any editor. Each VM has its own extensions.

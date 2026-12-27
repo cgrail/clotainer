@@ -5,25 +5,26 @@
 [![Watch the video: Code Grail Introduction](https://img.youtube.com/vi/eoTnmOs9bHk/maxresdefault.jpg)](https://youtu.be/eoTnmOs9bHk)
 
 A Mac app for people who work on many git and GitHub projects at the same time.
-Each project and each worktree gets its own VS Code, and that VS Code runs in its own Linux container.
+Each project and each worktree gets its own VS Code, and that VS Code runs in its own sandbox: on your Mac, in a Linux container or in a macOS VM.
 
-- **Secure by default:** a container can only see its own worktree.
-  An agent in one container cannot see the rest of your Mac or your other projects.
+- **Secure by default:** a new project runs in a **Mac Sandbox**. It starts in seconds and uses the tools that you have on your Mac.
+  An agent in it cannot read your personal files, your other projects or the Keychain.
+- **More protection when you need it:** a Linux container or a macOS VM keeps its system and its tools apart from your Mac.
   If you know which hosts a project needs, you can also limit its network to them.
-- **No Docker:** the app uses Apple's free `container` tool.
+- **No Docker:** for containers, the app uses Apple's free `container` tool.
   You do not need Docker Desktop or a Docker license, and you do not need to start a Docker app first.
 - **No new sign-in:** the app uses the GitHub CLI `gh` that you already use.
   Clone your repositories with it, and the app uses its sign-in to list, clone, fetch and push.
   You do not sign in to the app, and you do not need a separate GitHub token.
-  To limit what the containers can push, you can save your own token. See **Push from the containers**.
 - **Your editor and your agent:** open the project in VS Code with your favorite extensions, for example Claude Code or Codex.
-  Or open a terminal in the container: Claude Code is already installed there.
+  Or open a terminal in the sandbox. In a container, Claude Code is already installed.
 - **Git and GitHub in one window:** see the changes and the git history of the worktree, and commit them.
   The GitHub page opens in the window and goes directly to the project, the branch or the pull request that you work on. A branch that is not on GitHub yet opens the project.
+- **A live map of your repositories:** **Home** shows the commits and pull requests of the last day on GitHub as a git graph.
 - **Always up to date:** the app fetches all projects when it starts, when it becomes active and every 5 minutes.
   The sidebar shows how many commits each branch is behind or ahead. One click, or a setting, moves the branches forward.
 - **Worktrees in one click:** start a new branch for a feature, or check out a remote branch or a pull request.
-  Each gets its own worktree and container, so you work on many branches at the same time.
+  Each gets its own worktree and sandbox, so you work on many branches at the same time.
 - **One window for all projects:** you do not search with ⌘Tab through many VS Code windows, terminal windows and browser tabs with pull requests.
   Select a worktree in the sidebar, and its editor, terminal, history and GitHub page are there.
 

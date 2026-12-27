@@ -22,7 +22,7 @@ A pull request has a worktree when a worktree is on its `pr-<number>` branch or 
 **Clean Up…** deletes the container data of the folders whose container does not run, and runs `git gc` in the project. VS Code then loses the open files, the layout and the terminal history of these folders. The files of the project stay. `git gc` packs the git objects and removes the objects that no branch uses. It runs on the Mac without the hooks of the project.
 The page shows its lists and sizes of the last time at once, also after a restart, and reads the new ones when you open it. If GitHub does not answer, the last pull requests stay.
 The project page starts no container.
-Select the main checkout or a worktree to start VS Code and the terminal in its container.
+Select the main checkout or a worktree to start VS Code and the terminal in its sandbox.
 The window title shows the selected project and, under it, the branch.
 
 ## Home
@@ -87,21 +87,21 @@ After each fetch, the app then moves the branch forward when no file of the fold
 
 ## Open folders of different projects together
 
-A group opens folders of different projects in one container, one VS Code window and one terminal. For example, Claude Code can then search an architecture project and the projects of its services together.
+A group opens folders of different projects in one sandbox, one VS Code window and one terminal. For example, Claude Code can then search an architecture project and the projects of its services together.
 
 1. Click **Add** › **New Group…** at the top of the sidebar.
 2. Type a name.
 3. Select a folder or more of each project: the main checkout or a worktree.
 4. Click **Create**.
 
-The group shows under **Groups** at the end of the sidebar. Its folder is in `~/Library/Application Support/CodeGrail/groups` and has a link to each folder. A group has no **Git** and no **GitHub**: commit the changes in the folder of each project. The **Overview** of the group shows its folders. A click on a folder shows it. A group runs in a container, in a VM or on the Mac, like a folder. **Network Access…** in its **Sandbox** card sets the network rules of the group. To change the name or the folders of a group, click the pencil next to its name or **Edit** in **Folders** in its **Overview**, or right-click it and select **Edit Group…**. The group keeps its folder and its settings. If the editor of the group runs, it starts again with the new folders. To delete a group, right-click it and select **Delete Group…**. The app moves the folder of the group to the Trash. The folders of the projects stay.
+The group shows under **Groups** at the end of the sidebar. Its folder is in `~/Library/Application Support/CodeGrail/groups` and has a link to each folder. A group has no **Git** and no **GitHub**: commit the changes in the folder of each project. The **Overview** of the group shows its folders. A click on a folder shows it. A group runs in a Mac sandbox, in a container, in a VM or on the Mac, like a folder. A new group gets the **Default sandbox** of the settings. **Network Access…** in its **Sandbox** card sets the network rules of the group. To change the name or the folders of a group, click the pencil next to its name or **Edit** in **Folders** in its **Overview**, or right-click it and select **Edit Group…**. The group keeps its folder and its settings. If the editor of the group runs, it starts again with the new folders. To delete a group, right-click it and select **Delete Group…**. The app moves the folder of the group to the Trash. The folders of the projects stay.
 
 ## Open Quickly
 
 Press ⌘G, or select **View > Open Quickly…**, to find a project, a folder or a file of all projects. The search shows in the middle of the window. The list starts with **Home**, **Terminal** and **Settings**: select one to go to that page.
 Or type in **Search** at the right of the toolbar: the results show below the field. ↑ and ↓ select, ↩ opens. ↩ without a selection opens the first result.
 Type parts of the name. Each word must match, in the name or in the folders of the file. ↑ and ↓ select, ↩ or a click opens, and Esc closes.
-A project shows its page, and a folder shows its last view. A file opens in VS Code of its folder. If VS Code of the folder already runs, in a container or on the Mac, the file opens in it like `code file` in its terminal. Else VS Code loads with the file.
+A project shows its page, and a folder shows its last view. A file opens in VS Code of its folder. If VS Code of the folder already runs, in a container, in a Mac sandbox or on the Mac, the file opens in it like `code file` in its terminal. Else VS Code loads with the file.
 The list shows the projects and folders at once. When you start to type, git reads the files of all folders: the files of git and the new files that git does not ignore, up to 20,000 for each folder. Each key starts a new search and stops the one before.
 Type `>` first to find an action, like **Show Home**, **Show Git**, **Refresh Projects**, **Clone from GitHub…**, **Check Out Branch…** or **Check Out Pull Request…**. The list shows only the actions that the selection can do.
 ⌘G stays with the app, also in VS Code and in the terminal.

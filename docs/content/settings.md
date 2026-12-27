@@ -21,6 +21,8 @@ Click **Settings** at the bottom of the sidebar, or select **Code Grail > Settin
 ## Editors
 
 - **Open projects in**: VS Code or the terminal, for a folder that runs when you select it.
+- **Terminal tabs on the left**: shows the tabs of the terminal in a column on the left.
+- **Terminal**: the shell of the first tab of a folder. **fish · Container** (the default) stands for the shell of the sandbox: in a VM or a Mac sandbox, its own shell opens. See [the terminal](editor.md).
 - **Assistant in VS Code**: **Claude Code** turns off the chat and the AI features that VS Code has built in, like Copilot. The Claude Code extension stays. **Copilot** keeps them. The default is **Claude Code**. The app writes `chat.disableAIFeatures` to the machine settings of the VS Code server, so it wins over your own VS Code settings.
 - **Update branches after each fetch**: moves the branches forward to their upstream branches. Off by default.
 - **Start when the app starts**: the app starts the editors of the last used worktrees in the background, so they are ready when you select them. The default is 3. The app remembers the last 4.
