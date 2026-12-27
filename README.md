@@ -2,7 +2,7 @@
 
 **[Download Code Grail for Mac](https://github.com/cgrail/code-grail/releases/latest/download/CodeGrail.dmg)** (`.dmg`, for Apple silicon and macOS 26 or later)
 
-[![Watch the video: Code Grail Introduction](https://img.youtube.com/vi/eoTnmOs9bHk/maxresdefault.jpg)](https://youtu.be/eoTnmOs9bHk)
+[![Watch the video: Run Claude Code in a sandbox for each project](https://img.youtube.com/vi/cmi9Tr28G10/maxresdefault.jpg)](https://youtu.be/cmi9Tr28G10)
 
 A Mac app for people who work on many git and GitHub projects at the same time.
 Each project and each worktree gets its own VS Code, and that VS Code runs in its own sandbox: on your Mac, in a Linux container or in a macOS VM.
