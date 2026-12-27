@@ -2,6 +2,8 @@
 
 **[Download Code Grail for Mac](https://github.com/cgrail/code-grail/releases/latest/download/CodeGrail.dmg)** (`.dmg`, for Apple silicon and macOS 26 or later)
 
+[![Watch the video: Code Grail Introduction](https://img.youtube.com/vi/eoTnmOs9bHk/maxresdefault.jpg)](https://youtu.be/eoTnmOs9bHk)
+
 A Mac app for people who work on many git and GitHub projects at the same time.
 Each project and each worktree gets its own VS Code, and that VS Code runs in its own Linux container.
 
@@ -26,6 +28,14 @@ Each project and each worktree gets its own VS Code, and that VS Code runs in it
   Select a worktree in the sidebar, and its editor, terminal, history and GitHub page are there.
 
 The sidebar on the left shows your projects and their worktrees. The right side shows VS Code, the terminal, the git history or the GitHub page of the selected worktree.
+
+![The Home page of Code Grail: the projects in the sidebar, and Live Map with the pull requests and commits of a repository](docs/content/images/home.png)
+
+![The Overview page of a project: the buttons for git and worktrees, the commands, the git history and the sandbox](docs/content/images/overview.png)
+
+![The Sandbox card in Overview: Mac Sandbox, Container, macOS VM and Mac compared, with the settings and the use of the container below](docs/content/images/sandbox.png)
+
+![The Git page of a project: the history with the pictures of the authors, the changed files of a commit and the diff of a file](docs/content/images/git.png)
 
 ## Documentation
 

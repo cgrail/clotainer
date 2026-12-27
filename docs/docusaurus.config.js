@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 
 const repository = 'https://github.com/cgrail/code-grail';
 
-/** The start of the README file of the project, so that the first page does not repeat its text. */
-const readme = () => readFileSync(new URL('../README.md', import.meta.url), 'utf8').split('\n## Documentation')[0];
+/** The start of the README file of the project, so that the first page does not repeat its text. Its image paths start at the root of the repository. */
+const readme = () => readFileSync(new URL('../README.md', import.meta.url), 'utf8').split('\n## Documentation')[0].replaceAll('](docs/content/', '](./');
 
 /** The version of the newest release. A release sets it and then publishes the documentation again. */
 const version = readFileSync(new URL('../Config/Version.xcconfig', import.meta.url), 'utf8').match(/^MARKETING_VERSION = (.+)$/m)[1];
