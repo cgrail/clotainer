@@ -1,17 +1,25 @@
 # clotainer - containers for agents
 
+Let Claude Code and other agents work on your code, without access to your personal files.
+clotainer is a Mac app that runs VS Code, the terminal and your agents in a sandbox. An agent in it cannot read your documents, your photos, your messages or your other projects.
+
+Each git project and each worktree gets its own sandbox and its own VS Code. So you and your agents work on many projects, branches and pull requests at the same time, all in one window.
+
+**[Download clotainer for Mac](https://github.com/cgrail/clotainer/releases/latest/download/clotainer.dmg)**
+
 <div align="center">
 
-![The clotainer logo: a robot with a laptop in a cage, with secret files and money outside of it](docs/content/images/logo.png)
+[![Download clotainer for Mac. The logo: a robot with a laptop in a cage, with secret files and money outside of it](docs/content/images/logo.png)](https://github.com/cgrail/clotainer/releases/latest/download/clotainer.dmg)
 
 </div>
 
-**[Download clotainer for Mac](https://github.com/cgrail/clotainer/releases/latest/download/clotainer.dmg)** (`.dmg`, for Apple silicon and macOS 26 or later)
+## Watch the video
+
+See how clotainer runs each project in its own sandbox.
 
 [![Watch the video: Run Claude Code in a sandbox for each project](https://img.youtube.com/vi/S--SMe6OHUU/maxresdefault.jpg)](https://youtu.be/S--SMe6OHUU)
 
-A Mac app for people who work on many git and GitHub projects at the same time.
-Each project and each worktree gets its own VS Code, and that VS Code runs in its own sandbox: on your Mac, in a Linux container or in a macOS VM.
+## Features
 
 - **Secure by default:** a new project runs in a **Mac Sandbox**. It starts in seconds and uses the tools that you have on your Mac.
   An agent in it cannot read your personal files, your other projects or the Keychain.
@@ -34,7 +42,7 @@ Each project and each worktree gets its own VS Code, and that VS Code runs in it
 - **One window for all projects:** you do not search with ⌘Tab through many VS Code windows, terminal windows and browser tabs with pull requests.
   Select a worktree in the sidebar, and its editor, terminal, history and GitHub page are there.
 
-The sidebar on the left shows your projects and their worktrees. The right side shows VS Code, the terminal, the git history or the GitHub page of the selected worktree.
+**[Download clotainer for Mac](https://github.com/cgrail/clotainer/releases/latest/download/clotainer.dmg)** (`.dmg`, for Apple silicon and macOS 26 or later)
 
 **Home: what happened in your repositories.** **Live Map** shows the last 24 hours of one GitHub repository as a git graph.
 The open pull requests are at the top, and each one has its own color. Below them are the newest commits and merges.
@@ -59,6 +67,10 @@ Select a commit to see its changed files, and select a file to see its changes.
 Changes that are not committed show above the history, and you can commit them there.
 
 ![The Git page of a project: the history with the pictures of the authors, the changed files of a commit and the diff of a file](docs/content/images/git.png)
+
+## Download
+
+**[Download clotainer for Mac](https://github.com/cgrail/clotainer/releases/latest/download/clotainer.dmg)**
 
 ## Documentation
 
