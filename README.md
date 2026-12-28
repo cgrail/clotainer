@@ -1,5 +1,11 @@
 # Clotainer
 
+<div align="center">
+
+![The Clotainer logo: a robot with a laptop in a cage, with secret files and money outside of it](docs/content/images/logo.png)
+
+</div>
+
 **[Download Clotainer for Mac](https://github.com/cgrail/clotainer/releases/latest/download/Clotainer.dmg)** (`.dmg`, for Apple silicon and macOS 26 or later)
 
 [![Watch the video: Run Claude Code in a sandbox for each project](https://img.youtube.com/vi/S--SMe6OHUU/maxresdefault.jpg)](https://youtu.be/S--SMe6OHUU)

@@ -29,6 +29,7 @@ To check again, select **Clotainer > Check Requirements…**.
 
 ## Update
 
+**Clotainer > About Clotainer** shows the version that you have.
 The app looks for a new version on GitHub when it starts and every 6 hours, and downloads it in the background.
 When the new version is ready, **Update and Restart** shows at the top right of the window.
 Click it to install the version and start the app again. This ends the open terminals and stops the containers, like when you quit the app.

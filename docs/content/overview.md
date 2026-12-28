@@ -25,7 +25,7 @@ workspace/
 
 ## Start
 
-1. Start Clotainer.
+1. Start Clotainer. It shows its logo for a moment. Click the logo to hide it at once.
 2. Select the workspace folder.
 3. Select the main checkout of a project or a worktree.
 

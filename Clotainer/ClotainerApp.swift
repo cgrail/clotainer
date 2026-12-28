@@ -6,6 +6,8 @@ import WorkspaceCore
 struct ClotainerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model: AppModel
+    /// Here and not in the view, so a window that opens again does not show the logo again.
+    @State private var showsSplash = true
 
     init() {
         // Before the model loads the settings from the new folder.
@@ -16,6 +18,7 @@ struct ClotainerApp: App {
     var body: some Scene {
         Window("Clotainer", id: "main") {
             ContentView()
+                .overlay { SplashView(isShown: $showsSplash) }
                 .environment(model)
                 .theme(model.settings.theme, appearance: model.settings.appearance,
                        terminalMatchesApp: model.settings.terminalMatchesApp)
@@ -23,6 +26,7 @@ struct ClotainerApp: App {
                 .onOpenURL { model.open($0) }
         }
         .commands {
+            CommandGroup(replacing: .appInfo) { AboutButton() }
             CommandGroup(replacing: .newItem) {
                 Button("New Container Terminal") { model.openTerminal(.container) }
                     .keyboardShortcut("t", modifiers: .command)
@@ -83,6 +87,11 @@ struct ClotainerApp: App {
                 }
             }
         }
+        Window("About Clotainer", id: AboutView.windowID) { AboutView() }
+            .windowResizability(.contentSize)
+            .restorationBehavior(.disabled)
+            // Only the app menu opens it, not the menu **Window** too.
+            .commandsRemoved()
     }
 }
 

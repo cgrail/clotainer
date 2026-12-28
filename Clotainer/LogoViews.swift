@@ -1,0 +1,58 @@
+import SwiftUI
+
+/// The logo over the window when the app starts. The app loads behind it. It goes after a moment or with a click.
+struct SplashView: View {
+    @Binding var isShown: Bool
+
+    var body: some View {
+        if isShown {
+            Image("Logo")
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: 520)
+                .padding(40)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // Like the image, also in dark mode.
+                .background(.white)
+                .contentShape(.rect)
+                .onTapGesture { hide() }
+                .accessibilityLabel("Clotainer, containers for agents")
+                .transition(.opacity)
+                .task {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    hide()
+                }
+        }
+    }
+
+    private func hide() {
+        withAnimation(.easeOut(duration: 0.4)) { isShown = false }
+    }
+}
+
+/// The window of **About Clotainer**. The standard one shows an image only as small as an icon.
+struct AboutView: View {
+    static let windowID = "about"
+
+    var body: some View {
+        let info = Bundle.main.infoDictionary
+        VStack(spacing: 16) {
+            Image("Logo").resizable().scaledToFit().frame(width: 400)
+                .accessibilityLabel("Clotainer, containers for agents")
+            Text("Version \(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))")
+                .foregroundStyle(.black)
+                .textSelection(.enabled)
+        }
+        .padding(24)
+        .background(.white)
+    }
+}
+
+/// Opens the window of `AboutView`. A view, because only a view has `openWindow`.
+struct AboutButton: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("About Clotainer") { openWindow(id: AboutView.windowID) }
+    }
+}
