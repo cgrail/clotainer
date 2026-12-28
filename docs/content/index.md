@@ -40,6 +40,8 @@ If your macOS user cannot change the folder of the app, the button does not show
 
 ## Where to go next
 
+To open this documentation from the app, select **Help > clotainer Help** (⌘?).
+
 - [Workspace and overview](overview.md): the workspace folder, the first start, and **Overview**, **Git** and **GitHub**.
 - [Projects and worktrees](projects.md): **Home**, the sidebar and new worktrees.
 - [Clone projects](clone.md): from GitHub or from another git host.

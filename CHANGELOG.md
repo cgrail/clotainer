@@ -2,6 +2,7 @@
 
 ## 0.11.0
 
+- **Help > clotainer Help** (⌘?) opens the documentation in the browser.
 - **Update and Restart** quits the app and starts the new version. Before, the app stayed at **Updating…**.
 
 ## 0.9.0

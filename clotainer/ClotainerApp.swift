@@ -75,8 +75,10 @@ struct ClotainerApp: App {
                 Button("Show Disk Space") { model.showDiskSpace() }
                     .disabled(!model.settings.pageLayout[.diskSpace])
             }
-            CommandGroup(before: .help) {
+            CommandGroup(replacing: .help) {
                 Button("Ask Claude…") { model.askClaude(problem: nil) }
+                Link("clotainer Help", destination: URL(string: "https://grails.de/clotainer/")!)
+                    .keyboardShortcut("?", modifiers: .command)
             }
             CommandGroup(replacing: .appSettings) {
                 Button("Settings…") { model.showSettings() }
