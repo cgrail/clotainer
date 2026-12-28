@@ -3,7 +3,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-id=de.grails.clotainer
 app=/Applications/clotainer.app
 new=/Applications/.clotainer.new.app
 old=/Applications/.clotainer.old.app
@@ -21,19 +20,7 @@ if [ "${1:-}" != replace ]; then
   exit
 fi
 
-# Asks each running copy to quit like ⌘Q, so it stops its containers. Prints how many still run after one minute.
-running="$(osascript -l JavaScript - "$id" <<'JS'
-ObjC.import('AppKit')
-function run([id]) {
-  const apps = () => $.NSRunningApplication.runningApplicationsWithBundleIdentifier(id)
-  const first = apps()
-  for (let i = 0; i < first.count; i++) first.objectAtIndex(i).terminate
-  for (let i = 0; i < 120 && apps().count > 0; i++) $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(0.5))
-  return apps().count
-}
-JS
-)"
-if [ "$running" != 0 ]; then
+if ! scripts/quit-app.sh; then
   echo "clotainer did not quit, so the installed version stays."
   rm -rf "$new"
   exit 1
