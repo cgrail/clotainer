@@ -201,16 +201,19 @@ struct HomeView: View {
             if projectCommits.isEmpty {
                 Text(model.home.commits[project.path] == nil ? "Loading…" : "No commits yet.").foregroundStyle(.secondary)
             }
-            CommitGraphList(commits: projectCommits, path: project.path, showsOneRef: true) { hash in
-                model.selectedPath = project.selection
-                if project.onlyFolder == nil {
-                    model.terminals.showProjectGit(path: project.path, commit: hash)
-                } else {
-                    model.terminals.showGit(path: project.path, commit: hash)
-                }
-            }
+            CommitGraphList(commits: projectCommits, path: project.path, showsOneRef: true) { showGit(of: project, commit: $0) }
+            if !projectCommits.isEmpty { ShowAllButton { showGit(of: project, commit: nil) } }
         }
         .card()
+    }
+
+    private func showGit(of project: Project, commit: String?) {
+        model.selectedPath = project.selection
+        if project.onlyFolder == nil {
+            model.terminals.showProjectGit(path: project.path, commit: commit)
+        } else {
+            model.terminals.showGit(path: project.path, commit: commit)
+        }
     }
 
     @ViewBuilder

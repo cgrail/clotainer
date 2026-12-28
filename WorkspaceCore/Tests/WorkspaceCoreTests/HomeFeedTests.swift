@@ -13,7 +13,7 @@ final class HomeFeedTests: XCTestCase {
         runner.on(git(["symbolic-ref"]), output: "origin/trunk\n")
         _ = await HomeFeed(runner: runner).commits(of: path)
         XCTAssertEqual(runner.calls.last?.suffix(2).last, "origin/trunk")
-        XCTAssertTrue(runner.calls.last?.contains("--max-count=3") == true)
+        XCTAssertTrue(runner.calls.last?.contains("--max-count=5") == true)
     }
 
     func testBranchesSkipOriginHeadAndTheMainBranch() async {

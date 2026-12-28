@@ -77,7 +77,7 @@ public struct HomeFeed: Sendable {
     }
 
     /// The last commits of the main branch. Without the main branch of `origin`, the last commits of HEAD.
-    public func commits(of projectPath: String, limit: Int = 3) async -> [Commit] {
+    public func commits(of projectPath: String, limit: Int = OverviewContent.shownCommits) async -> [Commit] {
         let history = GitHistory(runner: runner)
         let main = await GitSync(runner: runner).mainBranch(in: projectPath)
         if let commits = try? await history.commits(in: projectPath, limit: limit, of: main) { return commits }
