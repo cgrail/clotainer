@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- If you have changes that are not committed, **Git** opens with **Uncommitted changes** selected. Otherwise, it selects the newest commit.
+
 ## 0.6.0
 
 - **New Worktree** works like a dialog: **Cancel** and **Create** always show at the bottom of the window, with the folder of the new worktree. The list takes the free height. A pull request looks like on **Home**, with the picture of the person who made it. The options in **Sandbox** are next to each other, like in **Overview**.
