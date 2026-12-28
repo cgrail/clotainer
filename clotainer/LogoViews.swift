@@ -20,7 +20,7 @@ struct SplashView: View {
                 .accessibilityLabel(AppFolders.title)
                 .transition(.opacity)
                 .task {
-                    try? await Task.sleep(for: .seconds(1.5))
+                    try? await Task.sleep(for: .seconds(1.0))
                     hide()
                 }
         }

@@ -2,6 +2,7 @@
 
 ## 0.13.0
 
+- The logo at the start of the app shows for about one second, half as long as before.
 - If you remove a worktree or a group, the app also deletes its container, with the data, and its VM, like for a project. If git or another program removes a folder from the workspace folder, the app deletes the container data of the folder too. Data from version 0.12 and older can stay in **Folders that are gone** in **Disk Space**: delete it there one time.
 - **Open with GitHub Desktop opens** in **Settings** lists only apps in the Applications folder, so it does not offer a development build of clotainer. macOS does not open the links with a Debug build.
 
