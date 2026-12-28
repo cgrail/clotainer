@@ -9,7 +9,7 @@ final class PageLayoutTests: XCTestCase {
         layout[.projects] = false
         layout[.projects] = false
         layout[.projects] = true
-        XCTAssertEqual(layout.shownItems(in: .homeCards), [.liveMap, .gitHubProjects, .projects, .recentChanges, .diskSpace])
+        XCTAssertEqual(layout.shownItems(in: .homeCards), [.gitHubProjects, .projects, .liveMap, .recentChanges, .diskSpace])
         // The settings still list a hidden item at its place.
         XCTAssertEqual(layout.items(in: .homeCards), PageSection.homeCards.items)
     }
@@ -27,14 +27,14 @@ final class PageLayoutTests: XCTestCase {
 
     func testACardTakesThePlaceOfAnotherCard() {
         var layout = PageLayout()
-        layout.move(.liveMap, onto: .cloneAddress, in: .homeCards)
-        XCTAssertEqual(layout.items(in: .homeCards), [.gitHubProjects, .cloneAddress, .liveMap, .projects, .recentChanges, .diskSpace])
+        layout.move(.gitHubProjects, onto: .cloneAddress, in: .homeCards)
+        XCTAssertEqual(layout.items(in: .homeCards), [.cloneAddress, .gitHubProjects, .projects, .liveMap, .recentChanges, .diskSpace])
         layout.move(.projects, onto: .gitHubProjects, in: .homeCards)
         layout.move(.liveMap, onto: .diskSpace, in: .homeCards)
         layout.move(.liveMap, onto: .liveMap, in: .homeCards)
         // A card of another page can be dropped here too.
         layout.move(.sandbox, onto: .projects, in: .homeCards)
-        XCTAssertEqual(layout.items(in: .homeCards), [.projects, .gitHubProjects, .cloneAddress, .recentChanges, .diskSpace, .liveMap])
+        XCTAssertEqual(layout.items(in: .homeCards), [.cloneAddress, .projects, .gitHubProjects, .recentChanges, .diskSpace, .liveMap])
     }
 
     func testNarrowCardsShareARow() {

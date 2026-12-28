@@ -54,7 +54,7 @@ public enum PageSection: CaseIterable, Sendable {
     /// The items in the standard order.
     public var items: [PageItem] {
         switch self {
-        case .homeCards: return [.liveMap, .gitHubProjects, .cloneAddress, .projects, .recentChanges, .diskSpace]
+        case .homeCards: return [.gitHubProjects, .cloneAddress, .projects, .liveMap, .recentChanges, .diskSpace]
         case .overviewCards: return [.history, .changedFiles, .commands, .sandbox, .container, .network, .branches, .pullRequests]
         case .overviewButtons: return [.fetch, .push, .mainBranch, .folderSizes, .openOnMac]
         case .worktreeButtons: return [.newBranch, .checkOutBranch, .checkOutPullRequest]

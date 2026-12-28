@@ -3,6 +3,7 @@
 ## 0.6.0
 
 - **New Worktree** works like a dialog: **Cancel** and **Create** always show at the bottom of the window, with the folder of the new worktree. The list takes the free height. A pull request looks like on **Home**, with the picture of the person who made it. The options in **Sandbox** are next to each other, like in **Overview**.
+- **Live Map** is now below the project cards on **Home**. If you moved cards on **Home** before, your order stays.
 - If another program uses the port of the editors, for example a second copy of clotainer, the error says so and what to do.
 - The name of the app is now in lower case: clotainer. The window and the documentation show it as "clotainer - containers for agents".
 - **Clone from GitHub** also lists and clones the repositories on your GitHub Enterprise hosts: each host that the GitHub CLI has a sign-in for. An `https://` address of such a host in **Clone a Repository** uses this sign-in too.
