@@ -9,7 +9,7 @@ Each git project and each worktree gets its own sandbox and its own VS Code. So 
 
 ## Why clotainer
 
-The developer of clotainer first looked at other solutions, like Dev Containers. They needed Docker and a setup for each project.
+I first looked at other solutions, like Dev Containers. They needed Docker and a setup for each project.
 clotainer keeps sandboxes simple to use and easy to understand.
 
 - **No setup files:** you do not write a `docker-compose.yml` or a `Dockerfile`, and you do not mount your projects. clotainer does this in the background.
