@@ -37,7 +37,7 @@ The goal is as much security as possible, but never so much that it annoys you o
 
 See how clotainer runs each project in its own sandbox.
 
-[![Watch the video: Run Claude Code in a sandbox for each project](https://img.youtube.com/vi/S--SMe6OHUU/maxresdefault.jpg)](https://youtu.be/S--SMe6OHUU)
+[![Watch the video: Run Claude Code in a sandbox for each project](docs/content/images/youtube.jpeg)](https://www.youtube.com/watch?v=-xd4Y8AvzpU)
 
 ## Features
 
