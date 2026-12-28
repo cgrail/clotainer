@@ -32,8 +32,8 @@ final class MacSandboxTests: XCTestCase {
     /// Runs `words` with the environment and gives the status and the output.
     private func run(_ words: [String], environment: [String: String] = [:]) throws -> (status: Int32, output: String) {
         let process = Process(), pipe = Pipe()
-        process.executableURL = URL(fileURLWithPath: words[0])
-        process.arguments = Array(words.dropFirst())
+        process.executableURL = URL(fileURLWithPath: withoutTerminal[0])
+        process.arguments = withoutTerminal.dropFirst() + words
         process.environment = environment
         process.currentDirectoryURL = URL(fileURLWithPath: project)
         process.standardOutput = pipe

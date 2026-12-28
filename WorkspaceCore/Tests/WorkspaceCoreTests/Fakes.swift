@@ -92,3 +92,7 @@ func shellWords(_ line: String) throws -> [String] {
     return String(decoding: data, as: UTF8.self).split(separator: "\0", omittingEmptySubsequences: false)
         .dropLast().map(String.init)
 }
+
+/// Runs the words after it in a session without a terminal. In the terminal of `swift test`, an interactive shell in the background
+/// stops and waits forever.
+let withoutTerminal = ["/usr/bin/perl", "-MPOSIX", "-e", "if (fork) { wait; exit($? >> 8) } setsid; exec @ARGV"]

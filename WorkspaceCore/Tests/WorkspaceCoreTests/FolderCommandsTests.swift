@@ -116,8 +116,8 @@ final class FolderCommandsTests: XCTestCase {
 
     private func output(_ path: String, _ arguments: [String]) throws -> String {
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: path)
-        process.arguments = arguments
+        process.executableURL = URL(fileURLWithPath: withoutTerminal[0])
+        process.arguments = withoutTerminal.dropFirst() + [path] + arguments
         let pipe = Pipe()
         process.standardOutput = pipe
         try process.run()
