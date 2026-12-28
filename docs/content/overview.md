@@ -111,6 +111,7 @@ Use the keyboard like in a Finder column view. Click a commit or a file first, t
 Drag the line between **History**, **Changed files** and the diff to change their size. The app keeps the sizes.
 
 Above the changed files, the selected commit shows its whole message: the subject, and up to 3 lines of the rest. Scroll to read more lines, or click the arrows next to them to show up to 20 lines. Click them again to show 3 lines.
+If you have changes that are not committed, **Git** opens with **Uncommitted changes** selected. Otherwise, it selects the newest commit.
 **Uncommitted changes** stays above **History** as you scroll. It shows the number of files you have not committed, and the lines they add and remove. All lines of a new text file count as added. Under the title, it names the 3 largest changed files, like the [sidebar](projects.md). Click a file to show its diff.
 Select a file in **Changed files**, to the right of **History**. Hold the pointer over its status icon to see what changed.
 The diff opens in the third column. In a narrow window it appears below both lists.

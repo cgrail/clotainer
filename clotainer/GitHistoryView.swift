@@ -12,6 +12,8 @@ struct GitHistoryView: View {
     @State private var limit = GitHistory.pageSize
     @State private var message: String?
     @State private var workingFiles: [ChangedFile] = []
+    /// `false` until the first read of the changes ends.
+    @State private var hasReadChanges = false
     @State private var workingLines: LineCounts?
     @State private var selectedHash: Commit.ID?
     @State private var files: [ChangedFile] = []
@@ -86,13 +88,12 @@ struct GitHistoryView: View {
             // The container can change files at any time.
             while !Task.isCancelled {
                 await readChanges()
-                showRequest()
                 try? await Task.sleep(for: .seconds(5))
             }
         }
         // A click in the sidebar can ask for a file while Git already shows.
         .onChange(of: model.terminals.gitSelection[path] != nil) { _, isRequested in
-            if isRequested { Task { await readChanges(); showRequest() } }
+            if isRequested { Task { await readChanges() } }
         }
         .onChange(of: commits) { keepSelection() }
         .onChange(of: workingFiles) {
@@ -245,10 +246,10 @@ struct GitHistoryView: View {
         selectedFile = (workingFiles.first { $0.id == request.file } ?? workingFiles.first)?.id
     }
 
-    /// Selects the first commit when the selected row is gone.
+    /// Selects the changes when **Git** opens, or the first commit when there are none or when the selected row is gone.
     private func keepSelection() {
-        let exists = showsChanges ? !workingFiles.isEmpty : commits.contains(where: { $0.id == selectedHash })
-        if selectedHash == nil || !exists { selectedHash = commits.first?.id }
+        selectedHash = ListSelection.keep(selectedHash, in: commits.map(\.id), above: WorkingChanges.id,
+                                          hasAbove: hasReadChanges ? !workingFiles.isEmpty : nil)
     }
 
     /// Reads the history and the changes again after a commit, and selects the new commit.
@@ -266,6 +267,10 @@ struct GitHistoryView: View {
     private func readChanges() async {
         let changes = WorkingChanges(runner: model.runner)
         workingFiles = (try? await changes.files(in: path)) ?? []
+        hasReadChanges = true
+        showRequest()
+        // A requested commit can be selected before the commits are there, so keep it.
+        if selectedHash == nil { keepSelection() }
         // So that the number at the top of the window changes with a commit at once.
         await model.noteChanges(workingFiles, in: path)
         workingLines = try? await changes.lineCounts(in: path)

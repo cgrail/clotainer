@@ -10,6 +10,18 @@ public enum ListSelection {
         return all[min(max(index + step, 0), all.count - 1)]
     }
 
+    /// `selected` while its row exists. With no selection yet, `above` if it exists, else the first row.
+    /// `hasAbove` is `nil` until the app knows if `above` exists: then there is no first selection yet.
+    /// When the selected row is gone, the first row.
+    public static func keep(_ selected: String?, in ids: [String], above: String, hasAbove: Bool?) -> String? {
+        guard let selected else {
+            guard let hasAbove else { return nil }
+            return hasAbove ? above : ids.first
+        }
+        let exists = selected == above ? hasAbove != false : ids.contains(selected)
+        return exists ? selected : ids.first
+    }
+
     /// The ID to select after `removed` leaves `ids`: `selected` if it stays, else the next row, else the row before.
     public static func afterRemoving(_ removed: String, from ids: [String], selected: String?) -> String? {
         guard selected == removed, let index = ids.firstIndex(of: removed) else { return selected }
