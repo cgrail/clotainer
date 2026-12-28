@@ -44,7 +44,11 @@ final class EditorProxyTests: XCTestCase {
     func testStartFailsWhenThePortIsInUse() throws {
         let first = EditorProxy(port: 0)
         try first.start()
-        XCTAssertThrowsError(try EditorProxy(port: try XCTUnwrap(first.port)).start())
+        let port = try XCTUnwrap(first.port)
+        XCTAssertThrowsError(try EditorProxy(port: port).start()) {
+            XCTAssertEqual($0 as? EditorProxyError, .portInUse(port))
+            XCTAssertTrue($0.localizedDescription.contains("port \(port), for example a second copy of clotainer"))
+        }
     }
 }
 

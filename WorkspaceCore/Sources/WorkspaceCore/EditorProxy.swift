@@ -1,6 +1,17 @@
 import Foundation
 import Network
 
+public enum EditorProxyError: LocalizedError, Equatable {
+    case portInUse(UInt16)
+
+    public var errorDescription: String? {
+        switch self {
+        case .portInUse(let port):
+            "Another program uses port \(port), for example a second copy of clotainer. Quit it, then click Try Again."
+        }
+    }
+}
+
 /// Gives all editors one address: `http://127.0.0.1:<port>/<container name>/`.
 /// The browser keeps the VS Code settings, keybindings, turned-off extensions and layout for each
 /// address. With one address, all editors share them, also after a restart.
@@ -50,6 +61,7 @@ public final class EditorProxy: @unchecked Sendable {
             newListener.stateUpdateHandler = nil
             if let failure {
                 newListener.cancel()
+                if case NWError.posix(.EADDRINUSE) = failure { throw EditorProxyError.portInUse(requestedPort) }
                 throw failure
             }
             listener = newListener
