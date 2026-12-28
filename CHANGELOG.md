@@ -2,6 +2,7 @@
 
 ## 0.12.0
 
+- Click the branch next to the name in **Overview** to switch the folder to another branch, without a new worktree.
 - **clotainer > About clotainer** links to the commit of the release on GitHub.
 - **Help > clotainer Help** (⌘?) opens the documentation in the browser.
 

@@ -55,6 +55,17 @@ extension AppModel {
         branchSyncs[target.path] = await gitSync.status(of: target)
     }
 
+    /// Switches the folder of `target` to `branch`. The scan then reads the new branch.
+    func switchBranch(of target: EditorTarget, to branch: String) async {
+        do {
+            try await gitSync.switchBranch(of: target, to: branch)
+        } catch {
+            errorMessage = error.localizedDescription
+            return
+        }
+        await refresh()
+    }
+
     /// Pushes the branch of `target`. A branch without an upstream branch gets one on `origin`.
     func push(_ target: EditorTarget) async {
         do {

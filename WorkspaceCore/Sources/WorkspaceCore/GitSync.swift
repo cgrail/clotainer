@@ -81,6 +81,14 @@ public struct GitSync: Sendable {
         return Array(Set(names)).sorted()
     }
 
+    /// Checks out `branch` in the folder of `target`. A branch that is only on the remote gets a local branch that tracks it.
+    /// Git keeps the changes that are not committed, and refuses when they are in the way.
+    public func switchBranch(of target: EditorTarget, to branch: String) async throws {
+        // A container can write the branch names: one like `--force` would be an option of git.
+        guard WorktreePlanner.isValidBranch(branch) else { throw WorktreePlanError.invalidBranch(branch) }
+        try await runner.runChecked("git", HostGit.arguments(in: target.path, ["switch", "--quiet", branch]))
+    }
+
     /// The local branch for a pull request, for example `pr-12`.
     public static func pullRequestBranch(_ number: Int) -> String { "pr-\(number)" }
 

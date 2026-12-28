@@ -52,6 +52,7 @@ The header is at the top. Below it, cards show the git history and the changed f
 The git history, the changed files and the button of the main branch show the state of the last time at once, also after a restart. The app reads the new state when you open **Overview**. The button works when the new state is there.
 
 - The header shows the name, the branch and the folder. The arrow next to the folder shows it in the Finder.
+- Click the branch to switch the folder to another local or remote branch, without a new worktree. A remote branch gets a local branch. The menu does not show the branches that a folder of the project has checked out, because git refuses them. Changes that are not committed stay in the folder. If they are in the way, git refuses, and the app shows the error and changes nothing.
 - A row under the name has buttons in one style: an icon, a title and a line under it. **Fetch** fetches the project and counts the commits again. Its line shows the time of the last fetch, for example "Last fetched 3 min. ago", also of a fetch in the terminal. Next to it are **Push** and the button of the main branch.
 - **Open on the Mac** in the same row opens the folder in an app on the Mac. Its menu shows only the apps that are installed:
   - **Xcode** shows when the folder has an Xcode workspace, an Xcode project or a `Package.swift` at its root.

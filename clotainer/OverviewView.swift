@@ -6,7 +6,6 @@ import WorkspaceCore
 /// Below it, cards show for example the git history, the changed files and the container. The pencil after the name and the settings set their order and hide them.
 /// A folder without changed files has no card for them, and one without a container has no network card. The only folder of a project also has the branches and the pull requests.
 struct OverviewView: View {
-    @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let target: EditorTarget
     @State private var connections: [NetworkConnection] = []
@@ -15,6 +14,8 @@ struct OverviewView: View {
     @State private var isLoaded = false
     @State private var isSyncing = false
     @State private var isEditing = false
+    /// The local and remote branches of the project, for the menu of the branch.
+    @State private var branches: [String] = []
 
     private var content: OverviewContent { model.overviews[target.path] }
     private var project: Project? { model.snapshot?.projects.first { $0.path == target.projectPath } }
@@ -87,6 +88,7 @@ struct OverviewView: View {
             $0.mainStatus = mainStatus
             $0.files = files
         }
+        if let project { branches = await model.branches(of: project) }
         isLoaded = true
     }
 
@@ -98,10 +100,15 @@ struct OverviewView: View {
                     HStack(spacing: 12) {
                         Text(target.name).font(.largeTitle.weight(.bold)).lineLimit(1)
                         PageEditButton(isEditing: $isEditing)
-                        Label(target.branch ?? "detached", systemImage: "arrow.triangle.branch")
-                            .foregroundStyle(.tint)
-                            .padding(.horizontal, 4)
-                            .chip(theme.accent)
+                        BranchMenu(branch: target.branch, others: project?.freeBranches(branches) ?? []) { branch in
+                            isSyncing = true
+                            Task {
+                                await model.switchBranch(of: target, to: branch)
+                                await reloadChanges()
+                                isSyncing = false
+                            }
+                        }
+                        .disabled(isSyncing)
                     }
                     FolderLine(path: target.path)
                     if let remote = project?.remote { RemoteLine(remote: remote) }

@@ -100,6 +100,24 @@ final class GitSyncTests: XCTestCase {
         XCTAssertEqual(branches, ["feature/login", "fix-1", "main"])
     }
 
+    func testSwitchBranchChecksOutTheBranchButNoOption() async throws {
+        let runner = FakeRunner()
+        let git = GitSync(runner: runner)
+        try await git.switchBranch(of: target, to: "feature/login")
+        do {
+            try await git.switchBranch(of: target, to: "--force")
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual(error as? WorktreePlanError, .invalidBranch("--force"))
+        }
+        XCTAssertEqual(runner.calls, [["git"] + HostGit.arguments(in: target.path, ["switch", "--quiet", "feature/login"])])
+    }
+
+    func testFreeBranchesLeaveOutTheCheckedOutOnes() {
+        let project = Sample.project("project1", worktrees: [Sample.worktree("project1-fix", project: "project1", branch: "fix")])
+        XCTAssertEqual(project.freeBranches(["feature", "fix", "main"]), ["feature"])
+    }
+
     func testFetchPullRequestIntoLocalBranch() async throws {
         let runner = FakeRunner()
         try await GitSync(runner: runner).fetchPullRequest(12, projectPath: target.projectPath)

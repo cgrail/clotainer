@@ -71,6 +71,12 @@ public struct Project: Codable, Hashable, Identifiable, Sendable {
     /// The main checkout of a project without worktrees. The sidebar shows both as one row.
     public var onlyFolder: EditorTarget? { worktrees.isEmpty ? mainCheckout : nil }
 
+    /// The branches of `all` that a folder of the project can switch to. Git refuses a branch that a folder has checked out.
+    public func freeBranches(_ all: [String]) -> [String] {
+        let checkedOut = Set(([mainCheckout] + worktrees).compactMap(\.branch))
+        return all.filter { !checkedOut.contains($0) }
+    }
+
     /// What the sidebar selects for the project: its only folder, else the page of the project.
     public var selection: String { onlyFolder?.path ?? WorkspaceSnapshot.selection(ofProject: path) }
 }
