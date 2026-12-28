@@ -95,6 +95,7 @@ struct DiskSpaceCard: View {
         .task(id: projects.map { "\($0.path) \($0.worktrees.count)" } + groups.map(\.path) + [String(model.snapshot == nil), String(reloads)]) {
             guard model.snapshot != nil else { return }
             isLoading = true
+            await model.deleteGoneContainerData()
             var measured = await DiskUsage(runner: model.runner).usage(of: projects, groups: groups)
             if showsUnused {
                 measured.imageBytes = await model.vms.imageCacheBytes()

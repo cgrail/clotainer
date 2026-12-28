@@ -60,6 +60,9 @@ public struct ContainerSpec: Equatable, Sendable {
     /// `true` for the session of a container, `false` for one of a VM or on the Mac.
     public static func isContainer(_ name: String) -> Bool { name.hasPrefix(namePrefix) }
 
+    /// The label of a container and of its data volume with the folder of the target.
+    static let pathLabel = "clotainer.path"
+
     /// Volume with the editor data of one target: open files, layout, terminal history.
     public static func dataVolumeName(for target: EditorTarget) -> String {
         containerName(for: target) + "-data"
@@ -77,7 +80,7 @@ public struct ContainerSpec: Equatable, Sendable {
         var args = ["run", "--detach", "--name", containerName,
                     "--cpus", String(settings.cpus), "--memory", "\(settings.memoryGB)G",
                     "--publish", "127.0.0.1:\(hostPort):\(Self.editorPort)",
-                    "--label", "clotainer.path=\(target.path)"]
+                    "--label", "\(Self.pathLabel)=\(target.path)"]
 
         // Only what the entrypoint needs: folder owners, firewall and the switch to the dev user.
         args += ["--cap-drop", "ALL"]

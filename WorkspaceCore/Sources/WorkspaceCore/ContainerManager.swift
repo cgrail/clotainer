@@ -94,7 +94,7 @@ public actor ContainerManager {
             report(.output("Removed the VS Code server \(name), because its download did not end. The editor downloads it again.\n"))
         }
         _ = try await runner.run(Self.tool, ["delete", "--force", spec.containerName])
-        try await createVolumeIfMissing(ContainerSpec.dataVolumeName(for: spec.target))
+        try await createVolumeIfMissing(for: spec.target)
         report(.output("$ " + ([Self.tool] + spec.loggedRunArguments).joined(separator: " ") + "\n"))
         let result = try await runner.run(Self.tool, spec.runArguments) { report(.output($0)) }
         try check(result, ["run"])
@@ -275,9 +275,11 @@ public actor ContainerManager {
         }
     }
 
-    private func createVolumeIfMissing(_ name: String) async throws {
+    private func createVolumeIfMissing(for target: EditorTarget) async throws {
+        let name = ContainerSpec.dataVolumeName(for: target)
         guard try await !volumeExists(name) else { return }
-        try await runner.runChecked(Self.tool, ["volume", "create", name])
+        // The label lets `deleteGoneData` find the folder of the volume.
+        try await runner.runChecked(Self.tool, ["volume", "create", "--label", "\(ContainerSpec.pathLabel)=\(target.path)", name])
     }
 
     private func volumeExists(_ name: String) async throws -> Bool {

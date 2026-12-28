@@ -14,4 +14,22 @@ extension ContainerManager {
         }
         try await DiskUsage(runner: runner).deleteVolumes(named: existing.map(ContainerSpec.dataVolumeName))
     }
+
+    /// Deletes the stopped containers and the data volumes of folders in `rootPath` that git or another program removed.
+    /// Leaves out a volume without the label of its folder (version 0.12 and older) and folders outside `rootPath`:
+    /// they can be in another workspace, or on a disk that is not connected. An error keeps the volume for the next time.
+    public func deleteGoneData(in rootPath: String, folderExists: (String) -> Bool) async {
+        struct Volume: Decodable {
+            struct Configuration: Decodable { let name: String; let labels: [String: String]? }
+            let configuration: Configuration
+        }
+        guard let result = try? await runner.run(Self.tool, ["volume", "list", "--format", "json"]), result.succeeded,
+              let volumes = try? JSONDecoder().decode([Volume].self, from: Data(result.output.utf8)) else { return }
+        for volume in volumes.map(\.configuration) where volume.name.hasPrefix(ContainerSpec.namePrefix) && volume.name.hasSuffix("-data") {
+            guard let path = volume.labels?[ContainerSpec.pathLabel], path.hasPrefix(rootPath + "/"), !folderExists(path) else { continue }
+            // Without `--force`, a container that runs stays, and then its volume stays too.
+            _ = try? await runner.run(Self.tool, ["delete", String(volume.name.dropLast("-data".count))])
+            _ = try? await runner.run(Self.tool, ["volume", "delete", volume.name])
+        }
+    }
 }

@@ -160,7 +160,8 @@ final class ContainerManagerTests: XCTestCase {
 
         let calls = runner.calls
         XCTAssertEqual(calls.first, ["container", "delete", "--force", spec.containerName])
-        XCTAssertTrue(calls.contains(["container", "volume", "create", ContainerSpec.dataVolumeName(for: spec.target)]))
+        XCTAssertTrue(calls.contains(["container", "volume", "create", "--label", "clotainer.path=" + spec.target.path,
+                                      ContainerSpec.dataVolumeName(for: spec.target)]))
         XCTAssertEqual(calls.last, ["container"] + spec.runArguments)
     }
 

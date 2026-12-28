@@ -87,8 +87,8 @@ struct SidebarView: View {
         } message: {
             let count = changedFiles(of: worktreeToRemove)
             Text(count > 0
-                 ? "Git removes the folder and deletes \(count) changed files that are not committed. The branch stays."
-                 : "Git removes the folder. Git refuses when the worktree has changes that are not committed. The branch stays.")
+                 ? "Git removes the folder and deletes \(count) changed files that are not committed. The app deletes its container or VM with the data. The branch stays."
+                 : "Git removes the folder. Git refuses when the worktree has changes that are not committed. The app deletes its container or VM with the data. The branch stays.")
         }
         .confirmationDialog("Delete the project \(projectToDelete?.name ?? "")?",
                             isPresented: Binding(get: { projectToDelete != nil },
@@ -108,7 +108,7 @@ struct SidebarView: View {
                 if let group = groupToDelete { Task { await model.deleteGroup(group) } }
             }
         } message: {
-            Text("The app stops the editor of the group and moves the folder of the group with its links to the Trash. The folders of the projects stay.")
+            Text("The app stops the editor of the group and moves the folder of the group with its links to the Trash. Then it deletes the container or VM of the group with the data. The folders of the projects stay.")
         }
     }
 

@@ -47,6 +47,25 @@ final class ContainerStopTests: XCTestCase {
         XCTAssertFalse(runner.calls.contains { $0.contains("delete") })
     }
 
+    func testDeletesOnlyTheDataOfFoldersThatAreGoneFromTheWorkspace() async {
+        func volume(_ name: String, _ path: String?) -> String {
+            let labels = path.map { #""clotainer.path":"\#($0)""# } ?? ""
+            return #"{"configuration":{"name":"\#(name)","labels":{\#(labels)}}}"#
+        }
+        let runner = FakeRunner()
+        runner.on(["container", "volume", "list"], output: "[" + [
+            volume("ww-gone-1-data", "/work/gone"), volume("ww-here-2-data", "/work/here"), volume("ww-old-3-data", nil),
+            volume("ww-other-4-data", "/work2/gone"), volume("postgres", "/work/gone")
+        ].joined(separator: ",") + "]")
+        await ContainerManager(runner: runner).deleteGoneData(in: "/work") { $0 == "/work/here" }
+        XCTAssertEqual(Array(runner.calls.dropFirst()), [["container", "delete", "ww-gone-1"], ["container", "volume", "delete", "ww-gone-1-data"]])
+
+        let stopped = FakeRunner()
+        stopped.on(["container"], status: 1)
+        await ContainerManager(runner: stopped).deleteGoneData(in: "/work") { _ in false }
+        XCTAssertEqual(stopped.calls.count, 1)
+    }
+
     func testStopAllAlsoFindsStoppedContainers() async {
         let runner = FakeRunner()
         await ContainerManager(runner: runner).stopAll()

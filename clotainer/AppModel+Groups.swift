@@ -22,8 +22,9 @@ extension AppModel {
         editedGroup = settings.groups.first { $0.target(projects: []).path == target.path }
     }
 
-    /// Stops the editor of the group and moves its folder to the Trash. The folders of the projects stay.
+    /// Stops the editor of the group, moves its folder to the Trash, and deletes its container and VM. The folders of the projects stay.
     func deleteGroup(_ target: EditorTarget) async {
+        let start = starts[target.path]
         await stopEditor(for: target)
         settings.groups.removeAll { $0.target(projects: []).path == target.path }
         updateSnapshot()
@@ -35,5 +36,6 @@ extension AppModel {
         } catch {
             errorMessage = error.localizedDescription
         }
+        await deleteRemovedSandbox(of: target, after: start)
     }
 }
