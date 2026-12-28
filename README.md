@@ -48,6 +48,8 @@ See how clotainer runs each project in its own sandbox.
 - **No new sign-in:** the app uses the GitHub CLI `gh` that you already use.
   Clone your repositories with it, and the app uses its sign-in to list, clone, fetch and push.
   You do not sign in to the app, and you do not need a separate GitHub token.
+- **Access to only one repository:** turn on **GitHub** in the **Sandbox** card, and the agents of a project can fetch and push only its own repository.
+  The app makes a deploy key for each worktree with `gh`, in place of the token for all your repositories, and deletes the key with the worktree.
 - **Your editor and your agent:** open the project in VS Code with your favorite extensions, for example Claude Code or Codex.
   Or open a terminal in the sandbox. In a container, Claude Code is already installed.
 - **Git and GitHub in one window:** see the changes and the git history of the worktree, and commit them.
