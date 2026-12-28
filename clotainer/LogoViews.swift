@@ -43,6 +43,7 @@ struct AboutView: View {
             Text("Version \(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))")
                 .foregroundStyle(.black)
                 .textSelection(.enabled)
+            Link("GitHub Repository", destination: URL(string: "https://github.com/cgrail/clotainer")!)
         }
         .padding(24)
         .background(.white)

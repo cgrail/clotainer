@@ -2,6 +2,7 @@
 
 ## 0.7.0
 
+- **clotainer > About clotainer** has a link to the GitHub repository of the app.
 - If you have changes that are not committed, **Git** opens with **Uncommitted changes** selected. Otherwise, it selects the newest commit.
 
 ## 0.6.0
