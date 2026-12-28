@@ -1,0 +1,275 @@
+/* The colors match grails.de. The dark navy and the gold come from the app icon. */
+:root {
+  --ifm-color-primary: #2f4a9e;
+  --ifm-color-primary-dark: #2a438e;
+  --ifm-color-primary-darker: #283f86;
+  --ifm-color-primary-darkest: #21346f;
+  --ifm-color-primary-light: #3451ae;
+  --ifm-color-primary-lighter: #3755b6;
+  --ifm-color-primary-lightest: #4263c8;
+  --ifm-font-color-base: #1a2138;
+  --ifm-heading-font-weight: 800;
+  --ifm-line-height-base: 1.7;
+  --ifm-code-border-radius: 0.4rem;
+  --ifm-pre-border-radius: 0.75rem;
+  --ifm-navbar-height: 4rem;
+  --ifm-navbar-shadow: none;
+  --ifm-menu-color: #4a5270;
+  --ifm-menu-color-background-active: var(--site-active);
+  --ifm-menu-color-background-hover: var(--site-active);
+  --ifm-menu-link-padding-horizontal: 1rem;
+  --ifm-menu-link-padding-vertical: 0.5rem;
+  --site-active: rgb(47 74 158 / 9%);
+  --site-gold: #f2c94c;
+  --site-line: rgb(26 33 56 / 14%);
+  --site-navy: #1c1a4a;
+  --site-on-primary: #fff;
+}
+
+html[data-theme='dark'] {
+  --ifm-color-primary: #a9baff;
+  --ifm-color-primary-dark: #859dff;
+  --ifm-color-primary-darker: #738eff;
+  --ifm-color-primary-darkest: #3d62ff;
+  --ifm-color-primary-light: #cdd7ff;
+  --ifm-color-primary-lighter: #dfe6ff;
+  --ifm-color-primary-lightest: #fff;
+  --ifm-font-color-base: #e4e8f7;
+  --ifm-background-color: #121930;
+  --ifm-background-surface-color: #1a2340;
+  --ifm-menu-color: #b4bcd8;
+  --site-active: rgb(169 186 255 / 14%);
+  --site-line: rgb(228 232 247 / 16%);
+  --site-navy: #272463;
+  --site-on-primary: #121930;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+/* Top bar: solid, so the content does not show behind it */
+.navbar {
+  border-bottom: 1px solid var(--site-line);
+}
+
+.navbar__title {
+  /* The full title fits beside the menu button on a phone. */
+  font-size: clamp(0.9rem, 4vw, 1.15rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.navbar__link {
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+
+.navbar__link:hover {
+  background: var(--site-active);
+}
+
+.navbar__link svg {
+  display: none;
+}
+
+.navbar__link.navbar-download {
+  background: var(--ifm-color-primary);
+  color: var(--site-on-primary);
+  margin-right: 0.5rem;
+  padding: 0.35rem 1rem;
+}
+
+.navbar__link.navbar-download:hover {
+  background: var(--ifm-color-primary-dark);
+}
+
+/* Sidebar and table of contents */
+.theme-doc-sidebar-container {
+  border-right: 0 !important;
+}
+
+.theme-doc-sidebar-container .menu {
+  padding-left: 1rem;
+}
+
+.table-of-contents {
+  border-left: 0;
+}
+
+.menu__link {
+  border-radius: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.menu__link--active,
+.table-of-contents__link--active {
+  font-weight: 650;
+}
+
+/* Text */
+.markdown h1 {
+  font-size: 2.5rem;
+  line-height: 1.15;
+}
+
+.markdown h2 {
+  font-size: 1.6rem;
+  margin-top: 3rem;
+}
+
+.markdown h3 {
+  font-size: 1.2rem;
+  margin-top: 2rem;
+}
+
+.markdown :is(p, h1, h2, h3, ul, ol) {
+  max-width: 46rem;
+}
+
+.markdown p:has(img) {
+  max-width: none;
+}
+
+.markdown strong {
+  font-weight: 650;
+}
+
+.markdown :not(pre) > code {
+  background: var(--site-active);
+  border: 0;
+  padding: 0.15em 0.4em;
+}
+
+.markdown img {
+  border-radius: 0.75rem;
+}
+
+.markdown table {
+  --ifm-table-border-color: var(--site-line);
+  --ifm-table-stripe-background: transparent;
+}
+
+.markdown :is(th, td) {
+  border-width: 0 0 1px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown strong > a[href$='.dmg'] {
+  background: var(--button-color, var(--ifm-color-primary));
+  border-radius: 999px;
+  color: var(--button-text, var(--site-on-primary));
+  display: inline-block;
+  margin-right: 0.5rem;
+  white-space: nowrap;
+  padding: 0.6rem 1.5rem;
+}
+
+.markdown strong > a[href$='.dmg']:hover {
+  background: var(--button-hover, var(--ifm-color-primary-dark));
+  text-decoration: none;
+}
+
+.pagination-nav__link {
+  border-radius: 1rem;
+}
+
+/* First page: the introduction in the colors of the app icon, with the logo in a comic panel */
+.hero-panel {
+  --button-color: var(--site-gold);
+  --button-hover: #ffdf7e;
+  --button-text: #1c1a4a;
+  background: var(--site-navy);
+  border-radius: 1.75rem;
+  color: #e4e8f7;
+  display: flow-root;
+  margin-bottom: 3.5rem;
+  padding: clamp(1.5rem, 6cqi, 3rem);
+}
+
+.markdown .hero-panel h1 {
+  color: #fff;
+  font-size: clamp(1.8rem, 6vw, 2.3rem);
+  line-height: 1.08;
+}
+
+.hero-panel p:last-child {
+  margin-bottom: 0;
+}
+
+.hero-panel :focus-visible {
+  outline-color: #fff;
+}
+
+.hero-panel img {
+  background: #fff;
+  border: 4px solid #0d0c26;
+  border-radius: 1.5rem;
+  display: block;
+  padding: 0.75rem;
+}
+
+.introduction > ul {
+  display: grid;
+  gap: 1.75rem 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  list-style: none;
+  margin: 2rem 0;
+  max-width: none;
+  padding: 0;
+}
+
+.introduction > ul > li {
+  margin: 0;
+}
+
+.introduction > ul > li > strong:first-child {
+  display: block;
+  font-size: 1.05rem;
+}
+
+/* The text flows around the logo. In a narrow panel, the logo is below the text. */
+.markdown {
+  container-type: inline-size;
+}
+
+.hero-panel > [align] {
+  float: right;
+  margin: 0.4rem 0 1rem 2rem;
+  width: clamp(14rem, 35cqi, 18rem);
+}
+
+@container (max-width: 38rem) {
+  .hero-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-panel > [align] {
+    align-self: center;
+    margin: 2rem 0 0;
+    max-width: 100%;
+    order: 1;
+    width: 20rem;
+  }
+}
+
+/* On a small screen the top bar is close to the headline and has the same text, so only screen readers get the headline. */
+@media (max-width: 996px) {
+  .hero-panel h1 {
+    clip-path: inset(50%);
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+}

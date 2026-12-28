@@ -1,5 +1,7 @@
 ---
 sidebar_position: 1
+title: clotainer - containers for agents
+hide_title: true
 sidebar_label: Get started
 slug: /
 ---

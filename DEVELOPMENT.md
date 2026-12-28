@@ -88,7 +88,7 @@ To try an update, set `MARKETING_VERSION` to a version before the newest release
 
 ## Documentation
 
-The documentation is a Docusaurus site in `docs`. The pages are in `docs/content`. The first page also shows the start of `README.md`.
+The documentation is a Docusaurus site in `docs`. The pages are in `docs/content`. The first page also shows the start of `README.md`, with the logo beside the introduction (`firstPage` in `docs/docusaurus.config.js`). The styles are in `docs/src/css/custom.css`.
 
 ```
 cd docs
