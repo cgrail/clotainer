@@ -8,7 +8,7 @@ final class AppFoldersTests: XCTestCase {
         let oldSettings = library.appendingPathComponent("Application Support/WorktreeWorkspace/settings.json")
         try FileManager.default.createDirectory(at: oldSettings.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data("old".utf8).write(to: oldSettings)
-        let newWebKit = library.appendingPathComponent("WebKit/de.grails.Clotainer/data")
+        let newWebKit = library.appendingPathComponent("WebKit/de.grails.clotainer/data")
         let oldWebKit = library.appendingPathComponent("WebKit/de.grails.WorktreeWorkspace/data")
         for url in [newWebKit, oldWebKit] {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -17,7 +17,7 @@ final class AppFoldersTests: XCTestCase {
 
         AppFolders.moveOldData(library: library)
 
-        let moved = library.appendingPathComponent("Application Support/Clotainer/settings.json")
+        let moved = library.appendingPathComponent("Application Support/clotainer/settings.json")
         XCTAssertEqual(try String(contentsOf: moved, encoding: .utf8), "old")
         XCTAssertFalse(FileManager.default.fileExists(atPath: oldSettings.path))
         // The new web data stays, and the old one is not mixed in.
@@ -38,6 +38,6 @@ final class AppFoldersTests: XCTestCase {
     }
 
     func testApplicationSupportHasTheNewName() {
-        XCTAssertEqual(AppFolders.applicationSupport.lastPathComponent, "Clotainer")
+        XCTAssertEqual(AppFolders.applicationSupport.lastPathComponent, "clotainer")
     }
 }

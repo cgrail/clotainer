@@ -11,7 +11,7 @@ final class LocalEditorServer {
 
     var isRunning: Bool { process?.isRunning == true }
 
-    /// The token file, the server data and the CLI data, in `~/Library/Application Support/Clotainer/local-editor`.
+    /// The token file, the server data and the CLI data, in `~/Library/Application Support/clotainer/local-editor`.
     nonisolated private static let folder = AppFolders.applicationSupport.appendingPathComponent("local-editor")
     /// The workspace storage of the server: a folder for each window, with the lock of its extension host.
     nonisolated static var workspaceStoragePath: String {

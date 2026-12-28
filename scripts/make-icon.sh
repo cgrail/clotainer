@@ -2,7 +2,7 @@
 # Draws the app icon and writes all sizes to the asset catalog of the app.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-set_dir=Clotainer/Assets.xcassets/AppIcon.appiconset
+set_dir=clotainer/Assets.xcassets/AppIcon.appiconset
 mkdir -p "$set_dir"
 master="$(mktemp -d)/icon.png"
 swift scripts/draw-icon.swift "$master"
@@ -16,4 +16,4 @@ for size in 16 32 128 256 512; do
   done
 done
 printf '{"images":[%s],"info":{"author":"xcode","version":1}}\n' "${images%,}" > "$set_dir/Contents.json"
-printf '{"info":{"author":"xcode","version":1}}\n' > Clotainer/Assets.xcassets/Contents.json
+printf '{"info":{"author":"xcode","version":1}}\n' > clotainer/Assets.xcassets/Contents.json

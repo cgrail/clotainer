@@ -6,7 +6,7 @@ import Foundation
 /// The app never writes into `dataPath` after the start, because a program in the sandbox could put a link there.
 public struct MacSandbox: Sendable {
     static let namePrefix = "mac-"
-    /// `~/Library/Application Support/Clotainer/mac-sandbox`.
+    /// `~/Library/Application Support/clotainer/mac-sandbox`.
     public static var standardRoot: String { AppFolders.applicationSupport.appendingPathComponent("mac-sandbox").path }
     /// Folders in the home folder with installed tools and without secrets. The programs can only read them.
     static let toolFolders = [".local/bin", ".local/share/claude", ".nvm", ".volta", ".bun", ".cargo/bin", ".rustup", ".pyenv",

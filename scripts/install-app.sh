@@ -1,22 +1,22 @@
 #!/bin/bash
-# Builds the app, quits Clotainer, replaces /Applications/Clotainer.app and starts it.
+# Builds the app, quits clotainer, replaces /Applications/clotainer.app and starts it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-id=de.grails.Clotainer
-app=/Applications/Clotainer.app
-new=/Applications/.Clotainer.new.app
-old=/Applications/.Clotainer.old.app
+id=de.grails.clotainer
+app=/Applications/clotainer.app
+new=/Applications/.clotainer.new.app
+old=/Applications/.clotainer.old.app
 log="$PWD/DerivedData/install.log"
 
 if [ "${1:-}" != replace ]; then
   scripts/build-app.sh Release
   # The copy is on the same disk, so the replacement is only a rename.
   rm -rf "$new"
-  ditto DerivedData/Build/Products/Release/Clotainer.app "$new"
+  ditto DerivedData/Build/Products/Release/clotainer.app "$new"
   codesign --verify --deep --strict "$new"
-  echo "Clotainer quits now and starts again. Log: $log"
-  # This script can run in a terminal of Clotainer, which ends with the app. So the rest runs on its own.
+  echo "clotainer quits now and starts again. Log: $log"
+  # This script can run in a terminal of clotainer, which ends with the app. So the rest runs on its own.
   nohup "$PWD/scripts/install-app.sh" replace >"$log" 2>&1 </dev/null &
   exit
 fi
@@ -34,7 +34,7 @@ function run([id]) {
 JS
 )"
 if [ "$running" != 0 ]; then
-  echo "Clotainer did not quit, so the installed version stays."
+  echo "clotainer did not quit, so the installed version stays."
   rm -rf "$new"
   exit 1
 fi

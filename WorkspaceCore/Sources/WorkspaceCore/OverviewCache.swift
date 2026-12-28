@@ -48,7 +48,7 @@ public struct OverviewCache: Codable, Equatable, Sendable {
         folders = folders.filter { paths.contains($0.key) }
     }
 
-    /// `~/Library/Application Support/Clotainer/overviews.json`.
+    /// `~/Library/Application Support/clotainer/overviews.json`.
     public static var standardURL: URL { AppFolders.applicationSupport.appendingPathComponent("overviews.json") }
 
     /// Returns no lists when the file is missing or cannot be read.

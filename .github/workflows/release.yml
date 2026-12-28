@@ -40,7 +40,7 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
           security list-keychains -d user -s "$keychain" login.keychain-db
           printf '%s\n' "$NOTARY_KEY" >"$RUNNER_TEMP/notary.p8"
-          xcrun notarytool store-credentials Clotainer --key "$RUNNER_TEMP/notary.p8" \
+          xcrun notarytool store-credentials clotainer --key "$RUNNER_TEMP/notary.p8" \
             --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID" --keychain "$keychain"
           rm "$RUNNER_TEMP/certificate.p12" "$RUNNER_TEMP/notary.p8"
           echo "NOTARY_KEYCHAIN=$keychain" >>"$GITHUB_ENV"

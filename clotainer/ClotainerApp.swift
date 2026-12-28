@@ -16,7 +16,7 @@ struct ClotainerApp: App {
     }
 
     var body: some Scene {
-        Window("Clotainer", id: "main") {
+        Window(AppFolders.title, id: "main") {
             ContentView()
                 .overlay { SplashView(isShown: $showsSplash) }
                 .environment(model)
@@ -87,7 +87,7 @@ struct ClotainerApp: App {
                 }
             }
         }
-        Window("About Clotainer", id: AboutView.windowID) { AboutView() }
+        Window("About clotainer", id: AboutView.windowID) { AboutView() }
             .windowResizability(.contentSize)
             .restorationBehavior(.disabled)
             // Only the app menu opens it, not the menu **Window** too.

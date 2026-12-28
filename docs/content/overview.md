@@ -6,7 +6,7 @@ sidebar_position: 2
 
 ## Workspace layout
 
-The workspace folder is `clotainer` in your home folder. The app makes it at the first start. To select another folder, open **Clotainer > Settings…** and click **General**. The app expects this layout:
+The workspace folder is `clotainer` in your home folder. The app makes it at the first start. To select another folder, open **clotainer > Settings…** and click **General**. The app expects this layout:
 
 ```
 workspace/
@@ -25,7 +25,7 @@ workspace/
 
 ## Start
 
-1. Start Clotainer. It shows its logo for a moment. Click the logo to hide it at once.
+1. Start clotainer. It shows its logo for a moment. Click the logo to hide it at once.
 2. Clone a project, see [Clone projects](clone.md). If you already have a folder with projects, select it with **Select Workspace Folder…**.
 3. Select the main checkout of a project or a worktree.
 
@@ -83,7 +83,7 @@ The git history, the changed files and the button of the main branch show the st
 
   With more than 10 of these commands, only the main ones are buttons. **More** at the right then shows all: the main commands of each tool on top, and the others in **Other Commands**. The bar at the bottom of the terminal has the same buttons and **More**. The card starts a new row when the buttons do not fit. The bar keeps one row that scrolls.
 - **Changed files** lists the files that are not committed, with their folder and their status, for example **Modified** or **Untracked**. It shows the first 8 files. **Review** switches to **Git**, where you can see the diffs and commit. If no file is changed, the card does not show.
-- **Container** shows the status of the container and its name. **Stop** stops the container and the programs in it, also while it starts. **Start** starts it again, and VS Code opens the same files. **Delete…** also deletes the data of the container: the open files, the layout and the terminal history of VS Code. Your folder stays, and the next **Start** makes a new container. Graphs show the CPU use and the memory use of the last minutes. When the programs use 90% or more of the memory, **Add 2 GB and Restart** gives each container and VM of the project 2 GB more and starts this one again. **Memory** under the graph sets the memory of each container and VM of the project, from the next start. **Today** shows the data that the container received and sent today. The app keeps this number in `~/Library/Application Support/Clotainer/usage.json`, so it stays when the app or the container starts again. **Disk** shows the size of the container while it runs: its Linux system with the installed programs, and the data of VS Code. Your folder is not in it.
+- **Container** shows the status of the container and its name. **Stop** stops the container and the programs in it, also while it starts. **Start** starts it again, and VS Code opens the same files. **Delete…** also deletes the data of the container: the open files, the layout and the terminal history of VS Code. Your folder stays, and the next **Start** makes a new container. Graphs show the CPU use and the memory use of the last minutes. When the programs use 90% or more of the memory, **Add 2 GB and Restart** gives each container and VM of the project 2 GB more and starts this one again. **Memory** under the graph sets the memory of each container and VM of the project, from the next start. **Today** shows the data that the container received and sent today. The app keeps this number in `~/Library/Application Support/clotainer/usage.json`, so it stays when the app or the container starts again. **Disk** shows the size of the container while it runs: its Linux system with the installed programs, and the data of VS Code. Your folder is not in it.
 - **VM** shows the same for a macOS VM. **Delete…** deletes the VM with its disk, so the tools and files that are only in the VM are gone. The app reads the numbers in the VM through the guest agent of Tart. **Disk** shows the space that the disk of the VM uses on the Mac, and the size of the disk.
 - **Mac Sandbox** shows what the programs can reach. It has **Start** or **Stop**, and **Delete…**, which deletes the home folder of the sandbox and the state of VS Code. Your folder stays. The card has no graphs and no **Memory**, because the programs run on your Mac.
 - **Network** shows the last 3 connections of the container and, in red, how many connections the firewall blocked. **Show All** switches to **Network**.

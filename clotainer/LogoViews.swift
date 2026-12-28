@@ -1,4 +1,5 @@
 import SwiftUI
+import WorkspaceCore
 
 /// The logo over the window when the app starts. The app loads behind it. It goes after a moment or with a click.
 struct SplashView: View {
@@ -16,7 +17,7 @@ struct SplashView: View {
                 .background(.white)
                 .contentShape(.rect)
                 .onTapGesture { hide() }
-                .accessibilityLabel("Clotainer, containers for agents")
+                .accessibilityLabel(AppFolders.title)
                 .transition(.opacity)
                 .task {
                     try? await Task.sleep(for: .seconds(1.5))
@@ -30,7 +31,7 @@ struct SplashView: View {
     }
 }
 
-/// The window of **About Clotainer**. The standard one shows an image only as small as an icon.
+/// The window of **About clotainer**. The standard one shows an image only as small as an icon.
 struct AboutView: View {
     static let windowID = "about"
 
@@ -38,7 +39,7 @@ struct AboutView: View {
         let info = Bundle.main.infoDictionary
         VStack(spacing: 16) {
             Image("Logo").resizable().scaledToFit().frame(width: 400)
-                .accessibilityLabel("Clotainer, containers for agents")
+                .accessibilityLabel(AppFolders.title)
             Text("Version \(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))")
                 .foregroundStyle(.black)
                 .textSelection(.enabled)
@@ -53,6 +54,6 @@ struct AboutButton: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("About Clotainer") { openWindow(id: AboutView.windowID) }
+        Button("About clotainer") { openWindow(id: AboutView.windowID) }
     }
 }

@@ -4,7 +4,7 @@ import Network
 /// An HTTP proxy on the Mac for a VM on the host-only network: it connects only to the allowed hosts.
 /// The VM can reach no other host, so the agent in the VM cannot go around it, also with sudo.
 public final class HostFilterProxy: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "Clotainer.HostFilterProxy")
+    private let queue = DispatchQueue(label: "clotainer.HostFilterProxy")
     private let listener: NWListener
     /// The hosts that the VM can reach, or `nil` for all hosts. `*.example.com` allows all subdomains of `example.com`.
     private var allowedHosts: Set<String>?
@@ -125,7 +125,7 @@ public final class HostFilterProxy: @unchecked Sendable {
 struct ProxyRequest: Equatable {
     static let established = "HTTP/1.1 200 Connection Established\r\n\r\n"
     static let forbidden: String = {
-        let body = "The firewall of Clotainer blocks this host.\n"
+        let body = "The firewall of clotainer blocks this host.\n"
         return "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n" + body
     }()
     static let badRequest = "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"

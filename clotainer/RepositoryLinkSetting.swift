@@ -18,7 +18,7 @@ struct RepositoryLinkSetting: View {
         .onAppear(perform: load)
     }
 
-    /// The name of the app, with its folder when two apps have the same name, like a build of Clotainer in Xcode.
+    /// The name of the app, with its folder when two apps have the same name, like a build of clotainer in Xcode.
     private func title(of app: URL) -> String {
         let name = FileManager.default.displayName(atPath: app.path)
         let twice = apps.filter { FileManager.default.displayName(atPath: $0.path) == name }.count > 1

@@ -49,7 +49,7 @@ public struct FolderCommands: Codable, Equatable, Sendable {
         folder.sorted { ($1.value, $0.key) < ($0.value, $1.key) }.map(\.key)
     }
 
-    /// `~/Library/Application Support/Clotainer/commands.json`.
+    /// `~/Library/Application Support/clotainer/commands.json`.
     public static var standardURL: URL { AppFolders.applicationSupport.appendingPathComponent("commands.json") }
 
     /// Returns no counts when the file is missing or cannot be read.

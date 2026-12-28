@@ -10,7 +10,7 @@ const version = readFileSync(new URL('../Config/Version.xcconfig', import.meta.u
 
 /** @type {import('@docusaurus/types').Config} */
 export default {
-  title: 'Clotainer',
+  title: 'clotainer - containers for agents',
   tagline: 'Each project and each worktree gets its own VS Code in its own sandbox',
   url: 'https://grails.de',
   // GitHub Pages serves the repository at its name.
@@ -34,9 +34,9 @@ export default {
   themeConfig: {
     colorMode: { respectPrefersColorScheme: true },
     navbar: {
-      title: 'Clotainer',
+      title: 'clotainer - containers for agents',
       items: [
-        { href: `${repository}/releases/latest/download/Clotainer.dmg`, label: `Download ${version}`, position: 'right' },
+        { href: `${repository}/releases/latest/download/clotainer.dmg`, label: `Download ${version}`, position: 'right' },
         { href: repository, label: 'GitHub', position: 'right' },
       ],
     },

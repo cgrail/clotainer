@@ -5,7 +5,7 @@ import WorkspaceCore
 /// Small system helpers for editor sessions: free ports, tokens and the check if the editor answers.
 enum EditorSupport {
     /// `~/.claude` of the Mac, with the copy of its settings in
-    /// `~/Library/Application Support/Clotainer/claude-settings`.
+    /// `~/Library/Application Support/clotainer/claude-settings`.
     static func hostClaude() throws -> HostClaude {
         try HostClaude.prepare(claudeDir: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".claude"),
                                stagingDir: AppFolders.applicationSupport.appendingPathComponent("claude-settings"))

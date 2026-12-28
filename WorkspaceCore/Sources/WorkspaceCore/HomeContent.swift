@@ -17,7 +17,7 @@ public struct HomeContent: Codable, Equatable, Sendable {
 
     public init() {}
 
-    /// `~/Library/Application Support/Clotainer/home.json`.
+    /// `~/Library/Application Support/clotainer/home.json`.
     public static var standardURL: URL { AppFolders.applicationSupport.appendingPathComponent("home.json") }
 
     /// Returns no lists when the file is missing or cannot be read.

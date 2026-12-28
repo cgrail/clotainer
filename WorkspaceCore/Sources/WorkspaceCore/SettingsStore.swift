@@ -8,7 +8,7 @@ public struct SettingsStore: Sendable {
         self.fileURL = fileURL
     }
 
-    /// The default location: `~/Library/Application Support/Clotainer/settings.json`.
+    /// The default location: `~/Library/Application Support/clotainer/settings.json`.
     public static func standard() -> SettingsStore {
         SettingsStore(fileURL: AppFolders.applicationSupport.appendingPathComponent("settings.json"))
     }

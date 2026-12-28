@@ -8,7 +8,7 @@ public final class EditorProxy: @unchecked Sendable {
     public static let standardPort: UInt16 = 47800
 
     private let requestedPort: UInt16
-    private let queue = DispatchQueue(label: "Clotainer.EditorProxy")
+    private let queue = DispatchQueue(label: "clotainer.EditorProxy")
     private let lock = NSLock()
     private var routes: [String: (host: NWEndpoint.Host, port: NWEndpoint.Port)] = [:]
     private var listener: NWListener?

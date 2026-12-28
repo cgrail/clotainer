@@ -19,17 +19,17 @@ slug: /
 When the app starts the first time, it checks these items and shows the missing ones on the page **Before You Start**.
 Later starts show the page only when a required item is missing. **Install** runs the install in a terminal on the page. **Back** (⌘[) or **Continue** closes the page.
 Click **Install** to install an item in a terminal, or **Download** to open its download page.
-To check again, select **Clotainer > Check Requirements…**.
+To check again, select **clotainer > Check Requirements…**.
 
 ## Install
 
-1. Download [Clotainer.dmg](https://github.com/cgrail/clotainer/releases/latest/download/Clotainer.dmg). Older versions are on the [releases page](https://github.com/cgrail/clotainer/releases).
-2. Open the file and drag **Clotainer** to **Applications**.
+1. Download [clotainer.dmg](https://github.com/cgrail/clotainer/releases/latest/download/clotainer.dmg). Older versions are on the [releases page](https://github.com/cgrail/clotainer/releases).
+2. Open the file and drag **clotainer** to **Applications**.
 3. Start the app from **Applications**. macOS can refuse to run it from another folder.
 
 ## Update
 
-**Clotainer > About Clotainer** shows the version that you have.
+**clotainer > About clotainer** shows the version that you have.
 The app looks for a new version on GitHub when it starts and every 6 hours, and downloads it in the background.
 When the new version is ready, **Update and Restart** shows at the top right of the window.
 Click it to install the version and start the app again. This ends the open terminals and stops the containers, like when you quit the app.

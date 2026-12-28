@@ -14,7 +14,7 @@ public struct AppUpdate: Sendable {
     let currentVersion: String
     let folder: URL
 
-    private var newApp: URL { folder.appendingPathComponent("Clotainer.app") }
+    private var newApp: URL { folder.appendingPathComponent("clotainer.app") }
     private var oldApp: URL { folder.appendingPathComponent("Old.app") }
 
     /// `app` is the running app. `folder` holds the download and belongs only to the update.
@@ -63,13 +63,13 @@ public struct AppUpdate: Sendable {
 
     private func download(_ version: String) async throws {
         let mount = folder.appendingPathComponent("mount")
-        let dmg = folder.appendingPathComponent("Clotainer.dmg")
+        let dmg = folder.appendingPathComponent("clotainer.dmg")
         try? FileManager.default.removeItem(at: folder)
         try FileManager.default.createDirectory(at: mount, withIntermediateDirectories: true)
         try await runner.runChecked("curl", ["-fsSL", "--max-time", "1800", "-o", dmg.path,
-                                             "\(Self.releases)/v\(version)/Clotainer.dmg"])
+                                             "\(Self.releases)/v\(version)/clotainer.dmg"])
         try await runner.runChecked("hdiutil", ["attach", "-nobrowse", "-readonly", "-mountpoint", mount.path, dmg.path])
-        let copy = try await runner.run("ditto", [mount.appendingPathComponent("Clotainer.app").path, newApp.path])
+        let copy = try await runner.run("ditto", [mount.appendingPathComponent("clotainer.app").path, newApp.path])
         _ = try await runner.run("hdiutil", ["detach", "-force", mount.path])
         guard copy.succeeded else { throw CommandError(command: "ditto", result: copy) }
         try? FileManager.default.removeItem(at: dmg)

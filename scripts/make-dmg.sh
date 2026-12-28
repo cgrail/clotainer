@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the app and packs it into DerivedData/Clotainer.dmg, next to a link to Applications.
+# Builds the app and packs it into DerivedData/clotainer.dmg, next to a link to Applications.
 # macOS can refuse to run a downloaded app outside Applications, so users drag it there.
 #   scripts/make-dmg.sh          also publishes it as the GitHub release v<version>. If this version is
 #                                released already, it first sets, commits and pushes the next version.
@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # The name of the notary credentials in the keychain. GitHub Actions uses its own keychain file.
-notary=(--keychain-profile Clotainer ${NOTARY_KEYCHAIN:+--keychain "$NOTARY_KEYCHAIN"})
+notary=(--keychain-profile clotainer ${NOTARY_KEYCHAIN:+--keychain "$NOTARY_KEYCHAIN"})
 identity="Developer ID Application"
 signed=false
 if grep -q "$identity" <<<"$(security find-identity -v -p codesigning)"; then signed=true; fi
@@ -57,11 +57,11 @@ esac
 
 # The build has an ad-hoc signature, so it also works without a certificate. The Developer ID replaces it below.
 # Without the base entitlements, other programs cannot attach a debugger to the app.
-xcodebuild build -quiet -project Clotainer.xcodeproj -scheme Clotainer -configuration Release \
+xcodebuild build -quiet -project clotainer.xcodeproj -scheme clotainer -configuration Release \
   -destination 'platform=macOS,arch=arm64' -derivedDataPath DerivedData ARCHS=arm64 \
   CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
 
-app=DerivedData/Build/Products/Release/Clotainer.app
+app=DerivedData/Build/Products/Release/clotainer.app
 if [ "$signed" = true ]; then
   codesign --force --options runtime --timestamp --sign "$identity" "$app"
 else
@@ -69,15 +69,15 @@ else
 fi
 codesign --verify --deep --strict "$app"
 version="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
-# No version in the name: the documentation links to releases/latest/download/Clotainer.dmg.
-dmg=DerivedData/Clotainer.dmg
+# No version in the name: the documentation links to releases/latest/download/clotainer.dmg.
+dmg=DerivedData/clotainer.dmg
 
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 cp -R "$app" "$stage/"
 ln -s /Applications "$stage/Applications"
 rm -f "$dmg"
-diskutil image create from --format UDZO --volumeName "Clotainer" "$stage" "$dmg" >/dev/null
+diskutil image create from --format UDZO --volumeName "clotainer" "$stage" "$dmg" >/dev/null
 if [ "$signed" = true ]; then
   codesign --timestamp --sign "$identity" "$dmg"
   xcrun notarytool submit "$dmg" "${notary[@]}" --wait
@@ -88,8 +88,8 @@ echo "Built $dmg, version $version"
 
 if [ "$mode" = upload ]; then
   # This fails if the release exists, so it never replaces a published version.
-  gh release create "v$version" "$dmg" --target "$commit" --title "Clotainer $version" --notes \
-"Open the dmg and drag Clotainer to Applications. Start it from there.
+  gh release create "v$version" "$dmg" --target "$commit" --title "clotainer $version" --notes \
+"Open the dmg and drag clotainer to Applications. Start it from there.
 
 [Changelog](https://github.com/cgrail/clotainer/blob/v$version/CHANGELOG.md)"
   # A release from GitHub Actions starts no other workflow by itself, so start it here.

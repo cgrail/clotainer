@@ -12,15 +12,15 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		7A0000000000000000000003 /* Clotainer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Clotainer.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		7A0000000000000000000015 /* Clotainer-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Clotainer-Info.plist"; sourceTree = "<group>"; };
+		7A0000000000000000000003 /* clotainer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = clotainer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A0000000000000000000015 /* clotainer-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "clotainer-Info.plist"; sourceTree = "<group>"; };
 		7A0000000000000000000016 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Version.xcconfig; path = Config/Version.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		7A0000000000000000000004 /* Clotainer */ = {
+		7A0000000000000000000004 /* clotainer */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Clotainer;
+			path = clotainer;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -41,8 +41,8 @@
 		7A0000000000000000000006 = {
 			isa = PBXGroup;
 			children = (
-				7A0000000000000000000004 /* Clotainer */,
-				7A0000000000000000000015 /* Clotainer-Info.plist */,
+				7A0000000000000000000004 /* clotainer */,
+				7A0000000000000000000015 /* clotainer-Info.plist */,
 				7A0000000000000000000016 /* Version.xcconfig */,
 				7A0000000000000000000007 /* Products */,
 			);
@@ -51,7 +51,7 @@
 		7A0000000000000000000007 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				7A0000000000000000000003 /* Clotainer.app */,
+				7A0000000000000000000003 /* clotainer.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -59,9 +59,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		7A0000000000000000000008 /* Clotainer */ = {
+		7A0000000000000000000008 /* clotainer */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 7A0000000000000000000009 /* Build configuration list for PBXNativeTarget "Clotainer" */;
+			buildConfigurationList = 7A0000000000000000000009 /* Build configuration list for PBXNativeTarget "clotainer" */;
 			buildPhases = (
 				7A000000000000000000000A /* Sources */,
 				7A0000000000000000000005 /* Frameworks */,
@@ -72,15 +72,15 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				7A0000000000000000000004 /* Clotainer */,
+				7A0000000000000000000004 /* clotainer */,
 			);
-			name = Clotainer;
+			name = clotainer;
 			packageProductDependencies = (
 				7A0000000000000000000002 /* WorkspaceCore */,
 				7A0000000000000000000102 /* GhosttyKit */,
 			);
-			productName = Clotainer;
-			productReference = 7A0000000000000000000003 /* Clotainer.app */;
+			productName = clotainer;
+			productReference = 7A0000000000000000000003 /* clotainer.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -98,7 +98,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 7A000000000000000000000D /* Build configuration list for PBXProject "Clotainer" */;
+			buildConfigurationList = 7A000000000000000000000D /* Build configuration list for PBXProject "clotainer" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -116,7 +116,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				7A0000000000000000000008 /* Clotainer */,
+				7A0000000000000000000008 /* clotainer */,
 			);
 		};
 /* End PBXProject section */
@@ -251,16 +251,16 @@
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "Clotainer-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Clotainer;
+				INFOPLIST_FILE = "clotainer-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = clotainer;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.grails.Clotainer;
-				PRODUCT_NAME = Clotainer;
+				PRODUCT_BUNDLE_IDENTIFIER = de.grails.clotainer;
+				PRODUCT_NAME = clotainer;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -278,16 +278,16 @@
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "Clotainer-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Clotainer;
+				INFOPLIST_FILE = "clotainer-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = clotainer;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.grails.Clotainer;
-				PRODUCT_NAME = Clotainer;
+				PRODUCT_BUNDLE_IDENTIFIER = de.grails.clotainer;
+				PRODUCT_NAME = clotainer;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -296,7 +296,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		7A0000000000000000000009 /* Build configuration list for PBXNativeTarget "Clotainer" */ = {
+		7A0000000000000000000009 /* Build configuration list for PBXNativeTarget "clotainer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				7A0000000000000000000011 /* Debug */,
@@ -305,7 +305,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		7A000000000000000000000D /* Build configuration list for PBXProject "Clotainer" */ = {
+		7A000000000000000000000D /* Build configuration list for PBXProject "clotainer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				7A000000000000000000000F /* Debug */,

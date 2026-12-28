@@ -61,7 +61,7 @@ fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
 
-# Clotainer
+# clotainer
 .DS_Store
 DerivedData/
 .swiftpm/

@@ -56,7 +56,7 @@ struct UpdateButton: View {
             }
             .labelStyle(.titleAndIcon)
             .disabled(model.installsUpdate)
-            .help("Install Clotainer \(version) and start it again. This ends the open terminals and stops the containers.")
+            .help("Install clotainer \(version) and start it again. This ends the open terminals and stops the containers.")
         }
     }
 }

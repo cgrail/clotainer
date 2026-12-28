@@ -4,7 +4,7 @@ import Network
 /// The listeners on the Mac for the forwarded ports of the containers. Each listens on `127.0.0.1:<hostPort>`
 /// and sends its connections to the container port at the address of the container.
 public final class PortForwarders: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "Clotainer.PortForwarders")
+    private let queue = DispatchQueue(label: "clotainer.PortForwarders")
     private let lock = NSLock()
     /// The listeners by owner, like the path of a folder, then by host port.
     private var listeners: [String: [Int: (forward: PortForward, address: String, listener: NWListener)]] = [:]

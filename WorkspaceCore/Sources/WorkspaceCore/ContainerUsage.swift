@@ -56,7 +56,7 @@ public struct ContainerUsage: Codable, Equatable, Sendable {
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
-    /// `~/Library/Application Support/Clotainer/usage.json`.
+    /// `~/Library/Application Support/clotainer/usage.json`.
     public static var standardURL: URL { AppFolders.applicationSupport.appendingPathComponent("usage.json") }
 
     /// Returns an empty record when the file is missing or cannot be read.

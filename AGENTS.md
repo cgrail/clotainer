@@ -1,12 +1,12 @@
-# Clotainer: rules for agents
+# clotainer: rules for agents
 
-Clotainer is a macOS app. It shows git projects and worktrees, and runs VS Code or a terminal for each worktree in its own Linux container. Read `docs/content/` for what the app does.
+clotainer is a macOS app. It shows git projects and worktrees, and runs VS Code or a terminal for each worktree in its own Linux container. Read `docs/content/` for what the app does.
 
 ## Where code goes
 
 - `WorkspaceCore/` is a Swift package. It holds all logic: git, containers, settings, parsers. Its tests are in `WorkspaceCore/Tests/WorkspaceCoreTests/`.
-- `Clotainer/` is the app target: SwiftUI views and `AppModel`. Views stay thin and call `WorkspaceCore`. If a view needs a decision, put the decision in `WorkspaceCore` and test it there.
-- The Xcode project uses synchronized folders. A new file in `Clotainer/` is part of the build without a project file edit. If the first build cannot find the new file, build again.
+- `clotainer/` is the app target: SwiftUI views and `AppModel`. Views stay thin and call `WorkspaceCore`. If a view needs a decision, put the decision in `WorkspaceCore` and test it there.
+- The Xcode project uses synchronized folders. A new file in `clotainer/` is part of the build without a project file edit. If the first build cannot find the new file, build again.
 - Each source file stays under 300 lines. If a change makes a file longer, split it along a feature seam in the same change, like `AppModel+BranchSync.swift`.
 
 ## Checks
@@ -15,7 +15,7 @@ Run both before each commit. Both must be green.
 
 1. Tests with coverage: `cd WorkspaceCore && swift test --enable-code-coverage`. Each logic file keeps 90% or more line coverage. To see it per file:
    `xcrun llvm-cov report "$(swift build --show-bin-path)/WorkspaceCoreTests.xctest/Contents/MacOS/WorkspaceCoreTests" -instr-profile "$(swift build --show-bin-path)/codecov/default.profdata"`
-2. App build: build the scheme `Clotainer` with the Xcode tools. The build needs `Vendor/GhosttyKit/GhosttyKit.xcframework`. If it is missing, run `scripts/get-ghostty.sh`.
+2. App build: build the scheme `clotainer` with the Xcode tools. The build needs `Vendor/GhosttyKit/GhosttyKit.xcframework`. If it is missing, run `scripts/get-ghostty.sh`.
 3. No errors and no warnings in the app build and in `swift build` of `WorkspaceCore`. Read the warnings in the build log, also in files that the change did not touch, and fix them in the same change without a question. An incremental build shows only the warnings of the files it compiles.
 
 A new or changed behavior gets one test that fails without the change. Git and container calls go through `FakeRunner` in the tests.
@@ -37,7 +37,7 @@ The developer runs the app and judges how it looks and feels. End each change wi
 - **VS Code settings:** the machine settings of VS Code come from `EditorSettings`, the same for a container, a VM and a folder on the Mac. A value `NSNull` (`null` in `machine-settings.js`) removes a setting that the app set before.
 - **Forwarded ports:** a program in the container writes the files that the relay and `xdg-open` give the app (`ContainerPortReport`). The Mac listens only on `127.0.0.1` and on ports from 1024 up, and opens only pages of forwarded servers in the container. `ServerPage` asks a new server for its page: it reads only the head of the answer and follows no redirect. The firewall of the container lets in TCP only from the gateway, the Mac. The setting `forwardedPorts` of version 0.3 and older stays unread: `portMappings` of each folder replaces it.
 - **Links from web pages:** each web page can send an `x-github-client` link. `RepositoryLink` accepts only plain names of a github.com repository, and a clone starts only with **Clone** in **Clone from GitHub**. Only an address that the user types on **Home** can name another git host (`RepositoryLink(address:)`): only the schemes in `RepositoryLink.schemes`, no password, and git gets it after `--`.
-- **Groups:** a `FolderGroup` is a folder in `~/Library/Application Support/Clotainer/groups` with a link to each of its folders (`FolderGroup.writeLinks`, before each start). The links only work where the folders have the same path, so a container mounts all folders of the group (`EditorTarget.mounts`), and a VM links each shared folder to its path on the Mac (`TartVM.setupScript`). A group has no git data: it has no **Git** and no **GitHub** tab, and git calls must not run on its folder. A rename keeps the folder of the group in `FolderGroup.folder`, because the settings and the editor of the group use its path.
+- **Groups:** a `FolderGroup` is a folder in `~/Library/Application Support/clotainer/groups` with a link to each of its folders (`FolderGroup.writeLinks`, before each start). The links only work where the folders have the same path, so a container mounts all folders of the group (`EditorTarget.mounts`), and a VM links each shared folder to its path on the Mac (`TartVM.setupScript`). A group has no git data: it has no **Git** and no **GitHub** tab, and git calls must not run on its folder. A rename keeps the folder of the group in `FolderGroup.folder`, because the settings and the editor of the group use its path.
 - **App updates:** `AppUpdate` installs only an app that fits `AppUpdate.requirement`: the bundle ID and the Developer ID of the team. It checks this again right before the install. A release with another certificate team or bundle ID, tag format (`v0.4.0`) or dmg name does not reach the installed apps.
 - **Privacy:** a call to a public service sends only the data it needs, like the address for `rdap.org`.
 
@@ -54,6 +54,8 @@ The developer runs the app and judges how it looks and feels. End each change wi
 - A terminal that runs a command, like an install or **Ask Claude…**, types the command into the shell on the Mac of the **Terminal** setting, fish by default (`TerminalSurfaceView(typing:in:)`). The shell stays when the command ends, and ↑ gives the command again. So a command line must work in zsh, bash and fish.
 
 ## Words
+
+Write the name of the app always in lower case: clotainer. Where there is room, use "clotainer - containers for agents" (`AppFolders.title`).
 
 UI text, docs and comments use Simplified Technical English: short sentences, active voice, simple words, one name for one thing. Write UI names in bold in docs, like **Overview**.
 

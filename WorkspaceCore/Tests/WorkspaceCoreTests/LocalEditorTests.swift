@@ -12,9 +12,9 @@ final class LocalEditorTests: XCTestCase {
     func testStopEndsTheServerWithItsChildren() async {
         let runner = FakeRunner()
 
-        await LocalEditor.stopAll(folder: "/Users/me/Library/Application Support/Clotainer/local-editor", runner: runner)
+        await LocalEditor.stopAll(folder: "/Users/me/Library/Application Support/clotainer/local-editor", runner: runner)
 
-        XCTAssertEqual(runner.calls, [["pkill", "-f", #"\/Users\/me\/Library\/Application Support\/Clotainer\/local-editor"#]])
+        XCTAssertEqual(runner.calls, [["pkill", "-f", #"\/Users\/me\/Library\/Application Support\/clotainer\/local-editor"#]])
     }
 
     func testAFolderWithoutContainerOpensAShellOnTheMac() {

@@ -30,7 +30,7 @@ An editor that runs or is selected starts again the other way.
 | Network | All hosts, and the servers on your Mac, like a local database. There is no firewall and no network log. |
 | Mac | The programs cannot open apps, control other apps, read the clipboard or the Keychain, start background jobs or use the `container` tool. |
 
-- Each folder has its own VS Code server, and its own VS Code settings and layout. All Mac sandboxes share the VS Code download and the extensions. The data is in `~/Library/Application Support/Clotainer/mac-sandbox`.
+- Each folder has its own VS Code server, and its own VS Code settings and layout. All Mac sandboxes share the VS Code download and the extensions. The data is in `~/Library/Application Support/clotainer/mac-sandbox`.
 - The Mac sandboxes and the containers share the Claude Code settings, sign-in and history. A program in one of them can read the sign-in and change the Claude Code settings of the others.
 - VS Code asks if you trust the folder.
 - A program that uses a sandbox itself does not work, like a build with Xcode or `swift build`. For `swift build`, add `--disable-sandbox`. Use **macOS VM** for builds with Xcode.
@@ -53,7 +53,7 @@ An editor that runs or is selected starts again the other way.
 | Git push | Over HTTPS to `github.com`, with the token of the GitHub CLI sign-in. The container has no SSH keys. |
 
 Shared between all containers: the VS Code server download, the extensions and the Claude Code settings, sign-in and history.
-They are in `~/Library/Application Support/Clotainer/shared` on the Mac, so that several containers can use them at the same time.
+They are in `~/Library/Application Support/clotainer/shared` on the Mac, so that several containers can use them at the same time.
 A container can change the Claude Code settings of the other containers and of the Mac sandboxes.
 
 The app runs git on the Mac only to list, add and remove worktrees, to fetch, update, rebase, merge and reset branches, and to commit or discard changes.
@@ -89,7 +89,7 @@ Select **macOS VM** in the **Sandbox** card in the **Overview** of a folder, in 
 - The terminal opens **zsh · VM** as the user `admin` in place of **fish · Container**. ⌘T opens it.
 - **Firewall** in **VM Settings** is off by default. It is on when **Network Access** of the project is **Limited**, and turning it on selects **Limited**, also for the containers of the project. Turn it on only if you know which hosts the project needs. The VM then gets the host-only network of Tart (`--net-host`): it reaches only your Mac. A proxy in the app lets it reach only the hosts of **Network Access** of the project, like a container. The VM uses the proxy for the system and in its shells. The proxy runs on the Mac, so the agent in the VM cannot turn it off, also with sudo. A tool that does not use the proxy cannot reach the internet. The log of the editor shows the hosts that the firewall blocks. Add them in **Network Access…**, or with **Allow** in the bar over the terminal, if the project needs them.
 - Turn off the firewall to let the VM reach any host and your local network. A VM that runs starts again, because Tart sets the network at the boot.
-- The VM connects to the proxy in the app, so the firewall of your Mac must let incoming connections reach Clotainer. If it blocks them, for example with **Block all incoming connections**, the VM does not start, and the app shows **Allow in the Terminal**, **Firewall Settings**, **Turn Off the VM Firewall** and **Try Again**. **Allow in the Terminal** types `sudo socketfilterfw --setblockall off --add … --unblockapp …` for the app into the terminal of the workspace and asks for your password. A new build of the app can need this again.
+- The VM connects to the proxy in the app, so the firewall of your Mac must let incoming connections reach clotainer. If it blocks them, for example with **Block all incoming connections**, the VM does not start, and the app shows **Allow in the Terminal**, **Firewall Settings**, **Turn Off the VM Firewall** and **Try Again**. **Allow in the Terminal** types `sudo socketfilterfw --setblockall off --add … --unblockapp …` for the app into the terminal of the workspace and asks for your password. A new build of the app can need this again.
 - The VM has no git token and no Claude Code. Install the tools that you need in the terminal of the VM. They stay in the VM.
 - When the editor stops, the app stops the VM. When the app quits, it stops all its VMs.
 - macOS runs at most 2 macOS VMs at the same time.
@@ -101,7 +101,7 @@ Select **Mac** to run VS Code and the terminal without a sandbox.
 The **Overview** of a folder on the Mac shows a warning in place of the graphs, and has no **Network** card.
 
 - VS Code runs with `code serve-web` of the VS Code app on the Mac, in the window like before. One server serves all folders on the **Mac**.
-  The app keeps its data in `~/Library/Application Support/Clotainer/local-editor`. Its extensions and settings are not the ones of the containers.
+  The app keeps its data in `~/Library/Application Support/clotainer/local-editor`. Its extensions and settings are not the ones of the containers.
 - VS Code asks if you trust the folder, because no sandbox protects the Mac.
 - When the app quits, or the last folder on the **Mac** stops, the app ends VS Code on the Mac with all its processes. When the app starts, it also ends the processes that a crash left.
 - The terminal opens shells on the Mac in place of **fish · Container**. The terminal has no button and no menu item for a container terminal, and **New Container Terminal** (⌘T) is off.

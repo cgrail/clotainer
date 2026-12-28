@@ -120,6 +120,6 @@ final class WorkspaceScannerTests: XCTestCase {
         XCTAssertTrue(snapshot.windowTitle(forSelection: worktree.path) == ("project1", "feature1"))
         XCTAssertTrue(snapshot.windowTitle(forSelection: project.path) == ("project1", "main"))
         XCTAssertTrue(snapshot.windowTitle(forSelection: WorkspaceSnapshot.selection(ofProject: project.path)) == ("project1", ""))
-        XCTAssertTrue(snapshot.windowTitle(forSelection: nil) == ("Clotainer", ""))
+        XCTAssertTrue(snapshot.windowTitle(forSelection: nil) == ("clotainer - containers for agents", ""))
     }
 }

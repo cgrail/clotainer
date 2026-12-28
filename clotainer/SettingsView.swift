@@ -119,7 +119,7 @@ struct SettingsView: View {
         } header: {
             Text("Links from GitHub")
         } footer: {
-            Text("Select Clotainer to open the links of Open with GitHub Desktop on github.com in this app. The browser then asks to open Clotainer.")
+            Text("Select clotainer to open the links of Open with GitHub Desktop on github.com in this app. The browser then asks to open clotainer.")
         }
     }
 

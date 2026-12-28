@@ -28,7 +28,7 @@ public struct FolderGroup: Codable, Equatable, Identifiable, Sendable {
         return group
     }
 
-    /// `~/Library/Application Support/Clotainer/groups`: the folders of the groups.
+    /// `~/Library/Application Support/clotainer/groups`: the folders of the groups.
     public static var standardRoot: String { AppFolders.applicationSupport.appendingPathComponent("groups").path }
 
     /// The folder name of a group: its name without spaces at the ends, and `-` in place of `/` and `:`.
