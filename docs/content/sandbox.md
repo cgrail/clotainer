@@ -26,7 +26,7 @@ An editor that runs or is selected starts again the other way.
 | Tools | Read-only: Homebrew, the tools of macOS and Xcode, and tools in your home folder, like `~/.local/bin`, `~/.nvm`, `~/.cargo/bin` and `~/.pyenv`. |
 | Home folder | Each folder has its own home folder. Packages, caches and shell settings go there. Your own shell settings do not apply. In the terminal, `cd` alone goes to the folder of the project or worktree, and `cd ~` goes to this home folder. The prompt says `sandbox` and shows the path from the folder, like `sandbox my-app/src`. In zsh and bash, this applies only to the default prompt of macOS. |
 | Claude Code | The skills, the plugins and a copy of `settings.json` of `~/.claude`, like in a container. The sandbox cannot use the sign-in of your Mac, but it shares the sign-in with the containers. If you did not sign in there, run `claude` in the terminal and sign in one time for all. A bar above the terminal reminds you until you sign in or close it. |
-| Git push | Over HTTPS to `github.com`, with the token of the GitHub CLI sign-in. The sandbox has no SSH keys. |
+| Git push | Over HTTPS to `github.com`, with the token of the GitHub CLI sign-in, or over SSH with a deploy key for [only one repository](#allow-only-the-repository-of-the-project). The sandbox has no other SSH keys. |
 | Network | All hosts, and the servers on your Mac, like a local database. There is no firewall and no network log. |
 | Mac | The programs cannot open apps, control other apps, read the clipboard or the Keychain, start background jobs or use the `container` tool. |
 
@@ -50,7 +50,7 @@ An editor that runs or is selected starts again the other way.
 | Forwarded ports | Only on `127.0.0.1` of the Mac. The firewall of the container lets in connections from the Mac only, not from other containers. Ports from 1024 up. |
 | Editor port | Only on `127.0.0.1`. The app connects through port 47800, with a random token for each app start. |
 | Workspace trust | Off. The container is the sandbox, so the editor has no restricted mode. |
-| Git push | Over HTTPS to `github.com`, with the token of the GitHub CLI sign-in. The container has no SSH keys. |
+| Git push | Over HTTPS to `github.com`, with the token of the GitHub CLI sign-in, or over SSH with a deploy key for [only one repository](#allow-only-the-repository-of-the-project). The container has no other SSH keys. |
 
 Shared between all containers: the VS Code server download, the extensions and the Claude Code settings, sign-in and history.
 They are in `~/Library/Application Support/clotainer/shared` on the Mac, so that several containers can use them at the same time.
@@ -167,3 +167,17 @@ The firewall allows `github.com` when you are signed in.
 **Warning:** The agent can read the token. The token of the GitHub CLI sign-in can usually write to all your repositories.
 It can push to all branches of all repositories that the token can write to.
 Protect important branches on GitHub, for example `main`.
+
+### Allow only the repository of the project
+
+By default, the token of the GitHub CLI sign-in opens all your repositories. To limit the containers and Mac sandboxes of a project to its own repository, turn on **GitHub** in the **Sandbox** card of a folder. The app shows the repository of the remote `origin` and asks you to approve it. A later change of `origin` does not change the repository.
+
+- When a folder of the project starts, the app makes a [deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys) with the GitHub CLI and adds it to the repository with write access. Each worktree has its own key. On GitHub, the keys are in **Settings > Deploy keys** of the repository, with names like `clotainer: my-app-feature`.
+- The folders do not get the token of the sign-in. If the app cannot make a key, a bar says why, and the folder starts without access to GitHub.
+- A key can only fetch and push this repository. It cannot open pull requests or issues, and it cannot read your other private repositories, for example private submodules.
+- The app deletes the key on GitHub when you remove the worktree or delete the project, or when you turn the setting off. It also finds folders that another program removed. If GitHub does not answer, the app tries again later. A branch that you delete has no key of its own, because the key belongs to the folder.
+- You must be an admin of the repository. An organization can turn deploy keys off.
+- GitHub deletes the keys if you remove the GitHub CLI from the authorized apps of your account. To make new keys, turn the setting off and on.
+- A group with a folder of the project gets no access to GitHub. VMs never get a token or a key.
+
+An agent that ran before you turned this on had the token of the sign-in. If you do not trust it, remove the GitHub CLI from the authorized apps of your GitHub account, and sign in again.

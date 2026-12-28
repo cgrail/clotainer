@@ -14,9 +14,9 @@ extension AppModel {
             guard let port = EditorSupport.freePort() else {
                 throw CocoaError(.featureUnsupported, userInfo: [NSLocalizedDescriptionKey: "No free port found."])
             }
-            let identity = await gitIdentity()
+            let (identity, access) = (await gitIdentity(), await gitAccess(for: target))
             let spec = ContainerSpec(target: target, settings: settings.containerSettings(projectPath: target.projectPath), image: image, hostPort: port, token: editorToken,
-                                     gitIdentity: identity, gitToken: await gitToken(),
+                                     gitIdentity: identity, gitToken: access.token, deployKey: access.deployKey,
                                      hostClaude: try EditorSupport.hostClaude(), proxyPort: Int(EditorProxy.standardPort))
             // The user can stop the editor while the image builds.
             try Task.checkCancellation()
@@ -118,12 +118,12 @@ extension AppModel {
             try proxy.start()
             // `~/.claude` of the Mac: the start script of the sandbox copies its settings.
             _ = try EditorSupport.hostClaude()
-            let (identity, gitToken) = (await gitIdentity(), await gitToken())
+            let (identity, access) = (await gitIdentity(), await gitAccess(for: target))
             try Task.checkCancellation()
             // Its own token: with the token of the other editors, a program in the sandbox could use them.
             let token = EditorSupport.newToken()
             try sandbox.prepare()
-            let port = try macSandboxes.start(sandbox, shell: terminals.macShells.first ?? "/bin/zsh", token: token, gitToken: gitToken,
+            let port = try macSandboxes.start(sandbox, shell: terminals.macShells.first ?? "/bin/zsh", token: token, access: access,
                                               identity: identity, editorSettings: settings.editorSettings) { report(.output($0)) }
             proxy.setRoute(sandbox.name, port: port)
             let url = ContainerSpec.editorURL(port: Int(EditorProxy.standardPort), basePath: "/" + sandbox.name, token: token, folder: target.path)

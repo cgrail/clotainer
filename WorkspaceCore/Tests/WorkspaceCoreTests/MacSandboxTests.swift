@@ -99,6 +99,24 @@ final class MacSandboxTests: XCTestCase {
         XCTAssertTrue(try git("printf 'protocol=https\\nhost=github.com\\n\\n' | git credential fill").contains("password=secret-2"))
     }
 
+    func testTheStartScriptWritesTheDeployKeyInPlaceOfTheToken() throws {
+        let start = { (token: String?, key: DeployKey.Access?) in
+            _ = try self.run(self.sandbox.serverArguments(cli: "/bin/echo", port: 4000), environment: self.sandbox.serverEnvironment(
+                shell: "/bin/zsh", token: "", gitToken: token, deployKey: key, identity: nil, editorSettings: [:]))
+        }
+        try start("secret-2", nil)
+        try start(nil, DeployKey.Access(repository: "me/app", privateKey: "secret-3\n"))
+        let key = sandbox.dataPath + "/deploy-key"
+        XCTAssertEqual(try String(contentsOfFile: key, encoding: .utf8), "secret-3\n")
+        XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: key)[.posixPermissions] as? Int, 0o600, "ssh refuses an open file")
+        XCTAssertEqual(try String(contentsOfFile: sandbox.dataPath + "/git-token", encoding: .utf8), "")
+        let git = { (arguments: String) in
+            try self.run(self.sandbox.command(["/bin/sh", "-c", "git " + arguments]), environment: self.sandbox.environment(shell: "/bin/zsh")).output
+        }
+        XCTAssertEqual(try git("ls-remote --get-url https://github.com/me/app.git"), "ssh://git@ssh.github.com:443/me/app.git\n")
+        XCTAssertTrue(try git("config core.sshCommand").contains(" -i \(key) "))
+    }
+
     func testTheEditorSettingsOfTheUserStayAndALinkIsNotRead() throws {
         let merged = {
             try XCTUnwrap(self.sandbox.serverEnvironment(shell: "", token: "", gitToken: nil, identity: nil, editorSettings: ["x": true])["GRAIL_SETTINGS"])

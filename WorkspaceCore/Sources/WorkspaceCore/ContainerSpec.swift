@@ -24,6 +24,8 @@ public struct ContainerSpec: Equatable, Sendable {
     public let gitIdentity: GitIdentity?
     /// Token for pushes from the container. The agent in the container can read it.
     public let gitToken: String?
+    /// Access to one repository, in place of `gitToken`.
+    public let deployKey: DeployKey.Access?
     /// Claude Code settings, skills and plugins of the Mac, or `nil` for none.
     public let hostClaude: HostClaude?
     /// The port of the `EditorProxy`, or `nil` to open the editor without the proxy.
@@ -32,7 +34,7 @@ public struct ContainerSpec: Equatable, Sendable {
     public let sharedFolders: SharedFolders
 
     public init(target: EditorTarget, settings: AppSettings, image: ContainerImage = .standard, hostPort: Int, token: String,
-                gitIdentity: GitIdentity?, gitToken: String? = nil, hostClaude: HostClaude? = nil,
+                gitIdentity: GitIdentity?, gitToken: String? = nil, deployKey: DeployKey.Access? = nil, hostClaude: HostClaude? = nil,
                 proxyPort: Int? = nil, sharedFolders: SharedFolders = .standard) {
         self.target = target
         self.settings = settings
@@ -41,6 +43,7 @@ public struct ContainerSpec: Equatable, Sendable {
         self.token = token
         self.gitIdentity = gitIdentity
         self.gitToken = gitToken
+        self.deployKey = deployKey
         self.hostClaude = hostClaude
         self.proxyPort = proxyPort
         self.sharedFolders = sharedFolders
@@ -119,7 +122,7 @@ public struct ContainerSpec: Equatable, Sendable {
     /// The run arguments without the values of the tokens, for the log that the app shows.
     public var loggedRunArguments: [String] {
         runArguments.map { argument in
-            for key in ["WW_TOKEN=", "WW_GIT_TOKEN="] where argument.hasPrefix(key) {
+            for key in ["WW_TOKEN=", "WW_GIT_TOKEN=", "WW_DEPLOY_KEY="] where argument.hasPrefix(key) {
                 return key + "***"
             }
             return argument
@@ -132,20 +135,29 @@ public struct ContainerSpec: Equatable, Sendable {
         return GitHubProjects.host
     }
 
-    /// The hosts from the settings, and the push host, which the firewall must allow.
+    /// The hosts from the settings, and the hosts for pushes, which the firewall must allow.
     public var extraAllowedHosts: [String] {
-        guard let pushHost, !settings.extraAllowedHosts.contains(pushHost) else { return settings.extraAllowedHosts }
-        return settings.extraAllowedHosts + [pushHost]
+        let hosts = deployKey == nil ? [pushHost].compactMap { $0 } : [GitHubProjects.host, DeployKey.sshHost]
+        return settings.extraAllowedHosts + hosts.filter { !settings.extraAllowedHosts.contains($0) }
     }
 
-    /// Variables for pushes: the token for the credential helper of the image, and a rewrite of
-    /// SSH addresses to HTTPS, because the container has no SSH keys.
+    /// Variables for pushes: the token for the credential helper of the image or the deploy key, and a rewrite of
+    /// SSH addresses to HTTPS, because the container has no other SSH keys.
     var pushEnvironment: [String] {
-        guard let pushHost, let gitToken else { return [] }
-        let rewrite = "url.https://\(pushHost)/.insteadOf"
-        return ["WW_GIT_HOST=\(pushHost)", "WW_GIT_TOKEN=\(gitToken)", "GIT_CONFIG_COUNT=2",
-                "GIT_CONFIG_KEY_0=\(rewrite)", "GIT_CONFIG_VALUE_0=git@\(pushHost):",
-                "GIT_CONFIG_KEY_1=\(rewrite)", "GIT_CONFIG_VALUE_1=ssh://git@\(pushHost)/"]
+        var variables: [String] = []
+        let rewrite = "url.https://\(GitHubProjects.host)/.insteadOf"
+        var config = [(key: rewrite, value: "git@\(GitHubProjects.host):"), (key: rewrite, value: "ssh://git@\(GitHubProjects.host)/")]
+        if let deployKey {
+            variables = ["WW_DEPLOY_KEY=" + Data(deployKey.privateKey.utf8).base64EncodedString()]
+            config += deployKey.gitConfig(keyPath: ImageFiles.deployKeyPath)
+        } else if let pushHost, let gitToken {
+            variables = ["WW_GIT_HOST=\(pushHost)", "WW_GIT_TOKEN=\(gitToken)"]
+        } else {
+            return []
+        }
+        return variables + ["GIT_CONFIG_COUNT=\(config.count)"] + config.enumerated().flatMap { index, setting in
+            ["GIT_CONFIG_KEY_\(index)=\(setting.key)", "GIT_CONFIG_VALUE_\(index)=\(setting.value)"]
+        }
     }
 
     /// The address that the web view opens.

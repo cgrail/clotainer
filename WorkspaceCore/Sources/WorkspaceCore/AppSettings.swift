@@ -111,6 +111,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var pageLayout = PageLayout()
     /// The projects that open the page of each new server. See `opensServerPages`.
     var projectsOpeningServerPages: [String] = []
+    /// The GitHub repository of each project that uses deploy keys, by project path. The user approved it. See `gitAccess`.
+    public var deployKeyRepositories: [String: String] = [:]
+    /// The deploy key of each folder, by path, until GitHub deleted it.
+    public var deployKeys: [String: DeployKey] = [:]
     /// How **Claude** in the sidebar shows Claude Code.
     public var claudeMode = ClaudeMode.chat
     /// The paths of the last used targets, the newest first.
@@ -221,6 +225,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case claudeMode
         case pageLayout
         case projectsOpeningServerPages
+        case deployKeyRepositories
+        case deployKeys
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -280,5 +286,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         claudeMode = (try? container.decodeIfPresent(ClaudeMode.self, forKey: .claudeMode)) ?? .chat
         pageLayout = (try? container.decodeIfPresent(PageLayout.self, forKey: .pageLayout)) ?? PageLayout()
         projectsOpeningServerPages = try container.decodeIfPresent([String].self, forKey: .projectsOpeningServerPages) ?? []
+        deployKeyRepositories = try container.decodeIfPresent([String: String].self, forKey: .deployKeyRepositories) ?? [:]
+        deployKeys = try container.decodeIfPresent([String: DeployKey].self, forKey: .deployKeys) ?? [:]
     }
 }

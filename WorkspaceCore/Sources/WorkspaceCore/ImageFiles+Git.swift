@@ -1,6 +1,9 @@
 import Foundation
 
 extension ImageFiles {
+    /// The entrypoint writes the deploy key of the folder here.
+    static let deployKeyPath = "/home/dev/.deploy-key"
+
     /// Git asks this helper for a password. It gives the token from the app only over HTTPS
     /// and only to the git host of the app, github.com.
     static let credentialHelper = #"""

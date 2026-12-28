@@ -128,6 +128,8 @@ extension AppModel {
         } catch {
             errorMessage = error.localizedDescription
         }
+        // The refresh below then deletes the deploy keys of the project.
+        if trashed.contains(project.mainCheckout) { settings.deployKeyRepositories[project.path] = nil }
         deletions[project.path] = "Deleting containers and VMs…"
         do {
             try await containers.deleteSandboxes(of: trashed)

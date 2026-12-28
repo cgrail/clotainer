@@ -62,8 +62,9 @@ extension MacSandbox {
         if [ -n "$GRAIL_SETTINGS" ]; then printf %s "$GRAIL_SETTINGS" > "$data/server/data/Machine/settings.json"; fi
         printf %s "$GRAIL_TOKEN" > "$data/token"
         printf %s "$GRAIL_GIT_TOKEN" > "$data/git-token"
+        printf %s "$GRAIL_DEPLOY_KEY" > "$data/deploy-key"
         printf %s "$GRAIL_GIT_CONFIG" > "$data/gitconfig"
-        unset GRAIL_SETTINGS GRAIL_TOKEN GRAIL_GIT_TOKEN GRAIL_GIT_CONFIG
+        unset GRAIL_SETTINGS GRAIL_TOKEN GRAIL_GIT_TOKEN GRAIL_DEPLOY_KEY GRAIL_GIT_CONFIG
         exec "$@"
         """#
 }

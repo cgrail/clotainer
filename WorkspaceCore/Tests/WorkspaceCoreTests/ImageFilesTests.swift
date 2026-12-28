@@ -19,7 +19,7 @@ final class ImageFilesTests: XCTestCase {
     }
 
     func testImageHasFishAsShellAndGitLFS() {
-        XCTAssertTrue(ImageFiles.containerfile.contains(" git-lfs fish "))
+        XCTAssertTrue(ImageFiles.containerfile.contains(" git-lfs openssh-client fish "))
         XCTAssertTrue(ImageFiles.containerfile.contains("--shell /usr/bin/fish dev"))
         XCTAssertTrue(ImageFiles.containerfile.contains("git lfs install --system"))
     }

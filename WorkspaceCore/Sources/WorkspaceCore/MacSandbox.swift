@@ -141,11 +141,12 @@ public struct MacSandbox: Sendable {
     }
 
     /// The variables of the server. The start script moves the secrets into files in the sandbox.
-    public func serverEnvironment(shell: String, token: String, gitToken: String?, identity: GitIdentity?,
+    public func serverEnvironment(shell: String, token: String, gitToken: String?, deployKey: DeployKey.Access? = nil, identity: GitIdentity?,
                                   editorSettings: [String: Any]) -> [String: String] {
         let settings = EditorSettings.merged(old: Self.read(settingsPath), values: editorSettings)
         return environment(shell: shell).merging([
-            "GRAIL_TOKEN": token, "GRAIL_GIT_TOKEN": gitToken ?? "", "GRAIL_GIT_CONFIG": gitConfig(identity: identity, pushes: gitToken != nil),
+            "GRAIL_TOKEN": token, "GRAIL_GIT_TOKEN": gitToken ?? "", "GRAIL_DEPLOY_KEY": deployKey?.privateKey ?? "",
+            "GRAIL_GIT_CONFIG": gitConfig(identity: identity, pushes: gitToken != nil, deployKey: deployKey),
             // Empty when the file is not plain JSON. The file then stays as it is.
             "GRAIL_SETTINGS": settings.map { String(decoding: $0, as: UTF8.self) } ?? ""]) { $1 }
     }
@@ -167,8 +168,9 @@ public struct MacSandbox: Sendable {
         return try? handle.readToEnd()
     }
 
-    /// The git settings of the sandbox: the author, and pushes to GitHub with the token of the GitHub CLI sign-in, like in a container.
-    func gitConfig(identity: GitIdentity?, pushes: Bool) -> String {
+    /// The git settings of the sandbox: the author, and pushes to GitHub with the token of the GitHub CLI sign-in
+    /// or with the deploy key, like in a container.
+    func gitConfig(identity: GitIdentity?, pushes: Bool, deployKey: DeployKey.Access? = nil) -> String {
         let quoted = { (text: String) in
             "\"" + text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
                 .replacingOccurrences(of: "\n", with: " ") + "\""
@@ -181,6 +183,12 @@ public struct MacSandbox: Sendable {
             lines += ["[url \"https://\(GitHubProjects.host)/\"]", "insteadOf = git@\(GitHubProjects.host):",
                       "insteadOf = ssh://git@\(GitHubProjects.host)/",
                       "[credential \"https://\(GitHubProjects.host)\"]", "helper = " + quoted(helper)]
+        }
+        for (key, value) in deployKey?.gitConfig(keyPath: dataPath + "/deploy-key") ?? [] {
+            // `section.name = value`, or `section.subsection.name = value`: the subsection can have dots.
+            let parts = key.split(separator: ".").map(String.init)
+            let subsection = parts.dropFirst().dropLast().joined(separator: ".")
+            lines += ["[\(parts[0])" + (subsection.isEmpty ? "]" : " \(quoted(subsection))]"), parts[parts.count - 1] + " = " + quoted(value)]
         }
         return lines.joined(separator: "\n") + "\n"
     }

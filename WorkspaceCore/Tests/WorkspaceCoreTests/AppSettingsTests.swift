@@ -110,7 +110,8 @@ final class AppSettingsTests: XCTestCase {
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "pathsWithoutAutoUpdate", "projectsWithoutContainer",
                                    "projectsInVM", "pathsInVM", "pathsInContainer", "pathsInMacSandbox", "projectsInMacSandbox", "projectsInContainer", "defaultRuntime", "projectsWithOpenVMNetwork", "vmImages", "linuxSystems", "toolVersions", "environments", "environmentIDs",
                                    "hiddenViews", "viewOrder", "terminalTabsOnLeft", "appearance", "terminalMatchesApp", "projectMemoryGB",
-                                   "projectsWithoutAutoStart", "projectsWithVMAutoStart", "portMappings", "pushesAfterCommit", "groups", "claudeMode", "projectOrder", "pageLayout", "projectsOpeningServerPages"])
+                                   "projectsWithoutAutoStart", "projectsWithVMAutoStart", "portMappings", "pushesAfterCommit", "groups", "claudeMode", "projectOrder", "pageLayout", "projectsOpeningServerPages",
+                                   "deployKeyRepositories", "deployKeys"])
     }
 
     func testAFolderCanRunWithoutAContainer() throws {

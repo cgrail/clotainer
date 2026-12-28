@@ -10,12 +10,13 @@ final class MacSandboxServers {
     func isRunning(_ name: String) -> Bool { processes[name]?.isRunning == true }
 
     /// Starts the server of `sandbox` and returns its port.
-    func start(_ sandbox: MacSandbox, shell: String, token: String, gitToken: String?, identity: GitIdentity?,
+    func start(_ sandbox: MacSandbox, shell: String, token: String, access: (token: String?, deployKey: DeployKey.Access?), identity: GitIdentity?,
                editorSettings: [String: Any], onOutput: @escaping @Sendable (String) -> Void) throws -> Int {
         let (app, port) = try LocalEditorServer.appAndPort()
         processes[sandbox.name] = try LocalEditorServer.launch(
             "/usr/bin/env", sandbox.serverArguments(cli: LocalEditor.cliPath(appPath: app.path), port: port),
-            environment: sandbox.serverEnvironment(shell: shell, token: token, gitToken: gitToken, identity: identity, editorSettings: editorSettings),
+            environment: sandbox.serverEnvironment(shell: shell, token: token, gitToken: access.token, deployKey: access.deployKey,
+                                                   identity: identity, editorSettings: editorSettings),
             folder: URL(fileURLWithPath: sandbox.target.path), onOutput: onOutput)
         return port
     }

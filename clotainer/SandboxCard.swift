@@ -28,6 +28,11 @@ struct SandboxCard: View {
                 Divider()
                 SandboxSettings(projectPath: projectPath, runtime: selected, folderPath: folderPath)
             }
+            // A group has no repository.
+            if [.container, .macSandbox].contains(selected), model.snapshot?.target(withPath: projectPath)?.kind != .group {
+                if selected.isOnMac { Divider() }
+                GitHubAccessRow(projectPath: projectPath)
+            }
         }
         .card()
     }

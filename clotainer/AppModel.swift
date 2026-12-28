@@ -189,7 +189,7 @@ final class AppModel {
             overviews.keep(scanned.projects)
             // The scanner uses the parent folder when the user selected a project folder.
             if scanned.rootPath != root { settings.workspaceRootPath = scanned.rootPath }
-            Task { await fetchAll() }
+            Task { await deleteUnusedDeployKeys(); await fetchAll() }
         } catch {
             errorMessage = error.localizedDescription
         }
