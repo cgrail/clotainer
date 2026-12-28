@@ -89,76 +89,22 @@ struct NewWorktreeView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            Form {
-                Section {
-                    Picker("Project", selection: $projectPath) {
-                        ForEach(projects) { project in
-                            Text(project.name).tag(project.path)
-                        }
+        VStack(spacing: 0) {
+            GeometryReader { geometry in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        Text("New Worktree").font(.title2.weight(.semibold)).padding(.horizontal, 4)
+                        // The list takes the free height, so the page scrolls only in a small window.
+                        checkOutCard.fixedSize(horizontal: false, vertical: mode == .newBranch)
+                        sandboxCard.fixedSize(horizontal: false, vertical: true)
                     }
-                    Picker("Check Out", selection: $mode) {
-                        ForEach(model.newWorktreeModes(projectPath: projectPath)) { Text($0.rawValue).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    switch mode {
-                    case .newBranch:
-                        TextField("Branch", text: $branch, prompt: Text("feature1"))
-                        TextField("Start from", text: $baseRef, prompt: Text("main"))
-                    case .existingBranch:
-                        FilteredList(prompt: "Filter branches", id: \.self,
-                                     selection: Binding(get: { branch }, set: { branch = $0 ?? "" }),
-                                     emptyText: "No branches",
-                                     items: { BranchFilter.branches(branches, matching: $0) },
-                                     row: { Text($0).lineLimit(1).help($0) })
-                            .id(projectPath)
-                    case .pullRequest:
-                        Picker("Author", selection: $author) {
-                            Text("Everyone").tag(String?.none)
-                            Text("Me").tag(Optional(PullRequest.me))
-                            Divider()
-                            ForEach(PullRequest.authors(of: openPullRequests), id: \.self) { Text($0).tag(Optional($0)) }
-                        }
-                        .help("The authors of the pull requests in the list. For another person, type author:name in the search field.")
-                        FilteredList(prompt: "Search by number, title, author or branch", id: \.number, selection: $pullRequest,
-                                     emptyText: "No pull requests", scope: author ?? "",
-                                     loadMore: openPullRequests.count >= pullRequestLimit ? loadMorePullRequests : nil,
-                                     search: searchPullRequests,
-                                     items: shownPullRequests,
-                                     row: pullRequestRow)
-                            .id(projectPath)
-                    }
-                    if let project, !branchForFolder.isEmpty {
-                        LabeledContent("Folder") {
-                            Text("worktrees/" + WorktreePlanner.folderName(project: project.name, branch: branchForFolder))
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    if let message = nameError?.localizedDescription ?? message {
-                        Text(message).foregroundStyle(theme.danger).font(.callout)
-                    }
-                } header: {
-                    Text("New Worktree").font(.title2.weight(.semibold))
-                }
-                Section {
-                    let projectRuntime = model.settings.runtime(projectPath: projectPath)
-                    SandboxOptions(projectPath: projectPath, selected: runtime ?? projectRuntime, projectRuntime: projectRuntime) { runtime = $0 }
-                } header: {
-                    Text("Sandbox")
-                    Text("Where VS Code, the terminal and the agents of the new worktree run. Change it later in its Overview.")
-                } footer: {
-                    HStack {
-                        Spacer()
-                        if isWorking { ProgressView().controlSize(.small) }
-                        Button("Create") { create() }
-                            .keyboardShortcut(.defaultAction)
-                            .disabled(project == nil || branchForFolder.isEmpty || nameError != nil || isWorking)
-                    }
+                    .padding(24)
+                    .frame(maxWidth: 1200)
+                    .frame(maxWidth: .infinity, minHeight: geometry.size.height, alignment: .top)
                 }
             }
-            .formStyle(.grouped)
-            // The form fills the page, so the scroll bar is at its edge. The margins keep the rows 1000 points wide.
-            .contentMargins(.horizontal, max(0, (geometry.size.width - 1000) / 2), for: .scrollContent)
+            Divider()
+            footer
         }
         .background(theme.page)
         .onAppear {
@@ -184,17 +130,117 @@ struct NewWorktreeView: View {
         }
     }
 
-    private func pullRequestRow(_ pullRequest: PullRequest) -> some View {
+    private var checkOutCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SettingRow("Project", systemImage: "folder") {
+                Picker("Project", selection: $projectPath) {
+                    ForEach(projects) { project in
+                        Text(project.name).tag(project.path)
+                    }
+                }
+                .labelsHidden()
+                .fixedSize()
+            }
+            SettingRow("Check Out", systemImage: "arrow.triangle.branch") {
+                Picker("Check Out", selection: $mode) {
+                    ForEach(model.newWorktreeModes(projectPath: projectPath)) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            }
+            switch mode {
+            case .newBranch:
+                SettingRow("Branch") { textField("Branch", text: $branch, prompt: "feature1") }
+                SettingRow("Start from") { textField("Start from", text: $baseRef, prompt: "main") }
+            case .existingBranch:
+                FilteredList(prompt: "Filter branches", id: \.self,
+                             selection: Binding(get: { branch }, set: { branch = $0 ?? "" }),
+                             emptyText: "No branches",
+                             items: { BranchFilter.branches(branches, matching: $0) },
+                             row: { Text($0).lineLimit(1).help($0) })
+                    .id(projectPath)
+            case .pullRequest:
+                SettingRow("Author", systemImage: "person") {
+                    Picker("Author", selection: $author) {
+                        Text("Everyone").tag(String?.none)
+                        Text("Me").tag(Optional(PullRequest.me))
+                        Divider()
+                        ForEach(PullRequest.authors(of: openPullRequests), id: \.self) { Text($0).tag(Optional($0)) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                    .help("The authors of the pull requests in the list. For another person, type author:name in the search field.")
+                }
+                FilteredList(prompt: "Search by number, title, author or branch", id: \.number, selection: $pullRequest,
+                             emptyText: "No pull requests", scope: author ?? "",
+                             loadMore: openPullRequests.count >= pullRequestLimit ? loadMorePullRequests : nil,
+                             search: searchPullRequests,
+                             items: shownPullRequests,
+                             row: pullRequestRow)
+                    .id(projectPath)
+            }
+        }
+        .card()
+    }
+
+    private func textField(_ title: String, text: Binding<String>, prompt: String) -> some View {
+        TextField(title, text: text, prompt: Text(prompt)).labelsHidden().textFieldStyle(.roundedBorder).frame(maxWidth: 400)
+    }
+
+    private var sandboxCard: some View {
+        let projectRuntime = model.settings.runtime(projectPath: projectPath)
+        return VStack(alignment: .leading, spacing: 12) {
+            CardHeader("Sandbox", systemImage: "lock.shield") { EmptyView() }
+            Text("Where VS Code, the terminal and the agents of the new worktree run. Change it later in its Overview.")
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            SandboxOptions(projectPath: projectPath, selected: runtime ?? projectRuntime, projectRuntime: projectRuntime) { runtime = $0 }
+        }
+        .card()
+    }
+
+    /// Stays at the bottom of the window, like the buttons of a dialog.
+    private var footer: some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("#\(String(pullRequest.number)) \(pullRequest.title)").lineLimit(1).help(pullRequest.title)
-                Text(pullRequest.author.login + " · " + pullRequest.headRefName)
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            if let message = nameError?.localizedDescription ?? message {
+                Text(message).foregroundStyle(theme.danger).lineLimit(3).textSelection(.enabled).help(message)
+            } else if let project, !branchForFolder.isEmpty {
+                Label("worktrees/" + WorktreePlanner.folderName(project: project.name, branch: branchForFolder), systemImage: "folder")
+                    .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                    .help("The folder of the new worktree")
             }
             Spacer()
-            Text(Age.text(of: pullRequest.createdAt)).font(.caption).foregroundStyle(.secondary)
+            if isWorking { ProgressView().controlSize(.small) }
+            Button("Cancel") { model.closeSubView() }
+                .keyboardShortcut(.cancelAction)
+                .disabled(isWorking)
+            Button("Create") { create() }
+                .keyboardShortcut(.defaultAction)
+                .disabled(project == nil || branchForFolder.isEmpty || nameError != nil || isWorking)
         }
-        .padding(.vertical, 2)
+        .controlSize(.large)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 12)
+        .frame(maxWidth: 1200)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+    }
+
+    /// Looks like a pull request on **Home**. A click selects it.
+    private func pullRequestRow(_ pullRequest: PullRequest) -> some View {
+        let login = pullRequest.author.login
+        return HStack(spacing: 12) {
+            // Green is hard to see on the selection color.
+            IconBadge(systemImage: "arrow.triangle.pull", color: pullRequest.number == self.pullRequest ? theme.onSelection : theme.success)
+            Avatar(name: login, url: CommitAvatars.url(login: login), size: 30)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("#\(String(pullRequest.number)) \(pullRequest.title)").fontWeight(.medium).lineLimit(1).help(pullRequest.title)
+                Text(login + " · " + pullRequest.headRefName).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer()
+            Text(Age.text(of: pullRequest.createdAt)).foregroundStyle(.secondary)
+        }
     }
 
     private func shownPullRequests(_ filter: String) -> [PullRequest] {

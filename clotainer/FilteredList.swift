@@ -1,8 +1,8 @@
 import SwiftUI
 import WorkspaceCore
 
-/// A list in a form to select one item, with a filter field above it. It has its own scroll bar, so the form stays short.
-/// No native list: SwiftUI does not let a list in a form scroll. After a click on a row, ↑ and ↓ select the next one.
+/// A list in a card to select one item, with a filter field above it. It has its own scroll bar and takes the free height.
+/// After a click on a row, ↑ and ↓ select the next one.
 struct FilteredList<Item, ID: Hashable, Row: View>: View {
     let prompt: String
     let id: KeyPath<Item, ID>
@@ -49,7 +49,7 @@ struct FilteredList<Item, ID: Hashable, Row: View>: View {
                     return true
                 }
             }
-            .frame(height: 420)
+            .frame(minHeight: 240, idealHeight: 240, maxHeight: .infinity)
             .overlay {
                 if shown.isEmpty, !isSearching { Text(emptyText).foregroundStyle(.secondary) }
             }
