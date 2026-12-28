@@ -4,7 +4,7 @@ import Foundation
 /// and runs `container build` there.
 public enum ImageFiles {
     /// Increase this number when a file below changes. The app then builds a new image.
-    public static let version = 39
+    public static let version = 40
 
     public static let all: [String: String] = [
         "Containerfile": containerfile,
@@ -167,10 +167,6 @@ public enum ImageFiles {
 
     token="${WW_TOKEN:?WW_TOKEN is not set}"
     unset WW_TOKEN
-
-    if [ -n "${WW_DEPLOY_KEY:-}" ]; then
-      setpriv --reuid=dev --regid=dev --init-groups sh -c 'umask 077; echo "$WW_DEPLOY_KEY" | base64 -d > "$0"' \#(deployKeyPath)
-    fi
 
     exec setpriv --reuid=dev --regid=dev --init-groups --inh-caps=-all --bounding-set=-all --no-new-privs \
       env HOME=/home/dev \

@@ -105,7 +105,7 @@ final class MacSandboxTests: XCTestCase {
                 shell: "/bin/zsh", token: "", gitToken: token, deployKey: key, identity: nil, editorSettings: [:]))
         }
         try start("secret-2", nil)
-        try start(nil, DeployKey.Access(repository: "me/app", privateKey: "secret-3\n"))
+        try start(nil, DeployKey.Access(repository: "me/app", folder: "/k", privateKey: "secret-3\n"))
         let key = sandbox.dataPath + "/deploy-key"
         XCTAssertEqual(try String(contentsOfFile: key, encoding: .utf8), "secret-3\n")
         XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: key)[.posixPermissions] as? Int, 0o600, "ssh refuses an open file")

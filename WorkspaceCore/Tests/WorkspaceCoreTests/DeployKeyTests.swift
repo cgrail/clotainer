@@ -29,8 +29,9 @@ final class DeployKeyTests: XCTestCase {
         XCTAssertTrue(call.contains("read_only=false"))
         XCTAssertTrue(call.contains { $0.hasPrefix("key=ssh-ed25519 ") })
         XCTAssertFalse(call.contains { $0.contains("PRIVATE KEY") })
-        XCTAssertEqual(files, [key.file], "the public key is not needed anymore")
-        XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: folder + "/" + key.file)[.posixPermissions] as? Int, 0o600)
+        XCTAssertEqual(files, [key.file])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder + "/" + key.file), ["key"], "the public key is not needed anymore")
+        XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: folder + "/" + key.file + "/key")[.posixPermissions] as? Int, 0o600)
         XCTAssertTrue(try XCTUnwrap(keys.access(key)).privateKey.contains("PRIVATE KEY"))
 
         try await keys.delete(key)
@@ -138,12 +139,14 @@ final class DeployKeyTests: XCTestCase {
 
     func testAContainerGetsTheKeyAndNoToken() throws {
         let spec = ContainerSpec(target: target, settings: .defaults, hostPort: 1, token: "t", gitIdentity: nil,
-                                 deployKey: DeployKey.Access(repository: "me/app", privateKey: "secret\n"))
+                                 deployKey: DeployKey.Access(repository: "me/app", folder: "/keys/a", privateKey: "secret\n"))
         XCTAssertEqual(spec.extraAllowedHosts, ["github.com", "ssh.github.com"])
-        XCTAssertTrue(spec.runArguments.contains("WW_DEPLOY_KEY=c2VjcmV0Cg=="))
+        XCTAssertTrue(spec.runArguments.contains("type=bind,source=/keys/a,target=/data/deploy-key,readonly"))
+        XCTAssertTrue(spec.pushEnvironment.contains { $0.contains(" -i /data/deploy-key/key ") })
+        for secret in ["secret", Data("secret\n".utf8).base64EncodedString()] {
+            XCTAssertFalse(spec.runArguments.contains { $0.contains(secret) }, "each program on the Mac can read the arguments")
+        }
         XCTAssertFalse(spec.runArguments.contains { $0.hasPrefix("WW_GIT_TOKEN") })
-        XCTAssertTrue(spec.loggedRunArguments.contains("WW_DEPLOY_KEY=***"))
-        XCTAssertTrue(ImageFiles.entrypoint.contains("\"$0\"' /home/dev/.deploy-key\n"))
 
         // The real git finds the address: SSH for this repository, HTTPS for the others.
         let variables = spec.pushEnvironment.filter { $0.hasPrefix("GIT_CONFIG_") }

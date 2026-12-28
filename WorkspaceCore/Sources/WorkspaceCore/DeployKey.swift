@@ -8,12 +8,14 @@ public struct DeployKey: Codable, Equatable, Sendable {
     /// The ID of the key on GitHub.
     public let id: Int
     public let projectPath: String
-    /// The name of the file with the private key, in `DeployKeys.folder`.
+    /// The name of the folder with the private key, in `DeployKeys.folder`. A container can mount only folders, not files.
     let file: String
 
     /// What a container or a Mac sandbox gets. The agent in it can read the private key.
     public struct Access: Equatable, Sendable {
         let repository: String
+        /// The folder on the Mac with only this key, in the file `keyFile`. A container mounts it.
+        let folder: String
         let privateKey: String
 
         /// The git settings for the key in the file `keyPath`: the addresses of the repository use SSH with the key.
@@ -30,6 +32,7 @@ public struct DeployKey: Codable, Equatable, Sendable {
         }
     }
 
+    static let keyFile = "key"
     /// SSH of GitHub on the port of HTTPS, which most networks allow.
     static let sshHost = "ssh." + GitHubProjects.host
     /// The public key of GitHub, from https://api.github.com/meta.
@@ -62,8 +65,8 @@ public struct DeployKeys: Sendable {
 
     /// Makes a key and adds it to `repository` with write access.
     public func create(for target: EditorTarget, repository: String) async throws -> DeployKey {
-        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        let file = UUID().uuidString, path = folder + "/" + file
+        let file = UUID().uuidString, keyFolder = folder + "/" + file, path = keyFolder + "/" + DeployKey.keyFile
+        try FileManager.default.createDirectory(atPath: keyFolder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         defer { try? FileManager.default.removeItem(atPath: path + ".pub") }
         do {
             try await runner.runChecked("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-C", "clotainer", "-f", path])
@@ -73,7 +76,7 @@ public struct DeployKeys: Sendable {
             guard let id = Int(output) else { throw CocoaError(.fileReadCorruptFile) }
             return DeployKey(repository: repository, id: id, projectPath: target.projectPath, file: file)
         } catch {
-            try? FileManager.default.removeItem(atPath: path)
+            try? FileManager.default.removeItem(atPath: keyFolder)
             throw error
         }
     }
@@ -99,7 +102,10 @@ public struct DeployKeys: Sendable {
 
     /// `nil` when the file is gone, also after `delete` failed on GitHub.
     public func access(_ key: DeployKey) -> DeployKey.Access? {
-        (try? String(contentsOfFile: folder + "/" + key.file, encoding: .utf8)).map { DeployKey.Access(repository: key.repository, privateKey: $0) }
+        let keyFolder = folder + "/" + key.file
+        return (try? String(contentsOfFile: keyFolder + "/" + DeployKey.keyFile, encoding: .utf8)).map {
+            DeployKey.Access(repository: key.repository, folder: keyFolder, privateKey: $0)
+        }
     }
 
     /// Deletes the private key on the Mac, then the key on GitHub. A key that is gone on GitHub is no error.

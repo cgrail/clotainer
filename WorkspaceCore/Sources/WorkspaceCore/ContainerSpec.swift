@@ -15,6 +15,8 @@ public struct GitIdentity: Equatable, Sendable {
 public struct ContainerSpec: Equatable, Sendable {
     public static let namePrefix = "ww-"
     public static let editorPort = 8000
+    /// The read-only folder in the container with its deploy key.
+    static let deployKeyFolder = "/data/deploy-key"
 
     public let target: EditorTarget
     public let settings: AppSettings
@@ -96,6 +98,8 @@ public struct ContainerSpec: Equatable, Sendable {
         args += ["--volume", "\(Self.dataVolumeName(for: target)):/data/server"]
         args += sharedFolders.runArguments
         args += hostClaude?.runArguments ?? []
+        // Not as a variable: the `container` tool saves these, and each program on the Mac can see them at the start.
+        if let deployKey { args += ["--mount", "type=bind,source=\(deployKey.folder),target=\(Self.deployKeyFolder),readonly"] }
 
         args += ["--env", "WW_TOKEN=\(token)",
                  "--env", "WW_BASE_PATH=\(basePath)",
@@ -122,7 +126,7 @@ public struct ContainerSpec: Equatable, Sendable {
     /// The run arguments without the values of the tokens, for the log that the app shows.
     public var loggedRunArguments: [String] {
         runArguments.map { argument in
-            for key in ["WW_TOKEN=", "WW_GIT_TOKEN=", "WW_DEPLOY_KEY="] where argument.hasPrefix(key) {
+            for key in ["WW_TOKEN=", "WW_GIT_TOKEN="] where argument.hasPrefix(key) {
                 return key + "***"
             }
             return argument
@@ -148,8 +152,7 @@ public struct ContainerSpec: Equatable, Sendable {
         let rewrite = "url.https://\(GitHubProjects.host)/.insteadOf"
         var config = [(key: rewrite, value: "git@\(GitHubProjects.host):"), (key: rewrite, value: "ssh://git@\(GitHubProjects.host)/")]
         if let deployKey {
-            variables = ["WW_DEPLOY_KEY=" + Data(deployKey.privateKey.utf8).base64EncodedString()]
-            config += deployKey.gitConfig(keyPath: ImageFiles.deployKeyPath)
+            config += deployKey.gitConfig(keyPath: Self.deployKeyFolder + "/" + DeployKey.keyFile)
         } else if let pushHost, let gitToken {
             variables = ["WW_GIT_HOST=\(pushHost)", "WW_GIT_TOKEN=\(gitToken)"]
         } else {

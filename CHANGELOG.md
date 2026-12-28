@@ -2,7 +2,7 @@
 
 ## 0.9.0
 
-- **GitHub** in the **Sandbox** card limits the containers and Mac sandboxes of a project to its own GitHub repository. Each folder then gets its own deploy key in place of the token of your GitHub CLI sign-in. The app makes the key with the GitHub CLI, and deletes it when you remove the worktree or the project. The image version is 39, so the app builds the image again.
+- **GitHub** in the **Sandbox** card limits the containers and Mac sandboxes of a project to its own GitHub repository. Each folder then gets its own deploy key in place of the token of your GitHub CLI sign-in. The app makes the key with the GitHub CLI, and deletes it when you remove the worktree or the project. A container gets the key as a read-only file. The image version is 40, so the app builds the image again.
 - `swift build` and `swift test` work in a **Mac Sandbox** with `--disable-sandbox --build-system native`. Each sandbox has its own part of the temporary and cache folders of macOS. To use it, stop the folder and start it again.
 
 ## 0.7.0
