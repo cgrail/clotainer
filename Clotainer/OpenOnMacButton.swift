@@ -53,7 +53,7 @@ extension AppModel {
 
     /// The file that starts the first shell of the Mac in Terminal: fish, or the login shell without fish.
     private func terminalFile(path: String) throws -> URL {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("CodeGrail-\(UUID().uuidString).command")
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("Clotainer-\(UUID().uuidString).command")
         try MacApp.terminalScript(path: path, shell: terminals.macShells.first ?? "/bin/zsh")
             .write(to: file, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: file.path)

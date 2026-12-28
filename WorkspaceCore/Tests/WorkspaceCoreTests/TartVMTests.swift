@@ -66,7 +66,7 @@ final class TartVMTests: XCTestCase {
         XCTAssertTrue(script.contains("sudo ln -s '/Volumes/My Shared Files/folder0' \(target.path)"))
         XCTAssertTrue(script.contains("sudo ln -s '/Volumes/My Shared Files/folder1' \(target.gitDirectoryPath)"))
         XCTAssertTrue(script.contains("--server-base-path /\(TartVM.name(for: target))"))
-        XCTAssertFalse(script.contains(".code-grail/"), "pkill -f would match the script")
+        XCTAssertFalse(script.contains(".clotainer/"), "pkill -f would match the script")
     }
 
     func testAVMOfAGroupLinksItsFolderAndTheFoldersOfItsMembers() throws {
@@ -91,7 +91,7 @@ final class TartVMTests: XCTestCase {
         XCTAssertTrue(with.contains("https_proxy=http://192.168.65.1:4100"))
         XCTAssertTrue(with.contains(#"-setsecurewebproxy "$s" 192.168.65.1 4100"#))
         let without = TartVM.setupScript(for: target)
-        XCTAssertTrue(without.contains("sudo rm -f /etc/code-grail-proxy.sh"))
+        XCTAssertTrue(without.contains("sudo rm -f /etc/clotainer-proxy.sh"))
         XCTAssertTrue(without.contains("-setsecurewebproxystate"))
     }
 

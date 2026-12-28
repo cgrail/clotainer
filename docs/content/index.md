@@ -19,12 +19,12 @@ slug: /
 When the app starts the first time, it checks these items and shows the missing ones on the page **Before You Start**.
 Later starts show the page only when a required item is missing. **Install** runs the install in a terminal on the page. **Back** (⌘[) or **Continue** closes the page.
 Click **Install** to install an item in a terminal, or **Download** to open its download page.
-To check again, select **Code Grail > Check Requirements…**.
+To check again, select **Clotainer > Check Requirements…**.
 
 ## Install
 
-1. Download [CodeGrail.dmg](https://github.com/cgrail/code-grail/releases/latest/download/CodeGrail.dmg). Older versions are on the [releases page](https://github.com/cgrail/code-grail/releases).
-2. Open the file and drag **CodeGrail** to **Applications**.
+1. Download [Clotainer.dmg](https://github.com/cgrail/clotainer/releases/latest/download/Clotainer.dmg). Older versions are on the [releases page](https://github.com/cgrail/clotainer/releases).
+2. Open the file and drag **Clotainer** to **Applications**.
 3. Start the app from **Applications**. macOS can refuse to run it from another folder.
 
 ## Update

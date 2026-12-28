@@ -1,6 +1,6 @@
-# Code Grail
+# Clotainer
 
-**[Download Code Grail for Mac](https://github.com/cgrail/code-grail/releases/latest/download/CodeGrail.dmg)** (`.dmg`, for Apple silicon and macOS 26 or later)
+**[Download Clotainer for Mac](https://github.com/cgrail/clotainer/releases/latest/download/Clotainer.dmg)** (`.dmg`, for Apple silicon and macOS 26 or later)
 
 [![Watch the video: Run Claude Code in a sandbox for each project](https://img.youtube.com/vi/S--SMe6OHUU/maxresdefault.jpg)](https://youtu.be/S--SMe6OHUU)
 
@@ -30,7 +30,7 @@ Each project and each worktree gets its own VS Code, and that VS Code runs in it
 
 The sidebar on the left shows your projects and their worktrees. The right side shows VS Code, the terminal, the git history or the GitHub page of the selected worktree.
 
-![The Home page of Code Grail: the projects in the sidebar, and Live Map with the pull requests and commits of a repository](docs/content/images/home.png)
+![The Home page of Clotainer: the projects in the sidebar, and Live Map with the pull requests and commits of a repository](docs/content/images/home.png)
 
 ![The Overview page of a project: the buttons for git and worktrees, the commands, the git history and the sandbox](docs/content/images/overview.png)
 
@@ -40,7 +40,7 @@ The sidebar on the left shows your projects and their worktrees. The right side 
 
 ## Documentation
 
-Read the [documentation](https://grails.de/code-grail/): how to start, all features and the settings.
+Read the [documentation](https://grails.de/clotainer/): how to start, all features and the settings.
 
 ## Development
 

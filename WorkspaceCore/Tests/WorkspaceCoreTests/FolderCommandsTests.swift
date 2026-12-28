@@ -21,7 +21,7 @@ final class FolderCommandsTests: XCTestCase {
     }
 
     func testACommandInASubfolderGetsItsOwnButton() {
-        let line = try! XCTUnwrap(TerminalCommand.reportedCommand(title: "code-grail-command-in:my ui//npm start"))
+        let line = try! XCTUnwrap(TerminalCommand.reportedCommand(title: "clotainer-command-in:my ui//npm start"))
         XCTAssertEqual(line, "cd 'my ui' && npm start")
         var commands = FolderCommands()
         commands.record(line, path: "/a")
@@ -59,7 +59,7 @@ final class FolderCommandsTests: XCTestCase {
     }
 
     func testOnlyTitlesWithTheMarkAreCommands() {
-        XCTAssertEqual(TerminalCommand.reportedCommand(title: "code-grail-command:npm i; npm test"), "npm i; npm test")
+        XCTAssertEqual(TerminalCommand.reportedCommand(title: "clotainer-command:npm i; npm test"), "npm i; npm test")
         XCTAssertNil(TerminalCommand.reportedCommand(title: "fish /app"))
     }
 
@@ -71,8 +71,8 @@ final class FolderCommandsTests: XCTestCase {
             + "sh -c 'exit 130'; emit fish_postexec 'npm start'; "
             + "set __grail_root /usr; cd /usr/bin; true; emit fish_postexec 'npm start'; cd /tmp; true; emit fish_postexec 'make'"
         XCTAssertEqual(try output(fish, ["--no-config", "--init-command", TerminalCommand.fishCommandReport, "-c", events]),
-                       "\u{1B}]2;code-grail-command:npm install\u{07}\u{1B}]2;code-grail-command:npm start\u{07}"
-                       + "\u{1B}]2;code-grail-command-in:bin//npm start\u{07}", "a subfolder, and nothing outside the folder")
+                       "\u{1B}]2;clotainer-command:npm install\u{07}\u{1B}]2;clotainer-command:npm start\u{07}"
+                       + "\u{1B}]2;clotainer-command-in:bin//npm start\u{07}", "a subfolder, and nothing outside the folder")
     }
 
     func testZshReportsOnlyTheCommandsThatSucceed() throws {
@@ -82,8 +82,8 @@ final class FolderCommandsTests: XCTestCase {
             + "__grail_root=/usr; cd /usr/bin; __grail_preexec 'npm start'; true; __grail_precmd; "
             + "cd /tmp; __grail_preexec make; true; __grail_precmd; __grail_preexec 'npm test'; false; __grail_precmd; echo \" $?\""
         XCTAssertEqual(try output("/bin/zsh", ["-f", "-c", script]),
-                       "\u{1B}]2;code-grail-command:npm install\u{07}\u{1B}]2;code-grail-command:npm start\u{07}"
-                       + "\u{1B}]2;code-grail-command-in:bin//npm start\u{07} 1\n", "Ctrl-C ends a server, and the status stays")
+                       "\u{1B}]2;clotainer-command:npm install\u{07}\u{1B}]2;clotainer-command:npm start\u{07}"
+                       + "\u{1B}]2;clotainer-command-in:bin//npm start\u{07} 1\n", "Ctrl-C ends a server, and the status stays")
     }
 
     func testBashReportsOnlyTheCommandsThatSucceed() throws {
@@ -92,8 +92,8 @@ final class FolderCommandsTests: XCTestCase {
             + "history -s 'npm start'; (exit 130); __grail_precmd; "
             + "__grail_root=/usr; cd /usr/bin; history -s 'npm start'; true; __grail_precmd; cd /tmp; history -s make; true; __grail_precmd"
         XCTAssertEqual(try output("/bin/bash", ["--norc", "--noprofile", "-c", script]),
-                       "\u{1B}]2;code-grail-command:npm install\u{07}\u{1B}]2;code-grail-command:npm start\u{07}"
-                       + "\u{1B}]2;code-grail-command-in:bin//npm start\u{07}")
+                       "\u{1B}]2;clotainer-command:npm install\u{07}\u{1B}]2;clotainer-command:npm start\u{07}"
+                       + "\u{1B}]2;clotainer-command-in:bin//npm start\u{07}")
     }
 
     func testZshAndBashOnTheMacReadTheStartFilesOfTheUserAndReport() throws {

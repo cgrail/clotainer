@@ -44,9 +44,9 @@ public struct ContainerImage: Hashable, Sendable {
 
     public static let standard = ContainerImage()
 
-    /// For example `code-grail:36-debian-12-node-20`.
+    /// For example `clotainer:36-debian-12-node-20`.
     public var tag: String {
-        "code-grail:" + (["\(ImageFiles.version)", system.rawValue] + tools.map { $0.replacingOccurrences(of: "[@:]", with: "-", options: .regularExpression) }).joined(separator: "-")
+        "clotainer:" + (["\(ImageFiles.version)", system.rawValue] + tools.map { $0.replacingOccurrences(of: "[@:]", with: "-", options: .regularExpression) }).joined(separator: "-")
     }
 
     /// The arguments of `container build` that the `Containerfile` reads.

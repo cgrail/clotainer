@@ -2,7 +2,7 @@ import Foundation
 
 /// The files of the forwarded ports: the relay that finds the servers, and `xdg-open`.
 extension ImageFiles {
-    /// Runs as `dev`. Each second, it writes the ports of the servers of the user to `/tmp/code-grail-ports`, which
+    /// Runs as `dev`. Each second, it writes the ports of the servers of the user to `/tmp/clotainer-ports`, which
     /// the app reads. VS Code and its extensions in `/data` stay out, and so does the editor port 8000.
     /// A server that listens only on localhost gets a relay on the address of the container, so that the Mac reaches it.
     static let portRelay = #"""
@@ -10,7 +10,7 @@ extension ImageFiles {
     const net = require("net");
     const os = require("os");
 
-    const portsFile = "/tmp/code-grail-ports";
+    const portsFile = "/tmp/clotainer-ports";
     const editorPort = 8000;
     const relays = new Map();
 
@@ -101,10 +101,10 @@ extension ImageFiles {
     """#
 
     /// Programs like a dev server call `xdg-open` to show a page. The app on the Mac reads the address
-    /// from `/tmp/code-grail-open` and opens it, but only the address of a server in this container.
+    /// from `/tmp/clotainer-open` and opens it, but only the address of a server in this container.
     static let xdgOpen = #"""
     #!/bin/sh
-    [ -n "${1:-}" ] && printf '%s\n' "$1" >> /tmp/code-grail-open
+    [ -n "${1:-}" ] && printf '%s\n' "$1" >> /tmp/clotainer-open
     exit 0
     """#
 }

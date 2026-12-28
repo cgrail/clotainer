@@ -4,7 +4,7 @@ import WorkspaceCore
 /// Log files that a `LogTerminal` shows. They are in the temporary folder and only grow,
 /// so that the terminal can follow them.
 enum LogFile {
-    static let folder = FileManager.default.temporaryDirectory.appendingPathComponent("code-grail-logs")
+    static let folder = FileManager.default.temporaryDirectory.appendingPathComponent("clotainer-logs")
 
     static func create(name: String) -> String {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

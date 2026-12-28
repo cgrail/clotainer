@@ -4,7 +4,7 @@ sidebar_position: 9
 
 # Settings
 
-Click **Settings** at the bottom of the sidebar, or select **Code Grail > Settings…** (⌘,). The settings show in the main window as a list of pages. Click a page to open it. **Back** (⌘[) returns to the list.
+Click **Settings** at the bottom of the sidebar, or select **Clotainer > Settings…** (⌘,). The settings show in the main window as a list of pages. Click a page to open it. **Back** (⌘[) returns to the list.
 
 ## General
 

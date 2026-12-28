@@ -109,7 +109,7 @@ public struct WorkspaceSnapshot: Equatable, Sendable {
             if target.kind == .group { return (target.name, "Group") }
             return (project?.name ?? target.name, target.branch ?? "detached HEAD")
         }
-        return ("Code Grail", "")
+        return ("Clotainer", "")
     }
 
     public func target(withPath path: String) -> EditorTarget? {

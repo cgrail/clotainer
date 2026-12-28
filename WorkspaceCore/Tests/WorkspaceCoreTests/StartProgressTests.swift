@@ -41,7 +41,7 @@ final class StartProgressTests: XCTestCase {
 
     func testLastLineIsTheNewestContainerOutput() {
         var log = StartLog()
-        log.append("ww-code-grail-e0c9ef\n")
+        log.append("ww-clotainer-e0c9ef\n")
         log.setContainerOutput("Web UI available\ninfo Downloading server 5333c1d\n")
         XCTAssertEqual(log.lastLine, "info Downloading server 5333c1d")
     }

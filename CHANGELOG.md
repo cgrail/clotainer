@@ -2,7 +2,7 @@
 
 ## 0.6.0
 
-- A container starts when the project uses Node.js 26, like `react`. The image has the library that this version needs. The image version is 37, so the app builds the image again.
+- A container starts when the project uses Node.js 26, like `react`. The image has the library that this version needs. The image version is 38, so the app builds the image again.
 - **Commands** shows the install again when the packages of a `package.json` are for another system. For example, after a switch from **Mac Sandbox** to **Container**, `npm install` shows until the packages for Linux are there. Then `npm start` shows again.
 - **View > Show Disk Space** opens **Home** at **Disk Space**, with **Clean Up All…**.
 - Each option in **Sandbox** says when to select it, like "For most projects" for **Mac Sandbox**. **Clone from GitHub** says it too.
@@ -42,7 +42,7 @@
 - The app is signed and notarized by Apple. macOS opens it without **Open Anyway** in **System Settings**.
 - If a folder runs on the Mac, a click in **Commands** runs a command of the project files at once, like `make test` or `npm start`. Each other command is still only typed in a shell on the Mac.
 - **Commands** shows readable names for the targets of a `Makefile`. Write the name after `##`, like `test: ## Run the tests`. The tooltip shows the command. If a project describes targets like this, only these are buttons, and **More** has all commands.
-- Code Grail is available as a [`.dmg` file](https://github.com/cgrail/code-grail/releases/latest/download/CodeGrail.dmg). Open it and drag the app to **Applications**.
+- Clotainer is available as a [`.dmg` file](https://github.com/cgrail/clotainer/releases/latest/download/Clotainer.dmg). Open it and drag the app to **Applications**.
 - **Disk Space** on **Home** has **Clean Up All…**. It cleans up all projects, and deletes the data of all containers that do not run and the container images that no folder uses.
 - **Disk Space** on **Home** shows the container data of your groups in the row **Groups**. Before, it was in **Folders that are gone**, and **Delete Container Data…** there deleted it.
 - **Settings** is a list of pages: **General**, **Appearance**, **Editors**, **Containers**, **Views**, **Home** and **Overview**. Click a page to open it. **Back** (⌘[) returns to the list.
@@ -117,13 +117,13 @@
 - A click on a link in a terminal opens it in the browser. Before, nothing happened. In a container terminal, a link like `http://localhost:3000/` opens with the port of the server on the Mac.
 - The app forwards the servers of a container to the Mac by itself, for example a web app on port 3000. A relay in the container finds them each second, also servers that listen only on `localhost`. When a server stops, its port on the Mac is free again. **Ports** in the **Network** card of a folder sets ports of this container only, like `3000:4000` for port 4000 on the Mac. **Forwarded ports** in **Settings** is gone. `xdg-open` in the container, like `vite --open`, opens the page in the browser on the Mac. The image version is 29, so the app builds the image again.
 - **Clone from GitHub** has the options of the new project above **Clone**: **Sandbox**, **Start the container when you select a folder**, **Memory** and **Update Automatically**. **Clone…** on **Home** and a link of **Open with GitHub Desktop** show **Clone from GitHub** with only their repository.
-- **Open with GitHub Desktop opens** in **Settings** selects the app that opens the links of **Open with GitHub Desktop** on github.com: Code Grail, GitHub Desktop or another app that can open them.
+- **Open with GitHub Desktop opens** in **Settings** selects the app that opens the links of **Open with GitHub Desktop** on github.com: Clotainer, GitHub Desktop or another app that can open them.
 - The app opens the links of **Open with GitHub Desktop** on github.com. It selects the folder on the branch of the link, or the page of the project. For a repository without a clone, **Clone from GitHub** shows with only this repository.
 - **Home** shows **Recent Branches and Pull Requests** below the projects. If there are no branches and no pull requests, the card does not show. **Projects on GitHub** is at the top.
 - The app works without Apple's container tool. **Before You Start** lists it as optional and no longer shows at each start when it is missing. When **Container** is selected and the tool is missing, the **Sandbox** card of the project and of each folder, and the page in place of VS Code, show **Download the Container Tool**, **Check Again** and **Ask Claude…**, like for Tart. **Check Again** starts the containers that waited for the tool.
 - **Start the container when you select a folder** in the **Sandbox** card of a project sets if its containers start when you select a folder or when the app starts. For a VM, the switch is off by default, because a VM needs more memory and time. A folder whose container or VM does not run shows **Start**.
 - **Memory** in the **Sandbox** card of a project sets the memory of its containers and VMs. **Memory** in **Settings** applies to the projects without their own value. When the programs of a container or VM use 90% or more of its memory, the **Container** card of the **Overview** shows **Add 2 GB and Restart**.
-- zsh and bash on the Mac now report the commands that succeed, like fish. So the command buttons of a folder also show the commands of these shells. The app gives the shells start files in `~/Library/Application Support/CodeGrail/shell`, which read the start files of the user first.
+- zsh and bash on the Mac now report the commands that succeed, like fish. So the command buttons of a folder also show the commands of these shells. The app gives the shells start files in `~/Library/Application Support/Clotainer/shell`, which read the start files of the user first.
 - The headers of **Home**, a project and **Overview** show their actions in the same style, as a row of buttons under the name. On the page of a project, a click on a worktree or a checked out branch shows it, without **Open**. A branch without a worktree has a trash button, and a right-click menu with **New Worktree**, **Reset to main…** and **Delete…**.
 - **Git** at the top of the window shows the commits that are not pushed, for example **Git 1↑**, in orange, next to the number of changed files.
 - The header of **Overview** has one row of buttons in the same style under the name: **Fetch**, **Push** and the button of the main branch. **Fetch** shows the time of the last fetch, for example "Last fetched 3 min. ago". **Update Automatically** is at the top right. A line under **Update Automatically** tells what it does. **Open in VS Code**, **Open Terminal** and the round **Refresh** are gone. The menu of the main branch button has **Reset to origin/main…**, a hard reset that asks first. It now also works when only the commits differ, not only when files changed.
@@ -142,7 +142,7 @@
 - The start of a VM shows the download size of the image of the project, like "The first download of macOS 27 Golden Gate with Homebrew is 34 GB", not "some 50 GB".
 - A folder in a macOS VM has the tab **VM** after **VS Code**. **Open Screen** shows the desktop of the VM in Screen Sharing.
 - The **VM** card of **Overview** shows graphs of the CPU use and the memory use of the VM, the data it received and sent today, and the space of its disk, like the **Container** card.
-- A VM with its firewall does not start when the firewall of the Mac blocks incoming connections to Code Grail, because the VM could not reach the proxy of the app. The app says so and offers **Allow in the Terminal**, **Firewall Settings**, **Turn Off the VM Firewall** and **Try Again**.
+- A VM with its firewall does not start when the firewall of the Mac blocks incoming connections to Clotainer, because the VM could not reach the proxy of the app. The app says so and offers **Allow in the Terminal**, **Firewall Settings**, **Turn Off the VM Firewall** and **Try Again**.
 - **macOS** in the **Sandbox** card selects the image of the VMs of a project: macOS 27 Golden Gate or macOS 26 Tahoe, with Homebrew (some 34 GB) or with Xcode (some 70 GB). The default is macOS 27 Golden Gate with Homebrew, not macOS 26 Tahoe with Xcode.
 - **Search** at the right of the toolbar is a search field: type in it, and the results of **Open Quickly** show below it. ⌘G still shows the search in the middle of the window.
 - When Tart is missing, the **Sandbox** card shows the same help on the page of a project and on the overview of a folder: **Install with Homebrew**, **Tart Website**, **Check Again** and **Ask Claude…**. **Check Again** starts the VMs that waited for Tart.
@@ -246,12 +246,12 @@
 - The app reloads an editor that was hidden for 15 minutes, so that it uses the newest VS Code server and the updated extensions. A Claude Code session in the VS Code panel of that editor starts again.
 - If the VS Code server shows its download page after a reload, the editor loads again until VS Code is there.
 - The app has an icon: a gold grail with a code sign.
-- The app is named Code Grail. The first start moves the settings, the shared folders, the VS Code settings of the editors and the git token from Worktree Workspace. The image is named `code-grail`, and its version is 15.
+- The app is named Clotainer. The first start moves the settings, the shared folders, the VS Code settings of the editors and the git token from Worktree Workspace. The image is named `clotainer`, and its version is 15.
 - Each project and worktree has a terminal next to VS Code. Switch between them at the top of the window. The terminal is a Ghostty terminal that runs `fish` in the container of the worktree.
 - The first time you select a project, the app asks if it opens projects in VS Code or in the terminal. **Open projects in** in the settings changes it.
 - The container image has `fish` as the shell of the user `dev`, also in the VS Code terminal, and `git-lfs`. The image version is 11, so the app builds the image again.
 - Several editors can run at the same time. Before, a second editor did not start while one ran: "The storage device attachment is invalid".
-- The VS Code server, the extensions and the Claude Code sign-in and history are in `~/Library/Application Support/CodeGrail/shared`. The first start copies them from the volumes of version 0.2 and stops the editors of an earlier app session for that. The old volumes stay.
+- The VS Code server, the extensions and the Claude Code sign-in and history are in `~/Library/Application Support/Clotainer/shared`. The first start copies them from the volumes of version 0.2 and stops the editors of an earlier app session for that. The old volumes stay.
 - **Show Log** shows the log in a Ghostty terminal, for an editor start and for a clone. Progress lines and colors show as in a terminal, and you can scroll, search and copy.
 - If a clone stops because `git-lfs` is missing, **Install Git LFS** installs it in a terminal and checks out the files of the clone.
 - When the app starts the first time, the window **Before You Start** shows which tools are missing: the container tool, git, the git name and email, the GitHub CLI and its sign-in, and Git LFS. **Install** installs a tool in a terminal. Later starts show the window only when a required tool is missing. **Check Requirements…** in the app menu shows it again.

@@ -3,7 +3,7 @@ import XCTest
 
 final class ImageFilesTests: XCTestCase {
     func testImageTagHasVersion() {
-        XCTAssertEqual(ContainerImage.standard.tag, "code-grail:\(ImageFiles.version)-debian-12")
+        XCTAssertEqual(ContainerImage.standard.tag, "clotainer:\(ImageFiles.version)-debian-12")
     }
 
     func testFilesHaveNoIndentFromTheSwiftSource() {
@@ -33,8 +33,8 @@ final class ImageFilesTests: XCTestCase {
 
     func testEntrypointSetsTheEditorSettingsInTheMachineSettings() {
         XCTAssertEqual(ImageFiles.all["machine-settings.js"], ImageFiles.machineSettings)
-        XCTAssertTrue(ImageFiles.containerfile.contains(" machine-settings.js /usr/local/share/code-grail/"))
-        XCTAssertTrue(ImageFiles.entrypoint.contains(#"node /usr/local/share/code-grail/machine-settings.js "${WW_EDITOR_SETTINGS:-null}""#))
+        XCTAssertTrue(ImageFiles.containerfile.contains(" machine-settings.js /usr/local/share/clotainer/"))
+        XCTAssertTrue(ImageFiles.entrypoint.contains(#"node /usr/local/share/clotainer/machine-settings.js "${WW_EDITOR_SETTINGS:-null}""#))
         XCTAssertTrue(ImageFiles.machineSettings.contains("delete settings[key];"))
     }
 
@@ -85,7 +85,7 @@ final class ImageFilesTests: XCTestCase {
     func testEditorServerStartsWithoutWorkspaceTrust() {
         XCTAssertTrue(ImageFiles.containerfile.contains("disable-trust.js"))
         XCTAssertTrue(ImageFiles.entrypoint.contains(
-            "NODE_OPTIONS=--require /usr/local/share/code-grail/disable-trust.js"))
+            "NODE_OPTIONS=--require /usr/local/share/clotainer/disable-trust.js"))
         XCTAssertTrue(ImageFiles.disableTrust.contains("--disable-workspace-trust"))
     }
 
@@ -95,7 +95,7 @@ final class ImageFilesTests: XCTestCase {
 
     func testContainerfileInstallsTheCredentialHelper() {
         XCTAssertTrue(ImageFiles.containerfile.contains(
-            "credential.helper /usr/local/share/code-grail/git-credential-token.sh"))
+            "credential.helper /usr/local/share/clotainer/git-credential-token.sh"))
     }
 
     func testAllowedHostsIncludeClaudeSignIn() {

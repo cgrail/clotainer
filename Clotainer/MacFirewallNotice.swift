@@ -7,7 +7,7 @@ struct MacFirewallNotice: View {
     @Environment(\.theme) private var theme
     let projectPath: String
 
-    static let text = "The firewall of your Mac blocks incoming connections to Code Grail. The VM reaches the internet only through the proxy of Code Grail on your Mac, so it cannot download VS Code. Allow Code Grail in the firewall of the Mac, or turn off the firewall of the VMs."
+    static let text = "The firewall of your Mac blocks incoming connections to Clotainer. The VM reaches the internet only through the proxy of Clotainer on your Mac, so it cannot download VS Code. Allow Clotainer in the firewall of the Mac, or turn off the firewall of the VMs."
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -28,7 +28,7 @@ struct MacFirewallNotice: View {
                 model.runInWorkspaceTerminal(MacFirewall.allowCommand(appPath: Bundle.main.bundlePath), name: "Firewall")
             }
             .buttonStyle(.borderedProminent)
-            .help("Turn off Block all incoming connections and allow Code Grail. The terminal asks for your password.")
+            .help("Turn off Block all incoming connections and allow Clotainer. The terminal asks for your password.")
             Link("Firewall Settings", destination: MacFirewall.settingsURL)
             Button("Turn Off the VM Firewall") { model.setVMFirewall(false, projectPath: projectPath) }
                 .help("The VMs of the project can then reach any host.")

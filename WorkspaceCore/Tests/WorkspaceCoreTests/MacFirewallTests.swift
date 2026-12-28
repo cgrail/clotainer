@@ -2,7 +2,7 @@ import XCTest
 @testable import WorkspaceCore
 
 final class MacFirewallTests: XCTestCase {
-    private let app = "/Apps/Code Grail.app"
+    private let app = "/My Apps/Clotainer.app"
 
     private func blocks(state: String, app answer: String = "") async -> Bool {
         let runner = FakeRunner()
@@ -22,7 +22,7 @@ final class MacFirewallTests: XCTestCase {
 
     func testAllowCommandUnblocksTheApp() throws {
         XCTAssertEqual(MacFirewall.allowCommand(appPath: app),
-                       "sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setblockall off --add '/Apps/Code Grail.app' --unblockapp '/Apps/Code Grail.app'")
+                       "sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setblockall off --add '/My Apps/Clotainer.app' --unblockapp '/My Apps/Clotainer.app'")
         XCTAssertEqual(MacFirewall.settingsURL.scheme, "x-apple.systempreferences")
     }
 }

@@ -9,8 +9,8 @@ public struct ContainerPortReport: Equatable, Sendable {
     public let reachable: Set<Int>
     public let openRequests: [String]
 
-    static let portsFile = "/tmp/code-grail-ports"
-    static let openFile = "/tmp/code-grail-open"
+    static let portsFile = "/tmp/clotainer-ports"
+    static let openFile = "/tmp/clotainer-open"
     static let separator = "---"
     /// The most addresses that the app opens per report, so that a program cannot fill the browser with tabs.
     static let maxOpenRequests = 3

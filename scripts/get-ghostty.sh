@@ -10,7 +10,7 @@ tag="ghosttykit-$(shasum -a 256 "$root/scripts/build-ghostty.sh" | cut -c1-12)"
 if [ "${1:-}" = tag ]; then echo "$tag"; exit; fi
 
 output="$root/Vendor/GhosttyKit/GhosttyKit.xcframework"
-url="https://github.com/cgrail/code-grail/releases/download/$tag/GhosttyKit.xcframework.zip"
+url="https://github.com/cgrail/clotainer/releases/download/$tag/GhosttyKit.xcframework.zip"
 temp="$(mktemp -d)"
 trap 'rm -rf "$temp"' EXIT
 

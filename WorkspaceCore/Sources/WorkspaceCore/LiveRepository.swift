@@ -39,7 +39,7 @@ public struct LiveRepository: Codable, Equatable, Identifiable, Sendable {
         public let commits: [Commit]
     }
 
-    /// For example `cgrail/code-grail`.
+    /// For example `cgrail/clotainer`.
     public let name: String
     public let mainBranch: String
     /// The newest commits of the main branch.

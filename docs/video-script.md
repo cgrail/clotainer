@@ -1,4 +1,4 @@
-# Script: Code Grail in 3:35
+# Script: Clotainer in 3:35
 
 About 370 spoken words. This fits your speed in the last video (115 words per minute) and leaves time for the clicks. Record each scene on its own, and do a scene again if it does not work. Read the words aloud one time first, and change what does not sound like you.
 
@@ -22,13 +22,13 @@ About 370 spoken words. This fits your speed in the last video (115 words per mi
 
 > This terminal belongs to one project. If I try to open the project next to it, macOS says no.
 > Claude Code runs in the same sandbox. I ask it what is in my Downloads folder, and it can't read that either.
-> I'm Christian, and this is Code Grail.
+> I'm Christian, and this is Clotainer.
 
 ### 2. One window (0:25–0:50)
 
 **Screen:** click two or three projects in the sidebar, then stop on **Home**.
 
-> Code Grail is a free Mac app that puts all your git projects in one window. Each project has its own VS Code, its own terminal, its git history and its GitHub page.
+> Clotainer is a free Mac app that puts all your git projects in one window. Each project has its own VS Code, its own terminal, its git history and its GitHub page.
 > You don't search through ten VS Code windows anymore. You just click the project.
 
 ### 3. Choose a sandbox (0:50–1:20)
@@ -71,7 +71,7 @@ About 370 spoken words. This fits your speed in the last video (115 words per mi
 
 **Screen:** the README on GitHub with the download link. Stay on it until the end.
 
-> Code Grail is free, and the code is on GitHub. You need a Mac with Apple silicon and macOS 26. The download link is below. Try it, and tell me in the comments what is missing.
+> Clotainer is free, and the code is on GitHub. You need a Mac with Apple silicon and macOS 26. The download link is below. Try it, and tell me in the comments what is missing.
 
 ## Not in this video
 
@@ -87,18 +87,18 @@ About 370 spoken words. This fits your speed in the last video (115 words per mi
 
 ## YouTube text
 
-**Title:** Stop Claude Code from Reading Your Whole Mac | Code Grail
+**Title:** Stop Claude Code from Reading Your Whole Mac | Clotainer
 
 **Thumbnail:** the terminal with "Operation not permitted", large, and the words "Access denied".
 
 **Description:**
 
 ```text
-Claude Code can read far more on your Mac than the project it works on. Code Grail gives each project its own VS Code and terminal in its own sandbox, so an agent in one project cannot read the others.
+Claude Code can read far more on your Mac than the project it works on. Clotainer gives each project its own VS Code and terminal in its own sandbox, so an agent in one project cannot read the others.
 
-Download (free): https://github.com/cgrail/code-grail/releases/latest/download/CodeGrail.dmg
-Documentation: https://grails.de/code-grail/
-Source: https://github.com/cgrail/code-grail
+Download (free): https://github.com/cgrail/clotainer/releases/latest/download/Clotainer.dmg
+Documentation: https://grails.de/clotainer/
+Source: https://github.com/cgrail/clotainer
 
 What you get:
 • A sandbox for each project: Mac Sandbox (the default), a Linux container or a macOS VM

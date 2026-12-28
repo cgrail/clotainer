@@ -5,10 +5,10 @@ import Foundation
 /// A shell sends the command as the title of the terminal, after `mark`. The title of Ghostty holds at most 255 bytes,
 /// so longer commands and commands with control characters stay out.
 extension TerminalCommand {
-    /// The mark of a command in the root of the folder: `code-grail-command:npm start`.
-    static let mark = "code-grail-command:"
-    /// The mark of a command in a subfolder: `code-grail-command-in:ui//npm start`. A relative path has no `//`.
-    static let markIn = "code-grail-command-in:"
+    /// The mark of a command in the root of the folder: `clotainer-command:npm start`.
+    static let mark = "clotainer-command:"
+    /// The mark of a command in a subfolder: `clotainer-command-in:ui//npm start`. A relative path has no `//`.
+    static let markIn = "clotainer-command-in:"
 
     /// The command of a title that a shell of the app sent, as the line that `FolderCommands` saves, or `nil` for another title.
     public static func reportedCommand(title: String) -> String? {

@@ -25,7 +25,7 @@ public struct SharedFolders: Equatable, Sendable {
         claude
     ]
 
-    /// `~/Library/Application Support/CodeGrail/shared`.
+    /// `~/Library/Application Support/Clotainer/shared`.
     public static let standard = SharedFolders(root: AppFolders.applicationSupport.appendingPathComponent("shared").path)
 
     public let root: String

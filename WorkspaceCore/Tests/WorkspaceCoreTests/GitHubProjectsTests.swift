@@ -2,7 +2,7 @@ import XCTest
 @testable import WorkspaceCore
 
 final class GitHubProjectsTests: XCTestCase {
-    private let repository = GitHubRepository(name: "code-grail", nameWithOwner: "cgrail/code-grail",
+    private let repository = GitHubRepository(name: "clotainer", nameWithOwner: "cgrail/clotainer",
                                               description: "Worktree workspace app", isPrivate: true)
 
     func testOwnersAreTheAccountThenItsOrganizations() async throws {
@@ -19,7 +19,7 @@ final class GitHubProjectsTests: XCTestCase {
         let runner = FakeRunner()
         runner.on(["gh", "repo", "list"], output: """
         [{"description":"Worktree workspace app","isArchived":false,"isPrivate":true,\
-        "name":"code-grail","nameWithOwner":"cgrail/code-grail"},
+        "name":"clotainer","nameWithOwner":"cgrail/clotainer"},
          {"description":"","isArchived":true,"isPrivate":false,"name":"old","nameWithOwner":"cgrail/old"}]
         """)
 
@@ -27,7 +27,7 @@ final class GitHubProjectsTests: XCTestCase {
 
         XCTAssertEqual(runner.calls.last, ["gh", "repo", "list", "cgrail", "--limit", "1000",
                                            "--json", "name,nameWithOwner,description,isPrivate,isArchived"])
-        XCTAssertEqual(repositories.map(\.nameWithOwner), ["cgrail/code-grail", "cgrail/old"])
+        XCTAssertEqual(repositories.map(\.nameWithOwner), ["cgrail/clotainer", "cgrail/old"])
         XCTAssertEqual(repositories[0], repository)
         XCTAssertTrue(repositories[1].isArchived)
     }
@@ -63,7 +63,7 @@ final class GitHubProjectsTests: XCTestCase {
         let other = GitHubRepository(name: "other", nameWithOwner: "me/other")
         let all = [repository, other]
 
-        XCTAssertEqual(GitHubProjects.notCloned(all, projectPaths: ["/ws/code-grail", "/ws/app"], rootPath: "/ws"), [other])
+        XCTAssertEqual(GitHubProjects.notCloned(all, projectPaths: ["/ws/clotainer", "/ws/app"], rootPath: "/ws"), [other])
     }
 
     func testFilterMatchesNameOrDescriptionWithoutCase() {
@@ -84,8 +84,8 @@ final class GitHubProjectsTests: XCTestCase {
         let path = try await GitHubProjects(runner: runner).clone(repository, rootPath: "/ws", folderExists: { _ in false },
                                                                   onOutput: { output.append($0) })
 
-        XCTAssertEqual(path, "/ws/code-grail")
-        XCTAssertEqual(runner.calls, [["gh", "repo", "clone", "cgrail/code-grail", "/ws/code-grail", "--", "--progress"]])
+        XCTAssertEqual(path, "/ws/clotainer")
+        XCTAssertEqual(runner.calls, [["gh", "repo", "clone", "cgrail/clotainer", "/ws/clotainer", "--", "--progress"]])
         XCTAssertEqual(output.text, "Receiving objects:  45% (9/20)\r")
     }
 
@@ -111,7 +111,7 @@ final class GitHubProjectsTests: XCTestCase {
         runner.on(["gh", "repo", "clone"], status: 1,
                   errorOutput: "git-lfs filter-process: git-lfs: command not found\nfatal: the remote end hung up unexpectedly")
 
-        await assertThrows(.gitLFSMissing("/ws/code-grail")) {
+        await assertThrows(.gitLFSMissing("/ws/clotainer")) {
             try await GitHubProjects(runner: runner).clone(self.repository, rootPath: "/ws", folderExists: { _ in false })
         }
         XCTAssertTrue(GitHubProjectsError.gitLFSMissing("/ws/x").localizedDescription.contains("brew install git-lfs"))
@@ -122,7 +122,7 @@ final class GitHubProjectsTests: XCTestCase {
         let projects = GitHubProjects(runner: runner)
         let worktrees = GitHubRepository(name: "worktrees", nameWithOwner: "cgrail/worktrees")
 
-        await assertThrows(.folderExists("/ws/code-grail")) {
+        await assertThrows(.folderExists("/ws/clotainer")) {
             try await projects.clone(self.repository, rootPath: "/ws", folderExists: { _ in true })
         }
         await assertThrows(.reservedName("worktrees")) {

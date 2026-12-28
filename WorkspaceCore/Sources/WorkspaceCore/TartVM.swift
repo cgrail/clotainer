@@ -86,7 +86,7 @@ public struct TartVM: Sendable {
                 services + #"sudo networksetup -setwebproxy "$s" \#(proxy.host) \#(proxy.port); sudo networksetup -setsecurewebproxy "$s" \#(proxy.host) \#(proxy.port); done"#]
     }
 
-    static let proxyFile = "/etc/code-grail-proxy.sh"
+    static let proxyFile = "/etc/clotainer-proxy.sh"
 
     /// Links each shared folder to its path on the Mac, so that git finds the `.git` folder of a worktree.
     /// Then starts VS Code as `admin`. The first start downloads the VS Code CLI.
@@ -109,16 +109,16 @@ public struct TartVM: Sendable {
         // Each interactive zsh reads /etc/zshrc, also the terminal of the app. The echo of macOS would change the backslashes.
         // The report is one line. A VM of an older version has an old line, so the new line replaces it.
         lines.append("sudo sed -i '' '/__grail_precmd/d' /etc/zshrc 2> /dev/null; printf '%s\\n' \(q(TerminalCommand.zshCommandReport)) | sudo tee -a /etc/zshrc > /dev/null")
-        // No line of the script has the text `.code-grail/`, so that `pkill` does not end the script itself.
+        // No line of the script has the text `.clotainer/`, so that `pkill` does not end the script itself.
         let editor = [
             "[ -f \(proxyFile) ] && . \(proxyFile)",
-            #"C="$HOME/.code-grail"; mkdir -p "$C/server/data/Machine""#,
+            #"C="$HOME/.clotainer"; mkdir -p "$C/server/data/Machine""#,
             // shortcut: the file of the app replaces other machine settings in the VM. Merge them if a user needs own ones.
             "printf '%s' " + q(EditorSettings.json(editorSettings.filter { !($0.value is NSNull) }))
                 + #" > "$C/server/data/Machine/settings.json""#,
             #"[ -x "$C/code" ] || { curl -fsSL 'https://code.visualstudio.com/sha/download?build=stable&os=cli-darwin-arm64' -o /tmp/vscode-cli.zip && ditto -x -k /tmp/vscode-cli.zip "$C"; }"#,
             // A VM that ran before has a server with an old token.
-            "pkill -f '[.]code-grail/' || true",
+            "pkill -f '[.]clotainer/' || true",
             #"VSCODE_CLI_DATA_DIR="$C/cli" nohup "$C/code" "#
                 + TerminalCommand.line(["serve-web", "--host", "0.0.0.0", "--port", String(editorPort),
                                         "--connection-token-file", sharesPath + "/" + tokenShare + "/token",

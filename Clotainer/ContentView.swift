@@ -11,7 +11,7 @@ struct ContentView: View {
         if let page = model.settingsPage { return (page.title, "Settings") }
         if model.showsSettings { return ("Settings", "") }
         if let clone = model.selectedClone { return (clone.repository.name, "Clone") }
-        return model.snapshot?.windowTitle(forSelection: model.selectedPath) ?? ("Code Grail", "")
+        return model.snapshot?.windowTitle(forSelection: model.selectedPath) ?? ("Clotainer", "")
     }
 
     var body: some View {
@@ -230,7 +230,7 @@ struct EditorArea: View {
                 .background(.background)
             case .macFirewallBlocks:
                 ContentUnavailableView {
-                    Label("Allow Code Grail in the Firewall", systemImage: "network.badge.shield.half.filled")
+                    Label("Allow Clotainer in the Firewall", systemImage: "network.badge.shield.half.filled")
                 } description: {
                     Text(MacFirewallNotice.text)
                 } actions: {

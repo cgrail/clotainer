@@ -1,7 +1,7 @@
 // Run: swift scripts/draw-icon.swift <output.png>, then scripts/make-icon.sh makes the icon sizes.
 import AppKit
 
-// Draws the Code Grail icon at 1024 x 1024: a gold grail with a code sign on a dark indigo tile.
+// Draws the Clotainer icon at 1024 x 1024: a gold grail with a code sign on a dark indigo tile.
 let size: CGFloat = 1024
 let image = NSImage(size: NSSize(width: size, height: size))
 image.lockFocus()

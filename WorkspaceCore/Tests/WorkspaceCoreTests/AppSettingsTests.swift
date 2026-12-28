@@ -272,7 +272,7 @@ final class AppSettingsTests: XCTestCase {
     }
 
     func testStandardStoreIsInApplicationSupport() {
-        XCTAssertTrue(SettingsStore.standard().fileURL.path.hasSuffix("CodeGrail/settings.json"))
+        XCTAssertTrue(SettingsStore.standard().fileURL.path.hasSuffix("Clotainer/settings.json"))
     }
 
     func testVMImageIsTheStandardUntilTheProjectSelectsOne() throws {

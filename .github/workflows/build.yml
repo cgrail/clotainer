@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     paths:
-      - CodeGrail/**
-      - CodeGrail.xcodeproj/**
-      - CodeGrail-Info.plist
+      - Clotainer/**
+      - Clotainer.xcodeproj/**
+      - Clotainer-Info.plist
       - WorkspaceCore/**
       - Vendor/**
       - scripts/*-ghostty.sh
@@ -34,4 +34,4 @@ jobs:
 
       # The runner has no certificate, so the build does not sign the app.
       - name: Build the app
-        run: xcodebuild build -project CodeGrail.xcodeproj -scheme CodeGrail -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO
+        run: xcodebuild build -project Clotainer.xcodeproj -scheme Clotainer -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO

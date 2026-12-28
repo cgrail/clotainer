@@ -44,7 +44,7 @@ public actor ContainerManager {
     private var lastPreparation: Task<Void, Error>?
 
     public init(runner: CommandRunner,
-                buildFolder: URL = FileManager.default.temporaryDirectory.appendingPathComponent("code-grail-image"),
+                buildFolder: URL = FileManager.default.temporaryDirectory.appendingPathComponent("clotainer-image"),
                 sharedFolders: SharedFolders = .standard) {
         self.runner = runner
         self.buildFolder = buildFolder

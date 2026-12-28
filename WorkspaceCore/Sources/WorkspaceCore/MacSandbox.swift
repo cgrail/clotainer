@@ -6,7 +6,7 @@ import Foundation
 /// The app never writes into `dataPath` after the start, because a program in the sandbox could put a link there.
 public struct MacSandbox: Sendable {
     static let namePrefix = "mac-"
-    /// `~/Library/Application Support/CodeGrail/mac-sandbox`.
+    /// `~/Library/Application Support/Clotainer/mac-sandbox`.
     public static var standardRoot: String { AppFolders.applicationSupport.appendingPathComponent("mac-sandbox").path }
     /// Folders in the home folder with installed tools and without secrets. The programs can only read them.
     static let toolFolders = [".local/bin", ".local/share/claude", ".nvm", ".volta", ".bun", ".cargo/bin", ".rustup", ".pyenv",
@@ -41,7 +41,7 @@ public struct MacSandbox: Sendable {
         SharedFolders(root: (root as NSString).deletingLastPathComponent + "/shared").path(of: SharedFolders.claude)
     }
     /// A short path, because the path of a socket has at most 103 bytes.
-    var temporaryPath: String { temporaryRoot + "/code-grail-" + name.suffix(6) }
+    var temporaryPath: String { temporaryRoot + "/clotainer-" + name.suffix(6) }
     public var workspaceStoragePath: String { dataPath + "/server/data/User/workspaceStorage" }
     private var settingsPath: String { dataPath + "/server/data/Machine/settings.json" }
 

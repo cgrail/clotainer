@@ -1,5 +1,5 @@
 {
-  "name": "code-grail-docs",
+  "name": "clotainer-docs",
   "private": true,
   "scripts": {
     "start": "docusaurus start",

@@ -25,4 +25,4 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
           ditto -c -k --keepParent Vendor/GhosttyKit/GhosttyKit.xcframework GhosttyKit.xcframework.zip
           gh release create "$tag" GhosttyKit.xcframework.zip --target "$GITHUB_SHA" --prerelease \
-            --title "$tag" --notes "The terminal library for the build of the app. This is not a version of Code Grail."
+            --title "$tag" --notes "The terminal library for the build of the app. This is not a version of Clotainer."

@@ -5,7 +5,7 @@ import WorkspaceCore
 /// Small system helpers for editor sessions: free ports, tokens and the check if the editor answers.
 enum EditorSupport {
     /// `~/.claude` of the Mac, with the copy of its settings in
-    /// `~/Library/Application Support/CodeGrail/claude-settings`.
+    /// `~/Library/Application Support/Clotainer/claude-settings`.
     static func hostClaude() throws -> HostClaude {
         try HostClaude.prepare(claudeDir: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".claude"),
                                stagingDir: AppFolders.applicationSupport.appendingPathComponent("claude-settings"))
@@ -67,9 +67,7 @@ enum EditorSupport {
 /// The git token that the settings of version 0.3 and older kept in the Keychain. The GitHub CLI sign-in replaces it.
 enum OldGitToken {
     static func delete() {
-        for service in ["de.grails.CodeGrail.git-token", "de.grails.WorktreeWorkspace.git-token"] {
-            SecItemDelete([kSecClass as String: kSecClassGenericPassword,
-                           kSecAttrService as String: service] as CFDictionary)
-        }
+        SecItemDelete([kSecClass as String: kSecClassGenericPassword,
+                       kSecAttrService as String: "de.grails.WorktreeWorkspace.git-token"] as CFDictionary)
     }
 }

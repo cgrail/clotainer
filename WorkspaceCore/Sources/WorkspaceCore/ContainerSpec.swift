@@ -72,7 +72,7 @@ public struct ContainerSpec: Equatable, Sendable {
         var args = ["run", "--detach", "--name", containerName,
                     "--cpus", String(settings.cpus), "--memory", "\(settings.memoryGB)G",
                     "--publish", "127.0.0.1:\(hostPort):\(Self.editorPort)",
-                    "--label", "code-grail.path=\(target.path)"]
+                    "--label", "clotainer.path=\(target.path)"]
 
         // Only what the entrypoint needs: folder owners, firewall and the switch to the dev user.
         args += ["--cap-drop", "ALL"]

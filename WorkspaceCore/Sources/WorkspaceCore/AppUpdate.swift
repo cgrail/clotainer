@@ -3,8 +3,8 @@ import Foundation
 /// Updates the app from its GitHub releases. `prepare` downloads a new version in the background,
 /// and `install` puts it in the place of the running app.
 public struct AppUpdate: Sendable {
-    static let releases = "https://github.com/cgrail/code-grail/releases/download"
-    static let latestRelease = "https://api.github.com/repos/cgrail/code-grail/releases/latest"
+    static let releases = "https://github.com/cgrail/clotainer/releases/download"
+    static let latestRelease = "https://api.github.com/repos/cgrail/clotainer/releases/latest"
     /// Only a release of the developer: this app, with the Developer ID certificate of the team.
     static let requirement = "identifier \"\(AppFolders.bundleID)\" and anchor apple generic"
         + " and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[subject.OU] = \"3Z7QAPFM7G\""
@@ -14,7 +14,7 @@ public struct AppUpdate: Sendable {
     let currentVersion: String
     let folder: URL
 
-    private var newApp: URL { folder.appendingPathComponent("CodeGrail.app") }
+    private var newApp: URL { folder.appendingPathComponent("Clotainer.app") }
     private var oldApp: URL { folder.appendingPathComponent("Old.app") }
 
     /// `app` is the running app. `folder` holds the download and belongs only to the update.
@@ -63,13 +63,13 @@ public struct AppUpdate: Sendable {
 
     private func download(_ version: String) async throws {
         let mount = folder.appendingPathComponent("mount")
-        let dmg = folder.appendingPathComponent("CodeGrail.dmg")
+        let dmg = folder.appendingPathComponent("Clotainer.dmg")
         try? FileManager.default.removeItem(at: folder)
         try FileManager.default.createDirectory(at: mount, withIntermediateDirectories: true)
         try await runner.runChecked("curl", ["-fsSL", "--max-time", "1800", "-o", dmg.path,
-                                             "\(Self.releases)/v\(version)/CodeGrail.dmg"])
+                                             "\(Self.releases)/v\(version)/Clotainer.dmg"])
         try await runner.runChecked("hdiutil", ["attach", "-nobrowse", "-readonly", "-mountpoint", mount.path, dmg.path])
-        let copy = try await runner.run("ditto", [mount.appendingPathComponent("CodeGrail.app").path, newApp.path])
+        let copy = try await runner.run("ditto", [mount.appendingPathComponent("Clotainer.app").path, newApp.path])
         _ = try await runner.run("hdiutil", ["detach", "-force", mount.path])
         guard copy.succeeded else { throw CommandError(command: "ditto", result: copy) }
         try? FileManager.default.removeItem(at: dmg)

@@ -4,7 +4,7 @@ import Foundation
 public struct GitHubRepository: Codable, Hashable, Identifiable, Sendable {
     public var id: String { nameWithOwner }
     public let name: String
-    /// For example `cgrail/code-grail`. On another git host the address without `https://`.
+    /// For example `cgrail/clotainer`. On another git host the address without `https://`.
     public let nameWithOwner: String
     public let description: String?
     public let isPrivate: Bool

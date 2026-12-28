@@ -14,12 +14,12 @@ final class CommitAvatarsTests: XCTestCase {
     func testAsksGitHubForTheOtherAuthors() async throws {
         let runner = FakeRunner()
         runner.on(["gh"], output: #"{"ada@example.com":"https://avatars.githubusercontent.com/u/1?v=4&s=64"}"#)
-        let remote = try XCTUnwrap(ProjectRemote(address: "git@github.com:cgrail/code-grail.git"))
+        let remote = try XCTUnwrap(ProjectRemote(address: "git@github.com:cgrail/clotainer.git"))
 
         let avatars = await CommitAvatars(runner: runner).load(of: remote)
 
         XCTAssertEqual(avatars["ada@example.com"]?.host, "avatars.githubusercontent.com")
-        XCTAssertEqual(Array(runner.calls[0].prefix(3)), ["gh", "api", "repos/cgrail/code-grail/commits?per_page=100"])
+        XCTAssertEqual(Array(runner.calls[0].prefix(3)), ["gh", "api", "repos/cgrail/clotainer/commits?per_page=100"])
     }
 
     func testAsksNobodyAboutOtherHostsAndIgnoresErrors() async throws {

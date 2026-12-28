@@ -35,7 +35,7 @@ extension ContainerManager {
 
 /// The images of the app that no folder uses, like the ones of older versions.
 public struct UnusedImages: Codable, Equatable, Sendable {
-    /// For example `code-grail:30`.
+    /// For example `clotainer:30`.
     public let tags: [String]
     /// The sizes that the `container` tool gives. Images share layers, so a delete can free less.
     public let bytes: Int64
@@ -57,7 +57,7 @@ extension ContainerManager {
         let unused = try JSONDecoder().decode([Image].self, from: Data(list.utf8)).compactMap { image -> (tag: String, image: Image)? in
             let tag = image.configuration.name.replacingOccurrences(of: "docker.io/library/", with: "")
             // Up to version 0.3 the app was named Worktree Workspace.
-            guard tag.range(of: #"^(code-grail|worktree-workspace):[0-9]+(-|$)"#, options: .regularExpression) != nil,
+            guard tag.range(of: #"^(clotainer|worktree-workspace):[0-9]+(-|$)"#, options: .regularExpression) != nil,
                   !usedTags.contains(tag), !containers.contains(tag + "\"") else { return nil }
             return (tag, image)
         }

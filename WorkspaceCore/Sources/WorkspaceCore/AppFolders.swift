@@ -2,12 +2,12 @@ import Foundation
 
 /// The folders of the app on the Mac. Up to version 0.3 the app was named Worktree Workspace.
 public enum AppFolders {
-    public static let name = "CodeGrail"
+    public static let name = "Clotainer"
     static let oldName = "WorktreeWorkspace"
-    public static let bundleID = "de.grails.CodeGrail"
+    public static let bundleID = "de.grails.Clotainer"
     static let oldBundleID = "de.grails.WorktreeWorkspace"
 
-    /// `~/Library/Application Support/CodeGrail`.
+    /// `~/Library/Application Support/Clotainer`.
     public static var applicationSupport: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(name)
     }

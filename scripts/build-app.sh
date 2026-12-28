@@ -5,5 +5,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 [ -d Vendor/GhosttyKit/GhosttyKit.xcframework ] || scripts/get-ghostty.sh
-xcodebuild build -quiet -project CodeGrail.xcodeproj -scheme CodeGrail -configuration "$1" \
+xcodebuild build -quiet -project Clotainer.xcodeproj -scheme Clotainer -configuration "$1" \
   -destination 'platform=macOS,arch=arm64' -derivedDataPath DerivedData

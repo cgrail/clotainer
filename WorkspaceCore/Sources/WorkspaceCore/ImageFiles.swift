@@ -4,7 +4,7 @@ import Foundation
 /// and runs `container build` there.
 public enum ImageFiles {
     /// Increase this number when a file below changes. The app then builds a new image.
-    public static let version = 37
+    public static let version = 38
 
     public static let all: [String: String] = [
         "Containerfile": containerfile,
@@ -59,8 +59,8 @@ public enum ImageFiles {
     RUN git config --system safe.directory '*' \
      && git lfs install --system
 
-    COPY entrypoint.sh init-firewall.sh git-credential-token.sh disable-trust.js allowed-hosts.txt port-relay.js machine-settings.js /usr/local/share/code-grail/
-    RUN chmod 755 /usr/local/share/code-grail/*.sh
+    COPY entrypoint.sh init-firewall.sh git-credential-token.sh disable-trust.js allowed-hosts.txt port-relay.js machine-settings.js /usr/local/share/clotainer/
+    RUN chmod 755 /usr/local/share/clotainer/*.sh
 
     # Programs that open a web page, like a dev server, ask the app on the Mac to open it.
     COPY xdg-open /usr/local/bin/
@@ -74,17 +74,17 @@ public enum ImageFiles {
     COPY managed-settings.json /etc/claude-code/
 
     # Pushes use the git token from the app settings.
-    RUN git config --system credential.helper /usr/local/share/code-grail/git-credential-token.sh
+    RUN git config --system credential.helper /usr/local/share/clotainer/git-credential-token.sh
 
     # The tools of the project come last, so that images with other tools share the layers above.
     COPY java.fish /etc/fish/conf.d/
-    COPY install-tools.sh /usr/local/share/code-grail/
+    COPY install-tools.sh /usr/local/share/clotainer/
     ENV PATH=/opt/tools/bin:$PATH
     ARG TOOLS=""
-    RUN bash /usr/local/share/code-grail/install-tools.sh ${TOOLS}
+    RUN bash /usr/local/share/clotainer/install-tools.sh ${TOOLS}
 
     EXPOSE 8000
-    ENTRYPOINT ["/usr/local/share/code-grail/entrypoint.sh"]
+    ENTRYPOINT ["/usr/local/share/clotainer/entrypoint.sh"]
     """#
 
     /// Runs as root: prepares the folders, sets the firewall, then starts the editor as `dev`
@@ -125,7 +125,7 @@ public enum ImageFiles {
     ' "${WW_HOST_CLAUDE:-}"
 
     if [ "${WW_FIREWALL:-on}" = "on" ]; then
-      if ! /usr/local/share/code-grail/init-firewall.sh; then
+      if ! /usr/local/share/clotainer/init-firewall.sh; then
         echo "ERROR: The firewall setup failed. The editor does not start without it." >&2
         echo "Turn off the firewall in the app settings if this container runtime cannot run iptables." >&2
         exit 70
@@ -157,10 +157,10 @@ public enum ImageFiles {
     # The scripts of the app use the Node.js of the image, not the version of the project.
     # Forwarded ports: a relay as dev finds the servers, and makes the servers on localhost reachable from the Mac.
     setpriv --reuid=dev --regid=dev --init-groups --inh-caps=-all --bounding-set=-all --no-new-privs \
-      /usr/local/bin/node /usr/local/share/code-grail/port-relay.js &
+      /usr/local/bin/node /usr/local/share/clotainer/port-relay.js &
 
     # The VS Code settings of the app, like the assistant and Retro. They come after the user settings in the browser.
-    setpriv --reuid=dev --regid=dev --init-groups /usr/local/bin/node /usr/local/share/code-grail/machine-settings.js "${WW_EDITOR_SETTINGS:-null}" \
+    setpriv --reuid=dev --regid=dev --init-groups /usr/local/bin/node /usr/local/share/clotainer/machine-settings.js "${WW_EDITOR_SETTINGS:-null}" \
       || echo "WARNING: The VS Code settings from the app do not apply." >&2
 
     if [ -d /opt/tools/java ]; then export JAVA_HOME=/opt/tools/java; fi
@@ -173,7 +173,7 @@ public enum ImageFiles {
           VSCODE_CLI_DATA_DIR=/data/cli \
           CLAUDE_CONFIG_DIR=/data/claude \
           DISABLE_AUTOUPDATER=1 \
-          "NODE_OPTIONS=--require /usr/local/share/code-grail/disable-trust.js" \
+          "NODE_OPTIONS=--require /usr/local/share/clotainer/disable-trust.js" \
       code serve-web \
         --host 0.0.0.0 \
         --port 8000 \
@@ -240,7 +240,7 @@ public enum ImageFiles {
     while read -r host || [ -n "$host" ]; do
       case "$host" in ''|'#'*) continue ;; esac
       add_host "$host"
-    done < /usr/local/share/code-grail/allowed-hosts.txt
+    done < /usr/local/share/clotainer/allowed-hosts.txt
 
     IFS=',' read -r -a extra <<< "${WW_EXTRA_HOSTS:-}"
     for host in "${extra[@]}"; do

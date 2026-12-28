@@ -61,7 +61,7 @@ fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
 
-# Code Grail
+# Clotainer
 .DS_Store
 DerivedData/
 .swiftpm/

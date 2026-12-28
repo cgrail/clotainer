@@ -3,7 +3,7 @@ import SwiftUI
 import WorkspaceCore
 
 @main
-struct CodeGrailApp: App {
+struct ClotainerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model: AppModel
 
@@ -14,7 +14,7 @@ struct CodeGrailApp: App {
     }
 
     var body: some Scene {
-        Window("Code Grail", id: "main") {
+        Window("Clotainer", id: "main") {
             ContentView()
                 .environment(model)
                 .theme(model.settings.theme, appearance: model.settings.appearance,

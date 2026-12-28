@@ -3,9 +3,9 @@ import XCTest
 
 final class AppUpdateTests: XCTestCase {
     private let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    private var app: URL { root.appendingPathComponent("Applications/CodeGrail.app") }
+    private var app: URL { root.appendingPathComponent("Applications/Clotainer.app") }
     private var folder: URL { root.appendingPathComponent("update") }
-    private var newApp: URL { folder.appendingPathComponent("CodeGrail.app") }
+    private var newApp: URL { folder.appendingPathComponent("Clotainer.app") }
     private let runner = FakeRunner()
 
     override func setUpWithError() throws { try Self.writeApp(app, version: "0.9.0") }
@@ -45,7 +45,7 @@ final class AppUpdateTests: XCTestCase {
         release("v0.10.0")
         let ready = try await update().prepare()
         XCTAssertEqual(ready, "0.10.0")
-        XCTAssertTrue(runner.calls.contains { $0.last == "https://github.com/cgrail/code-grail/releases/download/v0.10.0/CodeGrail.dmg" })
+        XCTAssertTrue(runner.calls.contains { $0.last == "https://github.com/cgrail/clotainer/releases/download/v0.10.0/Clotainer.dmg" })
         XCTAssertTrue(runner.calls.contains { $0.starts(with: ["hdiutil", "detach"]) })
 
         let again = try await update().prepare()

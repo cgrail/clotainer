@@ -4,7 +4,7 @@ import Foundation
 /// Hooks in the managed settings of Claude Code write a marker file in the container or VM, and the app reads it.
 /// The terminal has its own bell, so Claude Code in the terminal writes no marker.
 public enum EditorAttention {
-    static let markerPath = "/tmp/code-grail-attention"
+    static let markerPath = "/tmp/clotainer-attention"
     /// Claude Code sets `CLAUDE_CODE_ENTRYPOINT` to `cli` in the terminal.
     static let hookCommand = "[ \"$CLAUDE_CODE_ENTRYPOINT\" = cli ] || date +%s > \(markerPath)"
 
