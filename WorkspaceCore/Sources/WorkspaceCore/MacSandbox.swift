@@ -55,10 +55,14 @@ public struct MacSandbox: Sendable {
 
     /// Makes the folders of the sandbox. Only the user can open them.
     public func prepare() throws {
-        for path in [dataPath, sharedPath, temporaryPath] + systemFolders {
+        for path in [dataPath, sharedPath, temporaryPath] {
             try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
             // This fails if another user of the Mac made the folder.
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: path)
+        }
+        // macOS makes these folders too, when a program in the sandbox asks for them. It protects them, so a change of their mode fails.
+        for path in systemFolders {
+            try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         }
         // shortcut: a new folder stops the copy of the sign-in from the volume of version 0.2. Copy it here if people miss it.
         try FileManager.default.createDirectory(atPath: claudePath, withIntermediateDirectories: true)
@@ -66,8 +70,15 @@ public struct MacSandbox: Sendable {
 
     /// Deletes the data of the sandbox. The folder of the project and the shared data stay.
     public func deleteData() throws {
-        for path in [dataPath, temporaryPath] + systemFolders where FileManager.default.fileExists(atPath: path) {
+        for path in [dataPath, temporaryPath] where FileManager.default.fileExists(atPath: path) {
             try FileManager.default.removeItem(atPath: path)
+        }
+        for path in systemFolders where FileManager.default.fileExists(atPath: path) {
+            for name in try FileManager.default.contentsOfDirectory(atPath: path) {
+                try FileManager.default.removeItem(atPath: path + "/" + name)
+            }
+            // This fails for a folder that macOS made and protects. It stays, but it is empty.
+            try? FileManager.default.removeItem(atPath: path)
         }
     }
 

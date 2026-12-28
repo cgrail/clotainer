@@ -135,6 +135,18 @@ final class MacSandboxTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: project))
     }
 
+    /// `dirhelper` of macOS protects the folders that it makes. The immutable flag stops a change of the mode and a delete in the same way.
+    func testStartsAndDeletesWithProtectedSystemFolders() throws {
+        let protect = { (on: Bool) in
+            for path in self.sandbox.systemFolders { try FileManager.default.setAttributes([.immutable: on], ofItemAtPath: path) }
+        }
+        try protect(true)
+        defer { try? protect(false) }
+        XCTAssertNoThrow(try sandbox.prepare())
+        XCTAssertNoThrow(try sandbox.deleteData())
+        XCTAssertFalse(FileManager.default.fileExists(atPath: sandbox.dataPath))
+    }
+
     func testEachSandboxHasItsOwnWebStorage() {
         let url = { (name: String) in ContainerSpec.editorURL(port: 1, basePath: "/" + name, token: "t", folder: "/a") }
         XCTAssertNil(MacSandbox.storageID(for: url("ww-app-1")))
