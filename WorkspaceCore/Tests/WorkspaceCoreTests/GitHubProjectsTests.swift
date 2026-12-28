@@ -15,6 +15,54 @@ final class GitHubProjectsTests: XCTestCase {
         XCTAssertEqual(owners.map(\.title), ["Christian Grail (cgrail)", "grails-team", "open-tools"])
     }
 
+    func testOwnersOfAllHostsLeaveOutAHostThatDoesNotAnswer() async throws {
+        let runner = FakeRunner()
+        runner.on(["gh", "auth", "status"], status: 1, errorOutput: """
+        git.example
+          ✓ Logged in to git.example account chris (keyring)
+        github.com
+          ✓ Logged in to github.com account cgrail (keyring)
+        offline.example
+          X Timeout trying to log in to offline.example account chris (keyring)
+        """)
+        let user = ["gh", "api", "user", "--jq", #".login + "\t" + (.name // "")"#, "--hostname"]
+        runner.on(user + ["github.com"], output: "cgrail\t\n")
+        runner.on(user + ["git.example"], output: "chris\tChristian\n")
+        runner.on(user + ["offline.example"], status: 1, errorOutput: "no such host")
+
+        let owners = try await GitHubProjects(runner: runner).ownersOnAllHosts()
+
+        XCTAssertEqual(owners.map(\.title), ["cgrail", "Christian (chris) on git.example"])
+        XCTAssertEqual(owners.map(\.id), ["github.com/cgrail", "git.example/chris"])
+    }
+
+    func testOwnersOfAllHostsGiveTheErrorWithoutASignIn() async {
+        let runner = FakeRunner()
+        runner.on(["gh"], status: 1, errorOutput: "You are not logged into any GitHub hosts.")
+        do {
+            _ = try await GitHubProjects(runner: runner).ownersOnAllHosts()
+            XCTFail("no error")
+        } catch {
+            XCTAssertTrue(error.localizedDescription.contains("not logged into"))
+        }
+    }
+
+    func testRepositoryOfAnotherSignInHostIsListedAndClonedWithGh() async throws {
+        let runner = FakeRunner()
+        runner.on(["env", "GH_HOST=git.example", "gh", "repo", "list", "team"], output: """
+        [{"description":"","isArchived":false,"isPrivate":true,"name":"app","nameWithOwner":"team/app"}]
+        """)
+        runner.on(["gh", "auth", "status"], output: "git.example\n  ✓ Logged in to git.example account chris (keyring)\n")
+        let projects = GitHubProjects(runner: runner)
+
+        let repositories = try await projects.repositories(of: GitHubOwner(host: "git.example", login: "team", name: nil))
+        XCTAssertEqual(repositories.map(\.nameWithOwner), ["git.example/team/app"])
+        XCTAssertTrue(repositories[0].isPrivate)
+        try await projects.clone(repositories[0], rootPath: "/ws", folderExists: { _ in false })
+
+        XCTAssertEqual(runner.calls.last, ["gh", "repo", "clone", "https://git.example/team/app", "/ws/app", "--", "--progress"])
+    }
+
     func testRepositoriesComeFromTheJSONOfGh() async throws {
         let runner = FakeRunner()
         runner.on(["gh", "repo", "list"], output: """
@@ -23,7 +71,7 @@ final class GitHubProjectsTests: XCTestCase {
          {"description":"","isArchived":true,"isPrivate":false,"name":"old","nameWithOwner":"cgrail/old"}]
         """)
 
-        let repositories = try await GitHubProjects(runner: runner).repositories(owner: "cgrail")
+        let repositories = try await GitHubProjects(runner: runner).repositories(of: GitHubOwner(host: "github.com", login: "cgrail", name: nil))
 
         XCTAssertEqual(runner.calls.last, ["gh", "repo", "list", "cgrail", "--limit", "1000",
                                            "--json", "name,nameWithOwner,description,isPrivate,isArchived"])
@@ -91,11 +139,12 @@ final class GitHubProjectsTests: XCTestCase {
 
     func testCloneFromAnotherHostUsesGitWithoutTheGitHubSignIn() async throws {
         let runner = FakeRunner()
-        let linux = GitHubRepository(name: "linux", nameWithOwner: "git.example/linux", address: "https://git.example/linux.git")
+        runner.on(["gh", "auth", "status"], output: "github.com\n  ✓ Logged in to github.com account cgrail (keyring)\n")
+        let linux = GitHubRepository(name: "linux", nameWithOwner: "git.example/os/linux", address: "https://git.example/os/linux.git")
         let projects = GitHubProjects(runner: runner)
         try await projects.clone(linux, rootPath: "/ws", folderExists: { _ in false })
-        XCTAssertEqual(runner.calls, [["git"] + HostGit.arguments(in: "/ws", [
-            "clone", "--progress", "--", "https://git.example/linux.git", "/ws/linux"])])
+        XCTAssertEqual(runner.calls.last, ["git"] + HostGit.arguments(in: "/ws", [
+            "clone", "--progress", "--", "https://git.example/os/linux.git", "/ws/linux"]))
 
         runner.on(["git"], status: 128, errorOutput: "fatal: repository not found")
         do {
@@ -135,7 +184,7 @@ final class GitHubProjectsTests: XCTestCase {
         let runner = FakeRunner()
         runner.on(["gh"], status: 127, errorOutput: "env: gh: No such file or directory")
 
-        await assertThrows(.notInstalled) { _ = try await GitHubProjects(runner: runner).owners() }
+        await assertThrows(.notInstalled) { _ = try await GitHubProjects(runner: runner).ownersOnAllHosts() }
         XCTAssertTrue(GitHubProjectsError.notInstalled.localizedDescription.contains("brew install gh"))
     }
 
@@ -144,7 +193,7 @@ final class GitHubProjectsTests: XCTestCase {
         runner.on(["gh"], status: 4, errorOutput: "To get started with GitHub CLI, please run:  gh auth login")
 
         do {
-            _ = try await GitHubProjects(runner: runner).repositories(owner: "cgrail")
+            _ = try await GitHubProjects(runner: runner).repositories(of: GitHubOwner(host: "github.com", login: "cgrail", name: nil))
             XCTFail("Expected an error")
         } catch {
             XCTAssertTrue(error.localizedDescription.hasPrefix("gh repo list failed with status 4"))

@@ -26,14 +26,19 @@ public struct GitHubRepository: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
-/// An account or organization that owns repositories on GitHub.
-public struct GitHubOwner: Hashable, Sendable {
+/// An account or organization that owns repositories on GitHub or on a GitHub Enterprise host.
+public struct GitHubOwner: Hashable, Identifiable, Sendable {
+    /// Two hosts can have the same login.
+    public var id: String { host + "/" + login }
+    public let host: String
     public let login: String
     /// The name of the profile, for example `Christian Grail`. `nil` when the profile has none.
     public let name: String?
 
     /// The name first, because enterprise logins are often only numbers and letters.
-    public var title: String { name.map { "\($0) (\(login))" } ?? login }
+    public var title: String {
+        (name.map { "\($0) (\(login))" } ?? login) + (host == GitHubProjects.host ? "" : " on " + host)
+    }
 }
 
 public enum GitHubProjectsError: Error, Equatable, LocalizedError {
@@ -70,24 +75,66 @@ public struct GitHubProjects: Sendable {
         self.runner = runner
     }
 
+    /// The hosts that `gh` has a sign-in for, github.com first. Empty without a sign-in.
+    /// Not from `gh auth token`: with a token in the environment, it says yes for each host.
+    func signInHosts() async throws -> [String] {
+        // The status is 1 when one host has a problem. The list of the hosts is then in the error output.
+        let result = try await runner.run(Self.tool, ["auth", "status"])
+        if result.status == 127 { throw GitHubProjectsError.notInstalled }
+        // The name of a host is alone on its line. The lines about it have spaces.
+        let hosts = (result.output + "\n" + result.errorOutput).split(whereSeparator: \.isNewline).map(String.init)
+            .filter { $0.wholeMatch(of: #/[A-Za-z0-9.-]+/#) != nil }
+        return hosts.filter { $0 == Self.host } + hosts.filter { $0 != Self.host }
+    }
+
+    /// The owners on all hosts of `gh`. A host that does not answer, for example without the VPN, is left out.
+    public func ownersOnAllHosts() async throws -> [GitHubOwner] {
+        var result: [GitHubOwner] = []
+        var failure: Error?
+        let hosts = try await signInHosts()
+        // Without a sign-in, the error of `gh` says what to do.
+        for host in hosts.isEmpty ? [Self.host] : hosts {
+            do { result += try await owners(host: host) } catch { failure = failure ?? error }
+        }
+        if result.isEmpty, let failure { throw failure }
+        return result
+    }
+
     /// The account of the `gh` sign-in first, then its organizations.
-    public func owners() async throws -> [GitHubOwner] {
-        let user = try await run(["api", "user", "--jq", #".login + "\t" + (.name // "")"#])
-        let organizations = try await run(["api", "user/orgs", "--paginate", "--jq", ".[].login"])
+    func owners(host: String = Self.host) async throws -> [GitHubOwner] {
+        let user = try await run(["api", "user", "--jq", #".login + "\t" + (.name // "")"#, "--hostname", host])
+        let organizations = try await run(["api", "user/orgs", "--paginate", "--jq", ".[].login", "--hostname", host])
         var result: [GitHubOwner] = []
         for line in Self.lines(user) + Self.lines(organizations) {
             let fields = line.split(separator: "\t", maxSplits: 1).map(String.init)
-            let owner = GitHubOwner(login: fields[0], name: fields.count > 1 ? fields[1] : nil)
+            let owner = GitHubOwner(host: host, login: fields[0], name: fields.count > 1 ? fields[1] : nil)
             if !result.contains(where: { $0.login == owner.login }) { result.append(owner) }
         }
         return result
     }
 
     /// The repositories of `owner`, in the order of `gh`: the most recently changed first.
-    public func repositories(owner: String) async throws -> [GitHubRepository] {
-        let output = try await run(["repo", "list", owner, "--limit", String(Self.listLimit),
-                                    "--json", "name,nameWithOwner,description,isPrivate,isArchived"])
-        return try JSONDecoder().decode([GitHubRepository].self, from: Data(output.utf8))
+    public func repositories(of owner: GitHubOwner) async throws -> [GitHubRepository] {
+        let arguments = ["repo", "list", owner.login, "--limit", String(Self.listLimit),
+                         "--json", "name,nameWithOwner,description,isPrivate,isArchived"]
+        let isGitHub = owner.host == Self.host
+        // `gh repo list` has no option for the host.
+        let result = isGitHub ? try await runner.run(Self.tool, arguments)
+            : try await runner.run("env", ["GH_HOST=" + owner.host, Self.tool] + arguments)
+        try Self.check(result, arguments)
+        let repositories = try JSONDecoder().decode([GitHubRepository].self, from: Data(result.output.utf8))
+        return isGitHub ? repositories : repositories.map {
+            let name = owner.host + "/" + $0.nameWithOwner
+            return GitHubRepository(name: $0.name, nameWithOwner: name, description: $0.description,
+                                    isPrivate: $0.isPrivate, isArchived: $0.isArchived, address: "https://" + name)
+        }
+    }
+
+    /// `true` for the `https` address of a repository on a host that `gh` has a sign-in for.
+    private func hasSignIn(for address: String) async -> Bool {
+        guard let url = URLComponents(string: address), url.scheme?.lowercased() == "https", url.port == nil,
+              url.path.split(separator: "/").count == 2, let host = url.host?.lowercased() else { return false }
+        return (try? await signInHosts())?.contains { $0.lowercased() == host } ?? false
     }
 
     /// Up to 50 repositories that the account of the `gh` sign-in created, committed to or opened pull requests in.
@@ -136,7 +183,7 @@ public struct GitHubProjects: Sendable {
         rootPath + "/" + repository.name
     }
 
-    /// Clones `repository` into `<root>/<name>` and returns that path. Another git host gets no GitHub sign-in.
+    /// Clones `repository` into `<root>/<name>` and returns that path. git clones from a host without a sign-in of `gh`.
     /// - Parameters:
     ///   - folderExists: tells if a path already exists.
     ///   - onOutput: gets the output of git while it runs, with the progress in percent.
@@ -150,8 +197,10 @@ public struct GitHubProjects: Sendable {
         let path = Self.clonePath(for: repository, rootPath: rootPath)
         guard !folderExists(path) else { throw GitHubProjectsError.folderExists(path) }
         // git shows the progress only to a terminal, unless it gets `--progress`.
-        let arguments = ["repo", "clone", repository.nameWithOwner, path, "--", "--progress"]
-        let result = if let address = repository.address {
+        let arguments = ["repo", "clone", repository.address ?? repository.nameWithOwner, path, "--", "--progress"]
+        var gitAddress = repository.address
+        if let address = gitAddress, await hasSignIn(for: address) { gitAddress = nil }
+        let result = if let address = gitAddress {
             try await runner.run("git", HostGit.arguments(in: rootPath, ["clone", "--progress", "--", address, path]), onOutput: onOutput)
         } else {
             try await runner.run(Self.tool, arguments, onOutput: onOutput)
@@ -159,7 +208,7 @@ public struct GitHubProjects: Sendable {
         if !result.succeeded && result.errorOutput.contains("git-lfs: command not found") {
             throw GitHubProjectsError.gitLFSMissing(path)
         }
-        if repository.address != nil, !result.succeeded { throw CommandError(command: "git clone", result: result) }
+        if gitAddress != nil, !result.succeeded { throw CommandError(command: "git clone", result: result) }
         try Self.check(result, arguments)
         return path
     }

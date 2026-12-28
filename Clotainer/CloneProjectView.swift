@@ -1,7 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
-/// **Clone from GitHub**, a sub view: lists the GitHub repositories of the `gh` sign-in and clones one into the workspace folder.
+/// **Clone from GitHub**, a sub view: lists the repositories on each GitHub host of the `gh` sign-in and clones one into the workspace folder.
 /// From a link or from **Home**, it shows only that repository, which can be on another git host. The options of the new project are above **Clone**.
 struct CloneProjectView: View {
     @Environment(\.theme) private var theme
@@ -37,7 +37,7 @@ struct CloneProjectView: View {
                     } else {
                         HStack {
                             Picker("Owner", selection: $owner) {
-                                ForEach(owners, id: \.login) { Text($0.title).tag($0.login) }
+                                ForEach(owners) { Text($0.title).tag($0.id) }
                             }
                             .disabled(owners.isEmpty)
                             TextField("Search", text: $query, prompt: Text("Name or description"))
@@ -113,21 +113,21 @@ struct CloneProjectView: View {
         isLoading = true
         defer { isLoading = false }
         do {
-            owners = try await model.gitHub.owners()
-            if owner.isEmpty, let first = owners.first { owner = first.login }
+            owners = try await model.gitHub.ownersOnAllHosts()
+            if owner.isEmpty, let first = owners.first { owner = first.id }
         } catch {
             message = error.localizedDescription
         }
     }
 
     private func loadRepositories() async {
-        guard !owner.isEmpty else { return }
+        guard let owner = owners.first(where: { $0.id == owner }) else { return }
         isLoading = true
         defer { isLoading = false }
         message = nil
         selection = nil
         do {
-            repositories = try await model.gitHub.repositories(owner: owner)
+            repositories = try await model.gitHub.repositories(of: owner)
         } catch {
             repositories = []
             message = error.localizedDescription

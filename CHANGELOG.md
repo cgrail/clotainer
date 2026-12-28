@@ -2,6 +2,7 @@
 
 ## 0.6.0
 
+- **Clone from GitHub** also lists and clones the repositories on your GitHub Enterprise hosts: each host that the GitHub CLI has a sign-in for. An `https://` address of such a host in **Clone a Repository** uses this sign-in too.
 - The app makes the workspace folder `clotainer` in your home folder at the first start, so you can clone a project at once. A workspace folder that you selected stays.
 - The app shows its logo for a moment when it starts. A click hides it at once. **Clotainer > About Clotainer** shows the logo and the version.
 - A container starts when the project uses Node.js 26, like `react`. The image has the library that this version needs. The image version is 38, so the app builds the image again.

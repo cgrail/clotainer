@@ -6,10 +6,10 @@ sidebar_position: 4
 
 ## Clone projects from GitHub
 
-The app clones GitHub repositories with the GitHub CLI on the Mac. It uses the sign-in of the GitHub CLI.
+The app clones GitHub repositories with the GitHub CLI on the Mac. It uses the sign-in of the GitHub CLI, for github.com and for each GitHub Enterprise host.
 
 1. Install the GitHub CLI with `brew install gh`.
-2. Run `gh auth login` in Terminal.
+2. Run `gh auth login` in Terminal. For a GitHub Enterprise host, run `gh auth login --hostname <host>`.
 3. Click **Add** at the top of the sidebar, then **Clone from GitHub…**.
 4. Select the owner and the repository. The list does not show the repositories that are already projects in the workspace folder.
 5. Set the options of the project, then click **Clone**:
@@ -29,6 +29,8 @@ If the clone fails, its row gets a red dot, and its page shows the error. **Try 
 If a repository uses Git LFS and `git-lfs` is not installed, the clone stops with an error.
 Click **Install Git LFS**: a terminal runs `brew install git-lfs` and then checks out the files of the clone.
 The owner list shows your GitHub account and its organizations. Your account shows with the name of your profile, for example "Christian Grail (cgrail)".
+The list also shows the owners on each GitHub Enterprise host of the GitHub CLI, for example "my-team on git.example.org". A host that does not answer does not show. If it needs a VPN, connect the VPN, then open **Clone from GitHub** again.
+The containers and Mac sandboxes push only to github.com. For a project on another host, push with **Push** in the app.
 
 ## Clone from an address
 
@@ -42,7 +44,7 @@ The owner list shows your GitHub account and its organizations. Your account sho
 The address of a page in the repository works too on GitHub, GitLab, Bitbucket, Codeberg and SourceHut, and on other hosts if the name in the address ends with `.git`. The clone gets the default branch.
 `https://git.kernel.org` gives the Linux kernel of Linus Torvalds. The start page of another git host is not a repository. Open the repository there and copy its address.
 If the workspace folder has a clone of the repository, the app selects it. If another project has the same name, for example a fork, the new clone gets the folder `<owner>-<name>`. A name like `.github` loses the point at its start, because the app does not show hidden folders.
-The app clones from GitHub with the GitHub CLI. From another host, it clones with git on the Mac and the sign-in that git has for the host. For a private repository on another host, use the SSH address. With an `https://` address, the clone works, but a later fetch does not, because it uses only the sign-in of the GitHub CLI.
+The app clones with the GitHub CLI from github.com, and from each host that the GitHub CLI has a sign-in for if you paste an `https://` address. From another host, it clones with git on the Mac and the sign-in that git has for the host. For a private repository on such a host, use the SSH address. With an `https://` address, the clone works, but a later fetch does not, because it uses only the sign-in of the GitHub CLI.
 Before the first clone from an SSH host, run `ssh git@<host>` one time in a terminal and accept its key. The key must not need a passphrase, or it must be in the SSH agent.
 
 ## Open a repository from github.com
