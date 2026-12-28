@@ -36,11 +36,27 @@ Each project and each worktree gets its own VS Code, and that VS Code runs in it
 
 The sidebar on the left shows your projects and their worktrees. The right side shows VS Code, the terminal, the git history or the GitHub page of the selected worktree.
 
+**Home: what happened in your repositories.** **Live Map** shows the last 24 hours of one GitHub repository as a git graph.
+The open pull requests are at the top, and each one has its own color. Below them are the newest commits and merges.
+**Home** also shows the last commits of each project, and the newest branches and pull requests.
+
 ![The Home page of clotainer: the projects in the sidebar, and Live Map with the pull requests and commits of a repository](docs/content/images/home.png)
 
-![The Overview page of a project: the buttons for git and worktrees, the commands, the git history and the sandbox](docs/content/images/overview.png)
+**The idea: one sandbox for each project.** VS Code and Claude Code run inside the sandbox of their project.
+They cannot read your Downloads, your Photos or your other projects. A worktree, for example for a pull request, gets its own sandbox too.
+You do not need Docker: a sandbox runs directly on your Mac, in a Linux container of Apple's `container` tool or in a macOS VM.
+
+![A sketch of clotainer, containers for agents: each project and each worktree runs VS Code and Claude Code in its own sandbox, without access to your other files and projects](docs/content/images/overview.jpg)
+
+**Sandbox: you select the protection.** The **Overview** of each folder compares the four options: how secure they are, what they need and what they protect.
+**Mac Sandbox** is the default and fits most projects. Select **Container** for code that you do not trust, and **macOS VM** for tools like Xcode.
+**Mac** has no sandbox, so use it only for your own code. Below the options are the settings, for example the tools and the network.
 
 ![The Sandbox card in Overview: Mac Sandbox, Container, macOS VM and Mac compared, with the settings and the use of the container below](docs/content/images/sandbox.png)
+
+**Git: check what your agent changed.** The history is at the left, with the picture of each author.
+Select a commit to see its changed files, and select a file to see its changes.
+Changes that are not committed show above the history, and you can commit them there.
 
 ![The Git page of a project: the history with the pictures of the authors, the changed files of a commit and the diff of a file](docs/content/images/git.png)
 
