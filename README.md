@@ -1,7 +1,7 @@
 # clotainer - containers for agents
 
 Let Claude Code and other agents work on your code, without access to your personal files.
-clotainer is a Mac app that runs VS Code, the terminal and your agents in a sandbox. An agent in it cannot read your documents, your photos, your messages or your other projects.
+clotainer is a Mac app that runs VS Code, the terminal and your agents in sandboxes. An agent in it cannot read your documents, your photos, your messages or your other projects.
 
 Each git project and each worktree gets its own sandbox and its own VS Code. So you and your agents work on many projects, branches and pull requests at the same time, all in one window.
 
