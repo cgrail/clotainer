@@ -2,6 +2,7 @@
 
 ## 0.6.0
 
+- The app makes the workspace folder `clotainer` in your home folder at the first start, so you can clone a project at once. A workspace folder that you selected stays.
 - The app shows its logo for a moment when it starts. A click hides it at once. **Clotainer > About Clotainer** shows the logo and the version.
 - A container starts when the project uses Node.js 26, like `react`. The image has the library that this version needs. The image version is 38, so the app builds the image again.
 - **Commands** shows the install again when the packages of a `package.json` are for another system. For example, after a switch from **Mac Sandbox** to **Container**, `npm install` shows until the packages for Linux are there. Then `npm start` shows again.

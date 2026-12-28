@@ -137,6 +137,12 @@ extension AppModel {
         await refresh()
     }
 
+    /// Sets the workspace folder of a new user. `nil` when the app cannot make the folder: then **No Workspace** shows.
+    func useDefaultWorkspace() -> String? {
+        settings.workspaceRootPath = try? AppFolders.makeDefaultWorkspace()
+        return settings.workspaceRootPath
+    }
+
     func chooseWorkspaceRoot() {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true

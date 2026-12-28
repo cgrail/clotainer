@@ -6,7 +6,7 @@ sidebar_position: 2
 
 ## Workspace layout
 
-Select one workspace folder. To select another folder later, open **Clotainer > Settings…** and click **General**. The app expects this layout:
+The workspace folder is `clotainer` in your home folder. The app makes it at the first start. To select another folder, open **Clotainer > Settings…** and click **General**. The app expects this layout:
 
 ```
 workspace/
@@ -26,7 +26,7 @@ workspace/
 ## Start
 
 1. Start Clotainer. It shows its logo for a moment. Click the logo to hide it at once.
-2. Select the workspace folder.
+2. Clone a project, see [Clone projects](clone.md). If you already have a folder with projects, select it with **Select Workspace Folder…**.
 3. Select the main checkout of a project or a worktree.
 
 A new project runs in a **Mac Sandbox**. Its first start downloads the VS Code server once, and later starts take seconds.

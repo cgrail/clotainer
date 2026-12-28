@@ -25,6 +25,18 @@ final class AppFoldersTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: oldWebKit.path))
     }
 
+    func testMakesTheDefaultWorkspaceAndKeepsItsProjects() throws {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: home) }
+
+        let path = try AppFolders.makeDefaultWorkspace(home: home)
+        XCTAssertTrue(path.hasSuffix(home.lastPathComponent + "/clotainer"))
+        try FileManager.default.createDirectory(atPath: path + "/project", withIntermediateDirectories: true)
+
+        XCTAssertEqual(try AppFolders.makeDefaultWorkspace(home: home), path)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: path + "/project"))
+    }
+
     func testApplicationSupportHasTheNewName() {
         XCTAssertEqual(AppFolders.applicationSupport.lastPathComponent, "Clotainer")
     }

@@ -180,7 +180,7 @@ final class AppModel {
     // MARK: Workspace
 
     func refresh() async {
-        guard let root = settings.workspaceRootPath else { return }
+        guard let root = settings.workspaceRootPath ?? useDefaultWorkspace() else { return }
         do {
             let scanned = try await WorkspaceScanner(runner: runner).scan(rootPath: root)
             snapshot = scanned
