@@ -39,9 +39,8 @@ final class AppModel {
     var heldOverviewPath: String?
     var readyNotice: ReadyNotice?
     var errorMessage: String?
-    /// The new version of the app that is ready to install. See `AppModel+Update.swift`.
-    var readyUpdate: String?
-    var installsUpdate = false
+    /// The update of the app. See `AppModel+Update.swift`.
+    var update = UpdateState()
     /// The project whose **Network Access** shows as a sub view, or `nil`.
     var networkAccessPath: String?
     /// The page of **Settings** that shows as a sub view, or `nil` for the list of the pages.
@@ -189,7 +188,7 @@ final class AppModel {
             overviews.keep(scanned.projects)
             // The scanner uses the parent folder when the user selected a project folder.
             if scanned.rootPath != root { settings.workspaceRootPath = scanned.rootPath }
-            Task { await deleteUnusedDeployKeys(); await deleteGoneContainerData(); await fetchAll() }
+            Task { await deleteUnusedDeployKeys(); await deleteGoneContainerData(); await deleteOldImages(); await fetchAll() }
         } catch {
             errorMessage = error.localizedDescription
         }

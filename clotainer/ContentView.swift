@@ -22,7 +22,7 @@ struct ContentView: View {
         } detail: {
             EditorArea(showsCloneProject: $model.showsCloneProject)
                 .safeAreaInset(edge: .top, spacing: 0) { NoticeBars() }
-                .overlay(alignment: .bottom) { VStack(spacing: 0) { ReadyToast(); ServerToast() } }
+                .overlay(alignment: .bottom) { VStack(spacing: 0) { ReadyToast(); ServerToast(); UpdateToast() } }
                 // On the content column, so the field is at the right of the toolbar, not in the sidebar section.
                 .modifier(ToolbarSearch())
         }

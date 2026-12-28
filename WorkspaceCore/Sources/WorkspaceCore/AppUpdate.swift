@@ -26,11 +26,16 @@ public struct AppUpdate: Sendable {
         self.folder = folder
     }
 
+    /// `false` for an app that is not a release, like a build from Xcode, or that the user cannot replace.
+    public func canUpdate() async -> Bool {
+        guard FileManager.default.isWritableFile(atPath: app.deletingLastPathComponent().path) else { return false }
+        return (try? await verify(app)) != nil
+    }
+
     /// Downloads the newest release if it is newer than the app. Returns its version when it is ready to install.
-    /// An app that is not a release, like a build from Xcode, or that the user cannot replace gets no update.
+    /// Without `canUpdate`, there is no update.
     public func prepare() async throws -> String? {
-        guard FileManager.default.isWritableFile(atPath: app.deletingLastPathComponent().path),
-              (try? await verify(app)) != nil else { return nil }
+        guard await canUpdate() else { return nil }
         let release = try await runner.runChecked("curl", ["-fsSL", "--max-time", "60", Self.latestRelease]).output
         guard let version = Self.version(inRelease: Data(release.utf8)),
               version.compare(currentVersion, options: .numeric) == .orderedDescending else {

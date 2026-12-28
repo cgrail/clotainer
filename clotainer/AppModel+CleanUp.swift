@@ -25,4 +25,10 @@ extension AppModel {
         // Does not follow a link: a link to a disk that is not connected is still there.
         await containers.deleteGoneData(in: rootPath) { (try? FileManager.default.attributesOfItem(atPath: $0)) != nil }
     }
+
+    /// Deletes the container images that no folder uses, one time after each update of the app.
+    func deleteOldImages() async {
+        let cleaned = await containers.cleanUpImages(after: settings.imagesCleanedVersion, version: appVersion, used: usedImages)
+        if settings.imagesCleanedVersion != cleaned { settings.imagesCleanedVersion = cleaned }
+    }
 }

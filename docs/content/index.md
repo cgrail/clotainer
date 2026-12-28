@@ -33,10 +33,13 @@ To check again, select **clotainer > Check Requirements…**.
 
 **clotainer > About clotainer** shows the version that you have and links to the GitHub repository and to the commit of the release.
 The app looks for a new version on GitHub when it starts and every 6 hours, and downloads it in the background.
+To check now, select **clotainer > Check for Updates…**. A message at the bottom of the window shows the result.
 When the new version is ready, **Update and Restart** shows at the top right of the window.
 Click it to install the version and start the app again. This ends the open terminals and stops the containers, like when you quit the app.
 
-If your macOS user cannot change the folder of the app, the button does not show. Then install the new version by hand, like above.
+After an update, the app deletes the container images that no folder uses, for example the ones of the old version. The open files, the layout and the terminal history of VS Code stay, and the VMs stay too.
+
+If your macOS user cannot change the folder of the app, the button does not show, and **Check for Updates…** says so. Then install the new version by hand, like above.
 
 ## Where to go next
 

@@ -26,7 +26,10 @@ struct ClotainerApp: App {
                 .onOpenURL { model.open($0) }
         }
         .commands {
-            CommandGroup(replacing: .appInfo) { AboutButton() }
+            CommandGroup(replacing: .appInfo) {
+                AboutButton()
+                CheckForUpdatesButton(model: model)
+            }
             CommandGroup(replacing: .newItem) {
                 Button("New Container Terminal") { model.openTerminal(.container) }
                     .keyboardShortcut("t", modifiers: .command)

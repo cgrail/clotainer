@@ -67,7 +67,11 @@ final class AppUpdateTests: XCTestCase {
 
     func testAnAppThatIsNotAReleaseGetsNoUpdate() async throws {
         release("v0.10.0")
+        let canUpdateRelease = await update().canUpdate()
+        XCTAssertTrue(canUpdateRelease)
         runner.on(["codesign"], status: 3)
+        let canUpdate = await update().canUpdate()
+        XCTAssertFalse(canUpdate)
         let ready = try await update().prepare()
         XCTAssertNil(ready)
         XCTAssertFalse(runner.calls.contains { $0[0] == "curl" })

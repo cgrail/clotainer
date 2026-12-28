@@ -73,4 +73,11 @@ extension ContainerManager {
         forgetPreparations(of: tags)
         try await runner.runChecked(Self.tool, ["image", "delete"] + tags)
     }
+
+    /// Deletes the unused images one time for each `version` of the app, because an update can leave the images of the old one.
+    /// Returns the version of the last clean up: after an error it is still `cleanedVersion`, so the next call tries again.
+    public func cleanUpImages(after cleanedVersion: String?, version: String, used: Set<ContainerImage>) async -> String? {
+        guard cleanedVersion != version, (try? await deleteUnusedImages(used: used)) != nil else { return cleanedVersion }
+        return version
+    }
 }

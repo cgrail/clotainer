@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0
+
+- **clotainer > Check for Updates…** looks for a new version now and shows the result.
+- After an update, the app deletes the container images that no folder uses, for example the ones of the old version. The open files, the layout and the terminal history of VS Code stay, and the VMs stay too.
+
 ## 0.13.0
 
 - The logo at the start of the app shows for about one second, half as long as before.

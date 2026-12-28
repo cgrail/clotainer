@@ -117,6 +117,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var deployKeys: [String: DeployKey] = [:]
     /// How **Claude** in the sidebar shows Claude Code.
     public var claudeMode = ClaudeMode.chat
+    /// The version of the app that last deleted the unused container images. See `ContainerManager.cleanUpImages`.
+    public var imagesCleanedVersion: String?
     /// The paths of the last used targets, the newest first.
     public private(set) var recentTargetPaths: [String] = []
 
@@ -227,6 +229,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case projectsOpeningServerPages
         case deployKeyRepositories
         case deployKeys
+        case imagesCleanedVersion
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -288,5 +291,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
         projectsOpeningServerPages = try container.decodeIfPresent([String].self, forKey: .projectsOpeningServerPages) ?? []
         deployKeyRepositories = try container.decodeIfPresent([String: String].self, forKey: .deployKeyRepositories) ?? [:]
         deployKeys = try container.decodeIfPresent([String: DeployKey].self, forKey: .deployKeys) ?? [:]
+        imagesCleanedVersion = try container.decodeIfPresent(String.self, forKey: .imagesCleanedVersion)
     }
 }
