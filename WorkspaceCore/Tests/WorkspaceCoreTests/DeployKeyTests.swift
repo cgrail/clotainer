@@ -38,6 +38,36 @@ final class DeployKeyTests: XCTestCase {
         XCTAssertNil(keys.access(key))
     }
 
+    @MainActor
+    func testOverlappingStartsLeaveOneKey() async throws {
+        fake.on(api + ["repos/me/app/keys"], output: "42\n")
+        var saved: DeployKey?
+        let keys = keys, target = target
+        let start = { @MainActor in try await keys.access(for: target, repository: "me/app", saved: { saved }, save: { saved = $0 }) }
+        let first = Task { try await start() }, second = Task { try await start() }
+        let accesses = [try await first.value, try await second.value]
+        XCTAssertEqual(fake.calls.filter { $0.contains("read_only=false") }.count, 2, "both starts made a key")
+        XCTAssertEqual(fake.calls.filter { $0.contains("DELETE") }.count, 1)
+        let key = try XCTUnwrap(saved)
+        XCTAssertEqual(files, [key.file])
+        XCTAssertEqual(accesses, [keys.access(key), keys.access(key)])
+
+        // A later start uses the key again. A key without its file gets a new one.
+        let count = fake.calls.count
+        _ = try await start()
+        XCTAssertEqual(fake.calls.count, count)
+        try FileManager.default.removeItem(atPath: folder + "/" + key.file)
+        _ = try await start()
+        XCTAssertNotEqual(saved, key)
+
+        saved = nil
+        let cancelled = Task { try await start() }
+        cancelled.cancel()
+        let result = await cancelled.result
+        XCTAssertThrowsError(try result.get()) { XCTAssertTrue($0 is CancellationError) }
+        XCTAssertNil(saved)
+    }
+
     func testAKeyThatGitHubRefusesLeavesNoFile() async {
         fake.on(api, status: 1, errorOutput: "gh: Not Found (HTTP 404)")
         do {

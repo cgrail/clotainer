@@ -78,6 +78,25 @@ public struct DeployKeys: Sendable {
         }
     }
 
+    /// The access for a start of `target`, with the saved key or a new one. A cancelled start makes no key.
+    /// Two starts of a folder can overlap, for example when both waited for the image. Then the first saved key stays, so GitHub has no key that the app does not know.
+    @MainActor
+    public func access(for target: EditorTarget, repository: String, saved: () -> DeployKey?, save: (DeployKey) -> Void) async throws -> DeployKey.Access? {
+        try Task.checkCancellation()
+        let old = saved()
+        if let old {
+            if old.repository == repository, let access = access(old) { return access }
+            try await delete(old)
+        }
+        let key = try await create(for: target, repository: repository)
+        if let other = saved(), other != old, other.repository == repository, let access = access(other) {
+            try await delete(key)
+            return access
+        }
+        save(key)
+        return access(key)
+    }
+
     /// `nil` when the file is gone, also after `delete` failed on GitHub.
     public func access(_ key: DeployKey) -> DeployKey.Access? {
         (try? String(contentsOfFile: folder + "/" + key.file, encoding: .utf8)).map { DeployKey.Access(repository: key.repository, privateKey: $0) }

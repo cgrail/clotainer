@@ -13,13 +13,10 @@ extension AppModel {
         case .none: return (nil, nil)
         case .deployKey(let repository):
             do {
-                if let old = settings.deployKeys[target.path] {
-                    if old.repository == repository, let access = deployKeys.access(old) { return (nil, access) }
-                    try await deployKeys.delete(old)
-                }
-                let key = try await deployKeys.create(for: target, repository: repository)
-                settings.deployKeys[target.path] = key
-                return (nil, deployKeys.access(key))
+                return (nil, try await deployKeys.access(for: target, repository: repository, saved: { settings.deployKeys[target.path] },
+                                                         save: { settings.deployKeys[target.path] = $0 }))
+            } catch is CancellationError {
+                return (nil, nil)
             } catch {
                 errorMessage = "\(target.name) starts without access to GitHub, because the app could not make a deploy key for \(repository). \(error.localizedDescription)"
                 return (nil, nil)
