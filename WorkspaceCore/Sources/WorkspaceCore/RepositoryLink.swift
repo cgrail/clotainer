@@ -30,6 +30,11 @@ public struct RepositoryLink: Equatable, Sendable {
 
     static let plainCharacters = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "._-"))
 
+    /// `true` for an app in an Applications folder. **Settings** offers no other app for the links, like a build in Xcode.
+    public static func offers(_ app: URL, home: String = NSHomeDirectory()) -> Bool {
+        ["/Applications/", home + "/Applications/"].contains { app.standardizedFileURL.path.hasPrefix($0) }
+    }
+
     init(repository: GitHubRepository) {
         self.repository = repository
         branch = nil

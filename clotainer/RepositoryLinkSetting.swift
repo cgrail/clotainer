@@ -3,7 +3,8 @@ import SwiftUI
 import WorkspaceCore
 
 /// The app that macOS opens for the links of **Open with GitHub Desktop** on github.com. macOS has no setting for it,
-/// so the app sets it. Each app that can open the links is in the list, also GitHub Desktop to switch back.
+/// so the app sets it. Each app in an Applications folder that can open the links is in the list, also GitHub Desktop
+/// to switch back.
 struct RepositoryLinkSetting: View {
     @Environment(AppModel.self) private var model
     @State private var apps: [URL] = []
@@ -12,13 +13,13 @@ struct RepositoryLinkSetting: View {
 
     var body: some View {
         Picker("Open with GitHub Desktop opens", selection: Binding(get: { current }, set: { $0.map(use) })) {
-            if current == nil { Text("No app").tag(URL?.none) }
+            if current == nil { Text("Select an app").tag(URL?.none) }
             ForEach(apps, id: \.self) { Text(title(of: $0)).tag(Optional($0)) }
         }
         .onAppear(perform: load)
     }
 
-    /// The name of the app, with its folder when two apps have the same name, like a build of clotainer in Xcode.
+    /// The name of the app, with its folder when two apps have the same name.
     private func title(of app: URL) -> String {
         let name = FileManager.default.displayName(atPath: app.path)
         let twice = apps.filter { FileManager.default.displayName(atPath: $0.path) == name }.count > 1
@@ -26,8 +27,8 @@ struct RepositoryLinkSetting: View {
     }
 
     private func load() {
-        apps = NSWorkspace.shared.urlsForApplications(toOpen: link)
-        current = NSWorkspace.shared.urlForApplication(toOpen: link)
+        apps = NSWorkspace.shared.urlsForApplications(toOpen: link).filter { RepositoryLink.offers($0) }
+        current = NSWorkspace.shared.urlForApplication(toOpen: link).flatMap { RepositoryLink.offers($0) ? $0 : nil }
     }
 
     private func use(_ app: URL) {

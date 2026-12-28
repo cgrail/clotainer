@@ -14,7 +14,7 @@ To build and run the app:
 Or use `make`. **Commands** in clotainer shows these as buttons:
 
 - `make test` runs the tests with coverage.
-- `make run` builds the app, quits the running copy and starts the new one. This ends the open terminals and stops the containers. If the build fails, the running copy stays open. `DerivedData/run.log` shows if the quit fails.
+- `make run` builds the app, quits the running copy and starts the new one. This ends the open terminals and stops the containers. If the build fails, the running copy stays open. `DerivedData/run.log` shows if the quit fails. This Debug build does not open the links of github.com. To try them, use `make install`.
 - `make install` builds the app, quits clotainer, replaces `/Applications/clotainer.app` and starts it. This ends the open terminals and stops the containers.
 - `make dmg` builds the dmg of a release.
 - `make release` builds the dmg and publishes it on GitHub.

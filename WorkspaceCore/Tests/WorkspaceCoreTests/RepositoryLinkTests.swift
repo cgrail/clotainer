@@ -83,4 +83,13 @@ final class RepositoryLinkTests: XCTestCase {
                        WorkspaceSnapshot.selection(ofProject: project.path))
         XCTAssertNil(selection("x-github-client://openRepo/https://github.com/o/new"))
     }
+
+    func testOffersOnlyAppsInAnApplicationsFolder() {
+        func offers(_ path: String) -> Bool { RepositoryLink.offers(URL(fileURLWithPath: path), home: "/Users/me") }
+        XCTAssertTrue(offers("/Applications/clotainer.app"))
+        XCTAssertTrue(offers("/Users/me/Applications/GitHub Desktop.app"))
+        XCTAssertFalse(offers("/Users/me/clotainer/DerivedData/Build/Products/Debug/clotainer.app"))
+        XCTAssertFalse(offers("/Volumes/clotainer/clotainer.app"))
+        XCTAssertFalse(offers("/Applications/../tmp/clotainer.app"))
+    }
 }

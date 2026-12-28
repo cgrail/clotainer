@@ -9,7 +9,7 @@
 			<string>Open with GitHub Desktop link</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>x-github-client</string>
+				<string>$(REPOSITORY_LINK_SCHEME)</string>
 			</array>
 		</dict>
 	</array>

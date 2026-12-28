@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0
+
+- **Open with GitHub Desktop opens** in **Settings** lists only apps in the Applications folder, so it does not offer a development build of clotainer. macOS does not open the links with a Debug build.
+
 ## 0.12.0
 
 - Click the branch next to the name in **Overview** to switch the folder to another branch, without a new worktree.
