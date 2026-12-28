@@ -44,6 +44,10 @@ struct AboutView: View {
                 .foregroundStyle(.black)
                 .textSelection(.enabled)
             Link("GitHub Repository", destination: URL(string: "https://github.com/cgrail/clotainer")!)
+            // Only a release has it: `scripts/make-dmg.sh` sets it.
+            if let commit = info?["GitCommit"] as? String, !commit.isEmpty {
+                Link("Commit \(commit.prefix(7))", destination: URL(string: "https://github.com/cgrail/clotainer/commit/\(commit)")!)
+            }
         }
         .padding(24)
         .background(.white)

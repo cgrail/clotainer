@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.12.0
+
+- **clotainer > About clotainer** links to the commit of the release on GitHub.
+- **Help > clotainer Help** (⌘?) opens the documentation in the browser.
+
 ## 0.11.0
 
-- **Help > clotainer Help** (⌘?) opens the documentation in the browser.
 - **Update and Restart** quits the app and starts the new version. Before, the app stayed at **Updating…**.
 
 ## 0.9.0

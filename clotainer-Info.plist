@@ -13,6 +13,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>GitCommit</key>
+	<string>$(GIT_COMMIT)</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

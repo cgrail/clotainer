@@ -16,6 +16,8 @@ signed=false
 if grep -q "$identity" <<<"$(security find-identity -v -p codesigning)"; then signed=true; fi
 
 mode="${1:-upload}"
+# Only a release has a commit that is on GitHub for sure. About clotainer links to it.
+commit=
 if [ "$signed" = true ] && ! xcrun notarytool history "${notary[@]}" >/dev/null; then
   echo "The notary credentials do not work. See Release in DEVELOPMENT.md." >&2; exit 1
 fi
@@ -59,7 +61,8 @@ esac
 # Without the base entitlements, other programs cannot attach a debugger to the app.
 xcodebuild build -quiet -project clotainer.xcodeproj -scheme clotainer -configuration Release \
   -destination 'platform=macOS,arch=arm64' -derivedDataPath DerivedData ARCHS=arm64 \
-  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+  GIT_COMMIT="$commit"
 
 app=DerivedData/Build/Products/Release/clotainer.app
 if [ "$signed" = true ]; then
