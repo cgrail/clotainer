@@ -7,11 +7,31 @@ Each git project and each worktree gets its own sandbox and its own VS Code. So 
 
 **[Download clotainer for Mac](https://github.com/cgrail/clotainer/releases/latest/download/clotainer.dmg)**
 
+## Why clotainer
+
+The developer of clotainer first looked at other solutions, like Dev Containers. They needed Docker and a setup for each project.
+clotainer keeps sandboxes simple to use and easy to understand.
+
+- **No setup files:** you do not write a `docker-compose.yml` or a `Dockerfile`, and you do not mount your projects. clotainer does this in the background.
+- **No Docker and no special license:** for containers, the app uses the free [container tool of Apple](https://github.com/apple/container).
+  You do not need Docker Desktop or a Docker license, and you do not need to start a Docker app first.
+- **The same files at the same path:** the project folder in the container is the project folder on your Mac.
+  So you open build results and all other files of the project directly in Finder or in any app. You do not copy them, and you do not need SSH.
+- **Sign in one time:** you sign in to Claude Code in one sandbox, and all containers and Mac Sandboxes use this sign-in.
+  Git in them uses the sign-in of the GitHub CLI on your Mac, so you can push to GitHub at once.
+- **It feels like no container:** you open a project and work in VS Code and the terminal as usual.
+
+You get containers without the work that Docker needs: containers built for every developer.
+And you get security for everybody, without technical barriers.
+The goal is as much security as possible, but never so much that it annoys you or gets in your way.
+
+
 <div align="center">
 
 [![Download clotainer for Mac. The logo: a robot with a laptop in a cage, with secret files and money outside of it](docs/content/images/logo.png)](https://github.com/cgrail/clotainer/releases/latest/download/clotainer.dmg)
 
 </div>
+
 
 ## Watch the video
 
@@ -25,8 +45,6 @@ See how clotainer runs each project in its own sandbox.
   An agent in it cannot read your personal files, your other projects or the Keychain.
 - **More protection when you need it:** a Linux container or a macOS VM keeps its system and its tools apart from your Mac.
   If you know which hosts a project needs, you can also limit its network to them.
-- **No Docker:** for containers, the app uses Apple's free `container` tool.
-  You do not need Docker Desktop or a Docker license, and you do not need to start a Docker app first.
 - **No new sign-in:** the app uses the GitHub CLI `gh` that you already use.
   Clone your repositories with it, and the app uses its sign-in to list, clone, fetch and push.
   You do not sign in to the app, and you do not need a separate GitHub token.
