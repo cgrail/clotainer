@@ -4,7 +4,7 @@ import XCTest
 final class FolderWatcherTests: XCTestCase {
     func testReportsAChangedFileInASubfolder() throws {
         // The temporary folder is behind a link: the report must still have the path that the watcher got.
-        let folder = "/tmp/" + UUID().uuidString
+        let folder = NSTemporaryDirectory() + UUID().uuidString
         try FileManager.default.createDirectory(atPath: folder + "/sub", withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(atPath: folder) }
         let reported = expectation(description: "report")

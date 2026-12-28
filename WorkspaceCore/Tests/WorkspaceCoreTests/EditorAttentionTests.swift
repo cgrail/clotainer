@@ -16,6 +16,7 @@ final class EditorAttentionTests: XCTestCase {
     }
 
     func testOnlyClaudeOutsideTheTerminalWritesTheMarker() throws {
+        try XCTSkipUnless(FileManager.default.isWritableFile(atPath: "/private/tmp"), "the marker is in /tmp")
         defer { try? FileManager.default.removeItem(atPath: EditorAttention.markerPath) }
         try? FileManager.default.removeItem(atPath: EditorAttention.markerPath)
         XCTAssertEqual(try sh(EditorAttention.hookCommand, entrypoint: "cli"), "")

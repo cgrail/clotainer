@@ -33,7 +33,7 @@ An editor that runs or is selected starts again the other way.
 - Each folder has its own VS Code server, and its own VS Code settings and layout. All Mac sandboxes share the VS Code download and the extensions. The data is in `~/Library/Application Support/clotainer/mac-sandbox`.
 - The Mac sandboxes and the containers share the Claude Code settings, sign-in and history. A program in one of them can read the sign-in and change the Claude Code settings of the others.
 - VS Code asks if you trust the folder.
-- A program that uses a sandbox itself does not work, like a build with Xcode or `swift build`. For `swift build`, add `--disable-sandbox`. Use **macOS VM** for builds with Xcode.
+- A program that uses a sandbox itself does not work, like a build with Xcode or `swift build`. For `swift build` and `swift test`, add `--disable-sandbox --build-system native`. Use **macOS VM** for builds with Xcode.
 - The tools of Xcode, like `git` and `cc`, can print `couldn't create cache file`. They work, because they only miss their cache.
 - When the folder stops, its shells close. **Delete…** in the **Mac Sandbox** card deletes its home folder and the state of VS Code. Your folder stays.
 

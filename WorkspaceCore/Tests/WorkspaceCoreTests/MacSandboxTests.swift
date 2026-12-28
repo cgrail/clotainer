@@ -13,6 +13,7 @@ final class MacSandboxTests: XCTestCase {
     }
 
     override func setUpWithError() throws {
+        try XCTSkipUnless(FileManager.default.isWritableFile(atPath: "/private/tmp"), "a sandbox cannot start another one")
         for (path, text) in [("ws/app/a.txt", "project"), ("ws/other/a.txt", "other"), ("home/.ssh/id", "key"),
                              ("home/.local/bin/tool", "tool"), ("home/.claude/skills/s.md", "skill"),
                              ("support/claude-settings/settings.json", #"{"model":"m"}"#)] {
@@ -23,7 +24,10 @@ final class MacSandboxTests: XCTestCase {
         try sandbox.prepare()
     }
 
-    override func tearDown() { try? FileManager.default.removeItem(atPath: base) }
+    override func tearDown() {
+        try? sandbox.deleteData()
+        try? FileManager.default.removeItem(atPath: base)
+    }
 
     /// Runs `words` with the environment and gives the status and the output.
     private func run(_ words: [String], environment: [String: String] = [:]) throws -> (status: Int32, output: String) {
@@ -54,6 +58,17 @@ final class MacSandboxTests: XCTestCase {
             XCTAssertNotEqual(try inSandbox("echo x >> '\(base)/\(path)'").status, 0, path)
         }
         XCTAssertNotEqual(try inSandbox("echo x > '\(base)/home/.local/bin/tool'").status, 0, "the tools are read-only")
+    }
+
+    func testAProgramGetsItsOwnPartOfTheSystemFolders() throws {
+        XCTAssertEqual(sandbox.systemFolders.count, 2)
+        for folder in sandbox.systemFolders {
+            let parent = (folder as NSString).deletingLastPathComponent
+            XCTAssertEqual(folder, parent + "/" + (sandbox.environment(shell: "")["DIRHELPER_USER_DIR_SUFFIX"] ?? ""))
+            XCTAssertEqual(try inSandbox("echo a > '\(folder)/b' && cat '\(folder)/b'").output, "a\n")
+            XCTAssertNotEqual(try inSandbox("echo a > '\(folder)-other'").status, 0, "programs outside the sandbox trust their files")
+            XCTAssertNotEqual(try inSandbox("ls '\(parent)'").status, 0)
+        }
     }
 
     func testAProgramCannotPutALinkInThePlaceOfItsFolder() throws {
@@ -115,7 +130,7 @@ final class MacSandboxTests: XCTestCase {
 
     func testDeletesItsData() throws {
         try sandbox.deleteData()
-        XCTAssertFalse(FileManager.default.fileExists(atPath: sandbox.dataPath))
+        for path in [sandbox.dataPath] + sandbox.systemFolders { XCTAssertFalse(FileManager.default.fileExists(atPath: path), path) }
         XCTAssertTrue(FileManager.default.fileExists(atPath: sandbox.sharedPath))
         XCTAssertTrue(FileManager.default.fileExists(atPath: project))
     }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0
+
+- `swift build` and `swift test` work in a **Mac Sandbox** with `--disable-sandbox --build-system native`. Each sandbox has its own part of the temporary and cache folders of macOS. To use it, stop the folder and start it again.
+
 ## 0.7.0
 
 - **clotainer > About clotainer** has a link to the GitHub repository of the app.

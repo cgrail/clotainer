@@ -41,13 +41,21 @@ public struct MacSandbox: Sendable {
         SharedFolders(root: (root as NSString).deletingLastPathComponent + "/shared").path(of: SharedFolders.claude)
     }
     /// A short path, because the path of a socket has at most 103 bytes.
-    var temporaryPath: String { temporaryRoot + "/clotainer-" + name.suffix(6) }
+    var temporaryPath: String { temporaryRoot + "/" + systemFolderName }
+    /// The own part of the temporary and the cache folder that macOS gives the user. Foundation and the Swift tools use these, not `TMPDIR`.
+    var systemFolders: [String] {
+        [_CS_DARWIN_USER_TEMP_DIR, _CS_DARWIN_USER_CACHE_DIR].compactMap { key in
+            var path = [CChar](repeating: 0, count: Int(PATH_MAX))
+            return confstr(key, &path, path.count) > 0 ? String(cString: path) + systemFolderName : nil
+        }
+    }
+    private var systemFolderName: String { "clotainer-" + name.suffix(6) }
     public var workspaceStoragePath: String { dataPath + "/server/data/User/workspaceStorage" }
     private var settingsPath: String { dataPath + "/server/data/Machine/settings.json" }
 
     /// Makes the folders of the sandbox. Only the user can open them.
     public func prepare() throws {
-        for path in [dataPath, sharedPath, temporaryPath] {
+        for path in [dataPath, sharedPath, temporaryPath] + systemFolders {
             try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
             // This fails if another user of the Mac made the folder.
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: path)
@@ -58,7 +66,7 @@ public struct MacSandbox: Sendable {
 
     /// Deletes the data of the sandbox. The folder of the project and the shared data stay.
     public func deleteData() throws {
-        for path in [dataPath, temporaryPath] where FileManager.default.fileExists(atPath: path) {
+        for path in [dataPath, temporaryPath] + systemFolders where FileManager.default.fileExists(atPath: path) {
             try FileManager.default.removeItem(atPath: path)
         }
     }
@@ -67,12 +75,13 @@ public struct MacSandbox: Sendable {
 
     /// `words` in the sandbox. The paths are parameters, so a path cannot change the rules.
     func command(_ words: [String]) -> [String] {
-        let writable = Self.folders(target.mounts + [dataPath, sharedPath, claudePath, temporaryPath])
+        let folders = Self.folders(target.mounts + [dataPath, sharedPath, claudePath, temporaryPath])
+        let writable = folders + Self.folders(systemFolders)
         let readable = Self.folders(Self.toolFolders.map { home + "/" + $0 } + ["skills", "plugins"].map { home + "/.claude/" + $0 }
             + ["shell", "claude-settings"].map { (root as NSString).deletingLastPathComponent + "/" + $0 })
         // The projects can be outside the home folder.
         let blocked = Self.folders([home, (target.projectPath as NSString).deletingLastPathComponent]).filter { $0 != "/" }
-        let parents = Set(writable.flatMap(Self.parents)).sorted()
+        let parents = Set(folders.flatMap(Self.parents)).sorted()
         let groups = [("BLOCKED", blocked), ("PARENT", parents), ("READ", readable), ("WRITE", writable)]
         let parameters = groups.flatMap { key, paths in paths.enumerated().flatMap { ["-D", "\(key)\($0.offset)=\($0.element)"] } }
         return ["/usr/bin/sandbox-exec", "-p", Self.profile(counts: Dictionary(uniqueKeysWithValues: groups.map { ($0.0, $0.1.count) }))]
@@ -97,7 +106,8 @@ public struct MacSandbox: Sendable {
     /// Variables of all programs in the sandbox. They hold no secrets, because each program on the Mac can read them.
     func environment(shell: String) -> [String: String] {
         let bin = [".local/bin", ".volta/bin", ".bun/bin", ".cargo/bin", ".pyenv/shims", "go/bin", "Library/pnpm"].map { home + "/" + $0 }
-        return ["HOME": dataPath + "/home", "USER": NSUserName(), "LOGNAME": NSUserName(), "SHELL": shell, "LANG": "en_US.UTF-8",
+        return ["HOME": dataPath + "/home", "CFFIXED_USER_HOME": dataPath + "/home", "DIRHELPER_USER_DIR_SUFFIX": systemFolderName,
+                "USER": NSUserName(), "LOGNAME": NSUserName(), "SHELL": shell, "LANG": "en_US.UTF-8",
                 "TMPDIR": temporaryPath, "PATH": ([dataPath + "/home/.local/bin"] + bin + [HostSearchPath.value]).joined(separator: ":"),
                 "CLAUDE_CONFIG_DIR": claudePath, "CLAUDE_CODE_TMPDIR": temporaryPath, "DISABLE_AUTOUPDATER": "1",
                 "VSCODE_CLI_DATA_DIR": sharedPath + "/cli", "RUSTUP_HOME": home + "/.rustup", "NVM_DIR": home + "/.nvm",
