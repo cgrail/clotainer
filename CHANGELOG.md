@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0
+
+- **Update and Restart** quits the app and starts the new version. Before, the app stayed at **Updating…**.
+
 ## 0.9.0
 
 - **GitHub** in the **Sandbox** card limits the containers and Mac sandboxes of a project to its own GitHub repository. Each folder then gets its own deploy key in place of the token of your GitHub CLI sign-in. The app makes the key with the GitHub CLI, and deletes it when you remove the worktree or the project. A container gets the key as a read-only file. The image version is 40, so the app builds the image again.

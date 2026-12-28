@@ -27,7 +27,8 @@ extension AppModel {
             do {
                 try await appUpdate.install()
                 try startAgainAfterQuit()
-                NSApp.terminate(nil)
+                // Not in this task: `terminate` waits for a task on the main actor, which cannot run before this one ends.
+                RunLoop.main.perform { MainActor.assumeIsolated { NSApp.terminate(nil) } }
             } catch {
                 installsUpdate = false
                 errorMessage = "The update failed: \(error.localizedDescription)"
