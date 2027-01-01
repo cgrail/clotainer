@@ -100,7 +100,7 @@ struct OverviewView: View {
                 PageIcon(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch")
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 12) {
-                        Text(target.name).font(.largeTitle.weight(.bold)).lineLimit(1)
+                        Text(target.name).font(.title.weight(.semibold)).lineLimit(1)
                         PageEditButton(isEditing: $isEditing)
                         BranchMenu(branch: target.branch, others: project?.freeBranches(branches) ?? []) { branch in
                             isSyncing = true
@@ -128,7 +128,6 @@ struct OverviewView: View {
                 NewWorktreeButtons(project: mergedProject, items: model.settings.pageLayout.shownItems(in: .worktreeButtons))
             }
         }
-        .padding(.horizontal, 4)
         .padding(.bottom, 8)
     }
 
@@ -136,7 +135,7 @@ struct OverviewView: View {
     private func button(_ item: PageItem) -> some View {
         switch item {
         case .fetch: FetchButton(target: target) { await reloadChanges() }
-        case .push: if target.branch != nil { PushButton(target: target) }
+        case .push: if target.branch != nil { PushButton(target: target, isPrimary: true) }
         case .mainBranch:
             if let mainStatus = content.mainStatus {
                 MainSyncButtons(target: target, status: mainStatus, isSyncing: $isSyncing) { await reloadChanges() }
@@ -156,13 +155,13 @@ struct OverviewView: View {
             get: { model.settings.updatesAutomatically(target.path) },
             set: { model.settings.setUpdatesAutomatically($0, path: target.path) })) {
             VStack(alignment: .leading, spacing: 1) {
-                Text("Update Automatically").font(.headline)
-                Text("After each fetch, move the branch and its files to the newest commit of the remote. Only when there are no changed files and no own commits.")
+                Text("Update Automatically").fontWeight(.medium)
+                Text("After each fetch, if there are no changed files and no own commits")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .toggleStyle(.checkbox)
-        .help("After each fetch, move the branch forward to its upstream branch when no file is changed and the branch has no own commits")
+        .help("After each fetch, move the branch and its files to the newest commit of the remote. Only when there are no changed files and no own commits.")
     }
 }

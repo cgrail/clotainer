@@ -11,7 +11,7 @@ struct ChangesCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Changed files", systemImage: "doc.on.doc", count: files.count) {
-                Button("Review") { review(nil) }.buttonStyle(.link)
+                Button("Review") { review(nil) }.buttonStyle(.cardAction)
             }
             // The changes block the main branch buttons only when the branch is behind.
             if let mainStatus, mainStatus.sync.behind > 0 {

@@ -12,21 +12,21 @@ struct OverviewRows<Card: View>: View {
 
     var body: some View {
         let items = model.settings.pageLayout.shownItems(in: .overviewCards).filter(available.contains)
-        if isEditing { HiddenPageItems(section: .overviewCards, available: available).padding(.top, 20) }
+        if isEditing { HiddenPageItems(section: .overviewCards, available: available).padding(.top, 12) }
         ForEach(PageLayout.rows(items), id: \.first) { row in
             if row.count > 1 {
                 // A grid row gives its cards the same height.
-                Grid(horizontalSpacing: 20) {
+                Grid(horizontalSpacing: 12) {
                     GridRow {
                         ForEach(row, id: \.self) { item in
                             cell(item, shown: items).frame(width: PageLayout.hasFixedWidth(item, in: row) ? 400 : nil)
                         }
                     }
                 }
-                .padding(.top, 20)
+                .padding(.top, 12)
             } else if let item = row.first {
                 // Without pull requests, their card is empty, so it brings its own space.
-                cell(item, shown: items).padding(.top, item == .pullRequests && !isEditing ? 0 : 20)
+                cell(item, shown: items).padding(.top, item == .pullRequests && !isEditing ? 0 : 12)
             }
         }
     }

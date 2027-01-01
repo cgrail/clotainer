@@ -8,7 +8,7 @@ extension View {
         self.padding(padding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.separator.opacity(0.6)))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.separator))
     }
 
     /// A small label with a colored fill, for example for a branch name.
@@ -19,19 +19,19 @@ extension View {
     }
 }
 
-/// A page of cards that scrolls, on a gray background.
+/// A page of cards that scrolls.
 struct CardPage<Content: View>: View {
     @Environment(\.theme) private var theme
     @ViewBuilder let content: Content
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) { content }
+            VStack(spacing: 12) { content }
                 .padding(24)
                 .frame(maxWidth: 1200)
                 .frame(maxWidth: .infinity)
         }
-        .background(theme.page)
+        .background(theme.cardPage)
     }
 }
 
@@ -50,13 +50,13 @@ struct CardHeader<Trailing: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             Image(systemName: systemImage).foregroundStyle(.secondary)
-            Text(title).font(.title3.weight(.semibold))
+            Text(title).font(.title3.weight(.medium))
             if count > 0 {
-                Text("\(count)").font(.callout.weight(.medium)).foregroundStyle(.tint)
-                    .padding(.horizontal, 8).padding(.vertical, 2)
-                    .background(.tint.opacity(0.12), in: Capsule())
+                Text("\(count)").font(.callout.weight(.medium).monospacedDigit())
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
             }
             Spacer()
             trailing
@@ -64,7 +64,7 @@ struct CardHeader<Trailing: View>: View {
     }
 }
 
-/// A link button with a chevron, for example "Show All >".
+/// A button with a chevron, for example "Show All >".
 struct ShowAllButton: View {
     let action: () -> Void
 
@@ -72,21 +72,40 @@ struct ShowAllButton: View {
         Button(action: action) {
             HStack(spacing: 4) { Text("Show All"); Image(systemName: "chevron.right").imageScale(.small) }
         }
-        .buttonStyle(.link)
+        .buttonStyle(.cardAction)
     }
 }
 
-/// The large icon at the start of a page header: a white symbol on a blue tile.
+/// A button in a card that stays in the app: plain text that lights up under the pointer. A link that opens the browser is blue.
+struct CardActionStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .fontWeight(.medium)
+            .opacity(configuration.isPressed || !isEnabled ? 0.5 : 1)
+            .padding(.horizontal, 6).padding(.vertical, 4)
+            .hoverFill()
+            // The text, not the fill, aligns with the other content of the card.
+            .padding(.horizontal, -6).padding(.vertical, -4)
+    }
+}
+
+extension ButtonStyle where Self == CardActionStyle {
+    static var cardAction: CardActionStyle { CardActionStyle() }
+}
+
+/// The icon at the start of a page header: a white symbol on a tile in the accent color.
 struct PageIcon: View {
     @Environment(\.theme) private var theme
     let systemImage: String
 
     var body: some View {
         Image(systemName: systemImage)
-            .font(.system(size: 26, weight: .medium))
+            .font(.system(size: 18, weight: .medium))
             .foregroundStyle(.white)
-            .frame(width: 56, height: 56)
-            .background(theme.accent.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .frame(width: 40, height: 40)
+            .background(theme.accent.gradient, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 

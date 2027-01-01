@@ -60,7 +60,7 @@ struct LiveMapCard: View {
                 if let next = map?.nextLimit ?? (older == nil ? LiveMap.firstLimit : nil) {
                     let isLoading = history != nil && history != older?.history
                     Button(isLoading ? "Loading…" : "Load More") { wanted = History(name: name, limit: next) }
-                        .buttonStyle(.link)
+                        .buttonStyle(.cardAction)
                         .disabled(isLoading)
                         .help("Show older commits and pull requests")
                         .frame(maxWidth: .infinity)

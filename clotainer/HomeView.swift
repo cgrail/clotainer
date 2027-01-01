@@ -30,7 +30,7 @@ struct HomeView: View {
                     let shown = model.settings.pageLayout.shownItems(in: .homeCards)
                     ForEach(shown, id: \.self) { item in
                         // An empty card takes no space, so the bar is not in a stack with it. The bar is closer to its own card.
-                        if isEditing { PageItemBar(item: item, section: .homeCards, shown: shown).padding(.bottom, -12) }
+                        if isEditing { PageItemBar(item: item, section: .homeCards, shown: shown).padding(.bottom, -4) }
                         card(item, projects: projects, gitHubProjects: gitHubProjects, now: context.date)
                             .id(item)
                             .disabled(isEditing)
@@ -78,7 +78,7 @@ struct HomeView: View {
         case .cloneAddress:
             if model.workspaceRootPath != nil { CloneAddressCard() }
         case .projects:
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 20)], spacing: 20) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 12)], spacing: 12) {
                 ForEach(projects) { projectCard($0) }
             }
         case .recentChanges:
@@ -112,13 +112,12 @@ struct HomeView: View {
         HStack(spacing: 16) {
             PageIcon(systemImage: "house")
             HStack(spacing: 10) {
-                Text("Home").font(.largeTitle.weight(.bold))
+                Text("Home").font(.title.weight(.semibold))
                 PageEditButton(isEditing: $isEditing)
             }
             Spacer()
             if model.settings.pageLayout[.refresh] { refreshButton.frame(maxWidth: 400) }
         }
-        .padding(.horizontal, 4)
         .padding(.bottom, 8)
     }
 
@@ -162,7 +161,7 @@ struct HomeView: View {
                     Button("Search…") { model.showsCloneProject = true }
                         .help("Search all your repositories and the ones of your organizations in Clone from GitHub")
                 }
-                .buttonStyle(.link)
+                .buttonStyle(.cardAction)
             }
             if shown.isEmpty {
                 Text(model.home.repositories != nil ? "No projects to clone. The app reads them with the GitHub CLI." : "Loading…")
@@ -194,7 +193,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader(project.name, systemImage: "folder") {
                 Button("Open") { model.selectedPath = project.selection }
-                    .buttonStyle(.link)
+                    .buttonStyle(.cardAction)
                     .help("Show the project")
             }
             let projectCommits = model.home.commits[project.path] ?? []
@@ -219,7 +218,7 @@ struct HomeView: View {
     @ViewBuilder
     private func changeLabel(_ change: RecentChange) -> some View {
         let isBranch = change.kind == .branch
-        IconBadge(systemImage: isBranch ? "arrow.triangle.branch" : "arrow.triangle.pull", color: isBranch ? theme.accent : theme.success)
+        IconBadge(systemImage: isBranch ? "arrow.triangle.branch" : "arrow.triangle.pull", color: isBranch ? .secondary : theme.success)
         if let author = change.author { Avatar(name: author, url: model.avatar(of: change), size: 30) }
         VStack(alignment: .leading, spacing: 2) {
             if case .pullRequest(let number, let url) = change.kind {

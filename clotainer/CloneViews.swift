@@ -36,11 +36,10 @@ struct ClonePage: View {
             HStack(spacing: 16) {
                 PageIcon(systemImage: "arrow.down.circle")
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(clone.repository.name).font(.largeTitle.weight(.bold))
+                    Text(clone.repository.name).font(.title.weight(.semibold))
                     Text(clone.path).foregroundStyle(.secondary).textSelection(.enabled)
                 }
             }
-            .padding(.horizontal, 4)
             .padding(.bottom, 8)
             VStack(alignment: .leading, spacing: 12) {
                 if case .failed(let message, let missesGitLFS) = clone.state {

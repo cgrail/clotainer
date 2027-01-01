@@ -11,6 +11,7 @@ private enum FillOpacity {
 /// The fill of an item that the user can click, like a tab: light under the pointer, stronger for the selected item.
 private struct HoverFill: ViewModifier {
     @Environment(\.isInSidebar) private var inSidebar
+    @Environment(\.isEnabled) private var isEnabled
     let isSelected: Bool
     let cornerRadius: CGFloat
     @State private var isHovered = false
@@ -18,7 +19,7 @@ private struct HoverFill: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(.primary.opacity(isSelected ? FillOpacity.selected(inSidebar: inSidebar)
-                                         : isHovered ? FillOpacity.hovered(inSidebar: inSidebar) : 0),
+                                         : isHovered && isEnabled ? FillOpacity.hovered(inSidebar: inSidebar) : 0),
                         in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .contentShape(Rectangle())
             .onHover { isHovered = $0 }

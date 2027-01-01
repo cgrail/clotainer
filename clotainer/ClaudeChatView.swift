@@ -51,7 +51,7 @@ struct ClaudeChatView: View {
         HStack(spacing: 16) {
             PageIcon(systemImage: "sparkle")
             VStack(alignment: .leading, spacing: 8) {
-                Text("Claude").font(.largeTitle.weight(.bold))
+                Text("Claude").font(.title.weight(.semibold))
                 Text("Claude Code on the Mac answers in the workspace folder. It can read the files, but it cannot change them.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

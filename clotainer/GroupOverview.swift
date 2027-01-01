@@ -4,7 +4,6 @@ import WorkspaceCore
 /// The overview of a group: its folders, the sandbox, the container and the network. A group has no git data,
 /// so commits and changes show in the overview of each folder.
 struct GroupOverview: View {
-    @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let target: EditorTarget
     @State private var connections: [NetworkConnection] = []
@@ -17,10 +16,11 @@ struct GroupOverview: View {
                 VStack(alignment: .leading, spacing: 8) {
                     // The name and the folders open the same Edit Group.
                     HStack(spacing: 10) {
-                        Text(target.name).font(.largeTitle.weight(.bold)).lineLimit(1)
+                        Text(target.name).font(.title.weight(.semibold)).lineLimit(1)
                         Button { model.editGroup(target) } label: { Image(systemName: "pencil") }
                             .buttonStyle(.borderless)
-                            .font(.title2)
+                            .foregroundStyle(.secondary)
+                            .font(.title3)
                             .help("Rename the group")
                             .accessibilityLabel("Edit Group")
                         // The pencil of a group is for its name.
@@ -30,7 +30,7 @@ struct GroupOverview: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 4)
+            .padding(.bottom, 8)
             VStack(spacing: 0) {
                 folders
                 OverviewRows(available: model.settings.usesContainer(target) ? [.sandbox, .container, .network] : [.sandbox, .container],
@@ -66,7 +66,7 @@ struct GroupOverview: View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Folders", systemImage: "folder", count: target.members.count) {
                 Button("Edit") { model.editGroup(target) }
-                    .buttonStyle(.link)
+                    .buttonStyle(.cardAction)
                     .help("Add or remove folders of the group")
             }
             Text("The folder of the group has a link to each folder. Commit the changes in the folder of each project.")
@@ -79,7 +79,7 @@ struct GroupOverview: View {
                 Button { model.selectedPath = member.path } label: {
                     HStack(spacing: 8) {
                         Image(systemName: member.kind == .mainCheckout ? "folder" : "arrow.triangle.branch")
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(.secondary)
                         Text(member.name).fontWeight(.medium)
                         if let branch = member.branch { Text(branch).foregroundStyle(.secondary) }
                         Spacer()

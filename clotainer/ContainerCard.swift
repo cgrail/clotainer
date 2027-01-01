@@ -18,7 +18,7 @@ struct ContainerCard: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 Image(systemName: TerminalProfile.sandbox(runtime, macShells: []).symbol).foregroundStyle(.secondary)
-                Text(runtime == .mac ? "On the Mac" : runtime.title).font(.title3.weight(.semibold))
+                Text(runtime == .mac ? "On the Mac" : runtime.title).font(.title3.weight(.medium))
                 status(session?.state, vm: runtime == .vm)
                 if let session, !runtime.isOnMac {
                     Text(session.containerName).font(.callout.monospaced()).foregroundStyle(.secondary)
@@ -104,26 +104,14 @@ struct ContainerCard: View {
         let stats = samples.last
         HStack(alignment: .top, spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text("CPU").foregroundStyle(.secondary)
-                    Spacer()
-                    Text(stats?.cpu.formatted(.percent.precision(.fractionLength(0...1))) ?? "Loading…").fontWeight(.medium)
-                }
+                figure("CPU", value: stats?.cpu.formatted(.percent.precision(.fractionLength(0...1))))
                 graph(samples.map(\.cpu), maximum: max(samples.map(\.cpu).max() ?? 0, 0.1), color: theme.accent)
             }
             .help("CPU use in the last minutes, where 100% is one full CPU")
             Divider()
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 4) {
-                    Text("Memory").foregroundStyle(.secondary)
-                    Spacer()
-                    if let stats {
-                        Text(stats.memoryBytes.formatted(.byteCount(style: .memory))).fontWeight(.medium)
-                        Text("of " + stats.memoryLimitBytes.formatted(.byteCount(style: .memory))).foregroundStyle(.secondary)
-                    } else {
-                        Text("Loading…")
-                    }
-                }
+                figure("Memory", value: stats?.memoryBytes.formatted(.byteCount(style: .memory)),
+                       detail: stats.map { "of " + $0.memoryLimitBytes.formatted(.byteCount(style: .memory)) })
                 graph(samples.map { Double($0.memoryBytes) }, maximum: Double(max(stats?.memoryLimitBytes ?? 1, 1)), color: theme.second)
             }
             .help("Memory use in the last minutes")
@@ -161,6 +149,19 @@ struct ContainerCard: View {
             memory.frame(maxWidth: .infinity)
         }
         .monospacedDigit()
+    }
+
+    /// A large number under its label. The first stats come some seconds after the start.
+    private func figure(_ title: String, value: String?, detail: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(value ?? "Loading…").font(.largeTitle.weight(.semibold)).foregroundStyle(value == nil ? .secondary : .primary)
+                if let detail { Text(detail).foregroundStyle(.secondary) }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+        }
     }
 
     /// The memory of the containers and VMs of the project.

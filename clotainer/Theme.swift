@@ -28,12 +28,14 @@ struct Theme {
     var map: [Color] = [.blue, .orange, .green, .purple, .pink, .teal]
     /// The background of a page with cards or a form, like **Overview** and **Settings**.
     var page = Color(nsColor: .underPageBackgroundColor)
+    /// The background of a page with cards. It is the color of the cards, so only their borders separate them.
+    var cardPage = Color(nsColor: .controlBackgroundColor)
 
     func mapColor(_ index: Int) -> Color { index < map.count ? map[index] : .gray }
 
     /// **Retro** replaces the accent color: light blue on blue.
     static let retro = Theme(accent: Color(hex: Retro.text), second: Color(hex: Retro.lightBlue),
-                             selection: Color(hex: Retro.lightBlue), page: Color(hex: Retro.blue))
+                             selection: Color(hex: Retro.lightBlue), page: Color(hex: Retro.blue), cardPage: Color(hex: Retro.blue))
 }
 
 extension AppTheme {

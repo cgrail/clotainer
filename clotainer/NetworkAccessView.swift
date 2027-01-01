@@ -48,12 +48,12 @@ struct NetworkAccessView: View {
             HStack(spacing: 16) {
                 PageIcon(systemImage: "network")
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Network Access").font(.largeTitle.weight(.bold))
+                    Text("Network Access").font(.title.weight(.semibold))
                     Text((projectPath as NSString).lastPathComponent).foregroundStyle(.secondary)
                 }
                 Spacer()
             }
-            .padding(.horizontal, 4)
+            .padding(.bottom, 8)
             VStack(alignment: .leading, spacing: 16) {
                 Picker("Network", selection: $access.network) {
                     ForEach(ContainerEnvironment.Network.allCases, id: \.self) { Text($0.title).tag($0) }

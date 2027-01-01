@@ -6,13 +6,15 @@ import WorkspaceCore
 struct PushButton: View {
     @Environment(AppModel.self) private var model
     let target: EditorTarget
+    /// In **Overview**, it is the main action. In **Git**, the commit button is.
+    var isPrimary = false
     @State private var isPushing = false
 
     var body: some View {
         let sync = model.branchSyncs[target.path]
         if let detail = BranchSync.pushDetail(sync) {
             ActionCardButton(systemImage: "arrow.up", title: isPushing ? "Pushing…" : "Push", detail: detail,
-                             badge: sync.map { "\($0.ahead) ↑" }, isBusy: isPushing) {
+                             badge: sync.map { "\($0.ahead) ↑" }, isBusy: isPushing, isPrimary: isPrimary) {
                 isPushing = true
                 Task {
                     await model.push(target)

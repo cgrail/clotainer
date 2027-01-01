@@ -14,7 +14,7 @@ struct EmptyTerminalView: View {
         VStack(spacing: 24) {
             PageIcon(systemImage: "terminal")
             VStack(spacing: 8) {
-                Text("No Terminal").font(.largeTitle.weight(.bold))
+                Text("No Terminal").font(.title.weight(.semibold))
                 FolderLine(path: target.path)
             }
             HStack(spacing: 12) {

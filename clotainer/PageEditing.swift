@@ -12,7 +12,8 @@ struct PageEditButton: View {
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
-        .font(.title2)
+        .foregroundStyle(.secondary)
+        .font(.title3)
         .help(isEditing ? "End the edit of the cards" : "Hide, show and move the cards of this page")
     }
 }
@@ -44,7 +45,7 @@ struct PageItemBar: View {
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
-        .padding(.horizontal, 14).padding(.vertical, 8)
+        .padding(.horizontal, 12).padding(.vertical, 8)
         .contentShape(Rectangle())
         .actionCard()
         .draggable(item.rawValue)

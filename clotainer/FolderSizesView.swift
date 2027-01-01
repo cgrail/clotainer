@@ -20,7 +20,7 @@ struct FolderSizesView: View {
             HStack(spacing: 16) {
                 PageIcon(systemImage: "square.grid.3x3.square")
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Folder Sizes").font(.largeTitle.weight(.bold))
+                    Text("Folder Sizes").font(.title.weight(.semibold))
                     FolderLine(path: ([path] + shown).joined(separator: "/"))
                 }
                 Spacer(minLength: 16)

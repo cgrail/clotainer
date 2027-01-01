@@ -23,7 +23,7 @@ struct PullRequestsCard: View {
     var body: some View {
         VStack(spacing: 0) {
             if !pullRequests.isEmpty {
-                pullRequestCard.padding(.top, 20)
+                pullRequestCard.padding(.top, 12)
             }
         }
         .task(id: "\(project.path) \(shownPullRequests) \(branches)") { await loadPullRequests() }
@@ -33,7 +33,7 @@ struct PullRequestsCard: View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Pull Requests", systemImage: "arrow.triangle.pull") {
                 if content.pullRequests.count >= pullRequestLimit {
-                    Button("Load More") { shownPullRequests += 10 }.buttonStyle(.link)
+                    Button("Load More") { shownPullRequests += 10 }.buttonStyle(.cardAction)
                 }
             }
             ForEach(Array(pullRequests.enumerated()), id: \.element.id) { index, pullRequest in

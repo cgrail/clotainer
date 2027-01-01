@@ -18,7 +18,7 @@ struct ProjectPage: View {
                 HStack(spacing: 16) {
                     PageIcon(systemImage: "folder")
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(project.name).font(.largeTitle.weight(.bold)).lineLimit(1)
+                        Text(project.name).font(.title.weight(.semibold)).lineLimit(1)
                         FolderLine(path: project.path)
                         if let remote = project.remote { RemoteLine(remote: remote) }
                         if model.context(of: project) != nil { ProjectSummary(project: project) }
@@ -26,7 +26,6 @@ struct ProjectPage: View {
                 }
                 NewWorktreeButtons(project: project)
             }
-            .padding(.horizontal, 4)
             .padding(.bottom, 8)
             TasksCard(project: project)
             worktreesCard
@@ -68,11 +67,11 @@ struct ProjectPage: View {
                 if index > 0 { Divider() }
                 Button { model.selectedPath = target.path } label: {
                     HStack(spacing: 12) {
-                        IconBadge(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch", color: theme.accent)
+                        IconBadge(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch", color: .secondary)
                         Text(target.name).fontWeight(.medium).lineLimit(1)
-                        Text(target.branch ?? "detached").chip(theme.accent)
+                        Text(target.branch ?? "detached").chip()
                         if let sync = model.branchSyncs[target.path], !sync.label.isEmpty {
-                            Text(sync.label).monospacedDigit().chip()
+                            Text(sync.label).monospacedDigit().chip(theme.accent)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").foregroundStyle(.tertiary)

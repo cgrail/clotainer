@@ -49,7 +49,7 @@ struct BranchesCard: View {
     @ViewBuilder
     private func row(_ branch: LocalBranch) -> some View {
         let label = HStack(spacing: 12) {
-            Text(branch.name).chip(theme.accent)
+            Text(branch.name).chip()
             Text(branch.subject).lineLimit(1).foregroundStyle(.secondary)
             Spacer()
             Text(Age.text(of: branch.date)).font(.caption).foregroundStyle(.secondary)
