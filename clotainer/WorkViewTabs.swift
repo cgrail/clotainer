@@ -34,6 +34,8 @@ struct WorkViewTabs: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
+        // The toolbar can give the tabs less width than they need, and then it cuts off a name.
+        .fixedSize()
     }
 }
 

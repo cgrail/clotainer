@@ -3,7 +3,7 @@
 ## 0.15.0
 
 - The sidebar has a lighter look. The row, the button or the changed file under the pointer lights up. The **…** menu of a project shows when you point to its row or select it, and **+** replaces the **Add** button.
-- The views at the top of the window, like **Overview** and **VS Code**, are flat tabs with icons. The tab under the pointer lights up, and its tooltip shows the shortcut, like ⌘1. The tabs of the terminal and of **Claude** light up too.
+- The views at the top of the window, like **Overview** and **VS Code**, are flat tabs with icons. The tab under the pointer lights up, and its tooltip shows the shortcut, like ⌘1. The tabs of the terminal and of **Claude** light up too. The selected tab and the tab under the pointer have the same gray as the lists of VS Code.
 - **Rebuild Image** installs the newest Claude Code version. Before, the build could use the old version from its cache.
 - With **Limited** in **Network Access**, Claude Code also reaches the connectors of your Claude account and the downloads of plugins. The app builds the container image again (version 41).
 

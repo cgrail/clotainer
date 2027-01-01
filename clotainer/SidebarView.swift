@@ -74,6 +74,7 @@ struct SidebarView: View {
                     .padding(.vertical, 6)
             }
         }
+        .environment(\.isInSidebar, true)
         .confirmationDialog("Remove the worktree \(worktreeToRemove?.name ?? "")?",
                             isPresented: Binding(get: { worktreeToRemove != nil },
                                                  set: { if !$0 { worktreeToRemove = nil } })) {

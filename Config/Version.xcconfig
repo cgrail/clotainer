@@ -1,7 +1,7 @@
 // The one place for the version of the app.
 // Each commit adds 1 to the build number, so each upload has a higher one.
 MARKETING_VERSION = 0.14.0
-CURRENT_PROJECT_VERSION = 87
+CURRENT_PROJECT_VERSION = 88
 
 // The links of github.com that the app opens (RepositoryLink.scheme). A Debug build gets a scheme that no page uses,
 // so macOS does not open the links with it.

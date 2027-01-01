@@ -1,14 +1,24 @@
 import SwiftUI
 
+/// The strength of the fills. `.primary` is not fully opaque, so the values are higher than the ones of VS Code.
+private enum FillOpacity {
+    /// The background of the sidebar is darker, so a weaker fill gives the same gray as the selection of its list.
+    static func selected(inSidebar: Bool) -> Double { inSidebar ? 0.11 : 0.17 }
+    /// Outside of the sidebar, both values match the lists of VS Code.
+    static func hovered(inSidebar: Bool) -> Double { inSidebar ? 0.06 : 0.09 }
+}
+
 /// The fill of an item that the user can click, like a tab: light under the pointer, stronger for the selected item.
 private struct HoverFill: ViewModifier {
+    @Environment(\.isInSidebar) private var inSidebar
     let isSelected: Bool
     let cornerRadius: CGFloat
     @State private var isHovered = false
 
     func body(content: Content) -> some View {
         content
-            .background(.primary.opacity(isSelected ? 0.1 : isHovered ? 0.06 : 0),
+            .background(.primary.opacity(isSelected ? FillOpacity.selected(inSidebar: inSidebar)
+                                         : isHovered ? FillOpacity.hovered(inSidebar: inSidebar) : 0),
                         in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .contentShape(Rectangle())
             .onHover { isHovered = $0 }
@@ -34,7 +44,7 @@ private struct SidebarRow: ViewModifier {
             .listRowInsets(EdgeInsets())
             .listRowBackground(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(.primary.opacity(isHovered && !isSelected ? 0.06 : 0))
+                    .fill(.primary.opacity(isHovered && !isSelected ? FillOpacity.hovered(inSidebar: true) : 0))
                     .padding(.horizontal, 10))
     }
 }
@@ -42,6 +52,8 @@ private struct SidebarRow: ViewModifier {
 extension EnvironmentValues {
     /// The pointer is on the row of the sidebar, or the row is selected: it shows its buttons.
     @Entry var isSidebarRowActive = false
+    /// The view is in the sidebar, which has a darker background than the other views.
+    @Entry var isInSidebar = false
 }
 
 extension View {
