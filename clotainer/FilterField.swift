@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A small text field that filters a list while the user types. Escape or the clear button empties it.
+/// A small text field that filters a list or searches while the user types. Escape or the clear button empties it.
 struct FilterField: View {
     @Binding var text: String
     var prompt = "Filter"
@@ -24,7 +24,7 @@ struct FilterField: View {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Clear Filter")
+                .accessibilityLabel("Clear")
             }
         }
         .font(.body.weight(.regular))

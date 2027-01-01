@@ -4,6 +4,7 @@ import WorkspaceCore
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
+    @State private var contentWidth: CGFloat = 0
 
     private var windowTitle: (title: String, subtitle: String) {
         if model.showsWorkspaceTerminal { return ("Terminal", model.workspaceTerminalTarget.path) }
@@ -23,8 +24,7 @@ struct ContentView: View {
             EditorArea(showsCloneProject: $model.showsCloneProject)
                 .safeAreaInset(edge: .top, spacing: 0) { NoticeBars() }
                 .overlay(alignment: .bottom) { VStack(spacing: 0) { ReadyToast(); ServerToast(); UpdateToast() } }
-                // On the content column, so the field is at the right of the toolbar, not in the sidebar section.
-                .modifier(ToolbarSearch())
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
         }
         .toolbar {
             ToolbarItem(placement: .navigation) {
@@ -75,6 +75,9 @@ struct ContentView: View {
                     .help("Servers in the container that your Mac can reach")
                 }
             }
+            ToolbarItem { ToolbarSearch(contentWidth: contentWidth) }
+                .sharedBackgroundVisibility(.hidden)
+                .visibilityPriority(.high)
         }
         // Open Quickly is a command palette: it picks an action and closes.
         .sheet(isPresented: $model.showsQuickOpen, onDismiss: { model.runPendingQuickAction() }) { QuickOpenView() }
