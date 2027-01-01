@@ -18,8 +18,6 @@ struct TerminalPane: Identifiable {
 final class TerminalStore {
     /// The view that the user picked for a target, by path. Other targets show the default view.
     var pickedViews: [String: WorkView] = [:]
-    /// The view that the back button of the network log returns to, by path.
-    private var viewsBeforeNetwork: [String: WorkView] = [:]
     /// The terminal tabs of each target, by path. No entry: the terminal view opens a tab with the default profile.
     var tabs: [String: TerminalTabs<TerminalPane>] = [:]
     /// The shells on the Mac, fish first.
@@ -66,16 +64,6 @@ final class TerminalStore {
     func showProjectGit(path: String, commit: String?) {
         gitSelection[path] = commit.map { ($0, nil) }
         pickedViews[WorkspaceSnapshot.selection(ofProject: path)] = .history
-    }
-
-    func showNetwork(path: String, default defaultView: WorkView?) {
-        let current = shownView(for: path, default: defaultView)
-        if current != .network { viewsBeforeNetwork[path] = current }
-        pickedViews[path] = .network
-    }
-
-    func leaveNetwork(path: String) {
-        pickedViews[path] = viewsBeforeNetwork.removeValue(forKey: path)
     }
 
     /// Opens a new tab with a shell of `profile` in the folder of `target` and shows it.

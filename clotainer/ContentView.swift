@@ -43,18 +43,7 @@ struct ContentView: View {
             if columns == .detailOnly {
                 ToolbarItem(placement: .navigation) { SidebarToggle(columns: $columns) }.sharedBackgroundVisibility(.hidden)
             }
-            ToolbarItem(placement: .navigation) {
-                if model.showsSubView {
-                    ToolbarIconButton(title: "Back", systemImage: "chevron.backward") { model.closeSubView() }
-                    .keyboardShortcut("[", modifiers: .command)
-                    .help("Go back to the page before")
-                } else if let path = model.selectedTarget?.path,
-                   model.terminals.shownView(for: path, default: model.defaultView(for: path)) == .network {
-                    ToolbarIconButton(title: "Back", systemImage: "chevron.backward") { model.terminals.leaveNetwork(path: path) }
-                    .keyboardShortcut("[", modifiers: .command)
-                    .help("Go back to the view before the network log")
-                }
-            }
+            ToolbarItem(placement: .navigation) { NavigationButtons() }
             .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .principal) {
                 if model.showsClaude {
@@ -94,14 +83,12 @@ struct ContentView: View {
         }
         // Open Quickly is a command palette: it picks an action and closes.
         .sheet(isPresented: $model.showsQuickOpen, onDismiss: { model.runPendingQuickAction() }) { QuickOpenView() }
-        .onChange(of: model.selectedPath) {
+        .onChange(of: model.place, initial: true) {
             model.tasks.imagePreview = nil
-            model.seeEditor()
+            model.history.visit(model.place)
         }
-        .onChange(of: model.shownView) {
-            model.tasks.imagePreview = nil
-            model.seeEditor()
-        }
+        .onChange(of: model.selectedPath) { model.seeEditor() }
+        .onChange(of: model.shownView) { model.seeEditor() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.seeEditor()
             Task { await model.refresh() }

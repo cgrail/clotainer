@@ -41,6 +41,8 @@ final class AppModel {
     var errorMessage: String?
     /// The update of the app. See `AppModel+Update.swift`.
     var update = UpdateState()
+    /// The pages for **Back** and **Forward**. See `AppModel+Navigation.swift`.
+    var history = NavigationHistory<AppPlace>()
     /// The project whose **Network Access** shows as a sub view, or `nil`.
     var networkAccessPath: String?
     /// The page of **Settings** that shows as a sub view, or `nil` for the list of the pages.
@@ -169,9 +171,6 @@ final class AppModel {
 
     var gitHub: GitHubProjects { GitHubProjects(runner: runner) }
     var gitSync: GitSync { GitSync(runner: runner) }
-
-    /// The sidebar selection of the home page. The home page also shows when nothing else is selected.
-    nonisolated static let homeSelection = "home"
 
     var selectedTarget: EditorTarget? {
         selectedPath.flatMap { snapshot?.target(withPath: $0) }

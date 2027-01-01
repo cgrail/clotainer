@@ -3,6 +3,8 @@ import WorkspaceCore
 
 /// The pages of the main window that are not a project or a folder: the settings, and the sub views with **Back**.
 extension AppModel {
+    /// The sidebar selection of the home page. The home page also shows when nothing else is selected.
+    nonisolated static let homeSelection = "home"
     nonisolated static let settingsSelection = "settings"
 
     var showsSettings: Bool { selectedPath == Self.settingsSelection }
@@ -35,13 +37,13 @@ extension AppModel {
         return tasks.list.first { $0.id == tasks.chatID }
     }
 
-    /// `true` while a sub view shows in place of the content, with **Back** at the top.
+    /// `true` while a sub view shows in place of the content, see `goBack`.
     var showsSubView: Bool {
         showsPrerequisites || newWorktreeRequest != nil || showsCloneProject || editedGroup != nil || settingsPage != nil
             || shownNetworkAccessPath != nil || shownChatTask != nil || shownFolderSizesPath != nil
     }
 
-    /// **Back**: closes the sub view that shows. Its order is the order of the views in `EditorArea`.
+    /// Closes the sub view that shows, like **Back** in a form. Its order is the order of the views in `EditorArea`.
     func closeSubView() {
         if showsPrerequisites { showsPrerequisites = false }
         else if newWorktreeRequest != nil { newWorktreeRequest = nil }

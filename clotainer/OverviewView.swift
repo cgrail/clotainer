@@ -74,7 +74,7 @@ struct OverviewView: View {
         case .container: ContainerCard(target: target)
         case .network:
             NetworkCard(connections: connections) {
-                model.terminals.showNetwork(path: target.path, default: model.defaultView(for: target.path))
+                model.terminals.pickedViews[target.path] = .network
             }
         case .branches: if let mergedProject { BranchesCard(project: mergedProject) }
         case .pullRequests: if let mergedProject { PullRequestsCard(project: mergedProject) }

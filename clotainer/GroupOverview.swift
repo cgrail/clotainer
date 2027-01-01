@@ -48,7 +48,7 @@ struct GroupOverview: View {
         case .container: ContainerCard(target: target)
         case .network:
             NetworkCard(connections: connections) {
-                model.terminals.showNetwork(path: target.path, default: model.defaultView(for: target.path))
+                model.terminals.pickedViews[target.path] = .network
             }
         default: EmptyView()
         }

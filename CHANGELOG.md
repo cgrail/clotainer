@@ -2,6 +2,7 @@
 
 ## 0.15.0
 
+- **Back** (⌘[) and **Forward** (⌘]) at the top left always show. They go through the pages that you visited, like in a browser: folders, their views, **Settings**, and pages like **Chat** and **Folder Sizes**.
 - The buttons of **Overview** are one compact row. At the left is the state of the branch, for example **Up to date with origin/main**, with the time of the last fetch. Then come **Fetch**, **Push**, **Update**, **Folder Sizes** and **Open on Mac**, and at the right **Check Out** and **New Branch**. In a narrow window, **Folder Sizes** and **Open on Mac** move into the **…** menu, and the buttons show only their icons.
 - All views have one compact look. The main action of a page is filled with the accent color, like **New Branch**, **Create** and **Commit**. Other buttons have a thin border, and a delete is red. A button shows a small wheel in place of its icon while it works. **Show All** has an arrow and is at the top right of its card.
 - The map in **Folder Sizes** has flat colors.

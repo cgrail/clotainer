@@ -164,6 +164,11 @@ Sign in to GitHub in the page once. The app keeps the sign-in.
 **Open in Browser** opens the current page in the default browser of the Mac.
 If `origin` is not on GitHub, the tab shows **No GitHub Page**.
 
+## Go back and forward
+
+Click the arrows at the top left, or press ⌘[ for **Back** and ⌘] for **Forward**. They go through the pages that you visited: the folders, their views, like **Git** and **Terminal**, the pages of **Settings**, and pages like **Folder Sizes**.
+The app leaves out the pages of folders and tasks that are gone. In a form, like **New Worktree**, **Back** closes the form. When VS Code has the keyboard, it gets ⌘[ and ⌘] itself: click the arrows there.
+
 ## See what uses the disk space
 
 Click **Folder Sizes** in the **Overview** of a folder, for example to see how large `node_modules` is.
