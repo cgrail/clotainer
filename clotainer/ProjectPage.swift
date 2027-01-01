@@ -29,7 +29,7 @@ struct ProjectPage: View {
             .padding(.bottom, 8)
             TasksCard(project: project).environment(\.cardName, "tasks")
             worktreesCard.environment(\.cardName, "worktrees")
-            VStack(spacing: 0) {
+            CardRows(rows: [[.branches], [.pullRequests]]) {
                 BranchesCard(project: project).environment(\.cardName, "branches")
                 PullRequestsCard(project: project).environment(\.cardName, "pullRequests")
             }

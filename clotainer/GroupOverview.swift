@@ -10,7 +10,7 @@ struct GroupOverview: View {
     @State private var isEditing = false
 
     var body: some View {
-        CardPage {
+        CardPage(section: .overviewCards) {
             HStack(spacing: 16) {
                 PageIcon(systemImage: "square.stack.3d.up")
                 VStack(alignment: .leading, spacing: 8) {

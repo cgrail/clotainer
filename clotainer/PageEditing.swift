@@ -46,10 +46,8 @@ struct PageItemBar: View {
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
         .padding(.horizontal, 12).padding(.vertical, 8)
-        .contentShape(Rectangle())
         .actionCard()
-        .draggable(item.rawValue)
-        .pageItemDrop(on: item, in: section, isEditing: true, model: model)
+        .cardHandle(item)
     }
 
     private func move(onto target: PageItem) {
@@ -84,15 +82,5 @@ struct HiddenPageItems: View {
             }
         }
         .card()
-    }
-}
-
-extension View {
-    /// A drop of the bar of another card moves that card to the place of `item`.
-    func pageItemDrop(on item: PageItem, in section: PageSection, isEditing: Bool, model: AppModel) -> some View {
-        dropDestination(for: String.self, isEnabled: isEditing) { names, _ in
-            guard let moved = names.first.flatMap(PageItem.init) else { return }
-            withAnimation { model.settings.pageLayout.move(moved, onto: item, in: section) }
-        }
     }
 }

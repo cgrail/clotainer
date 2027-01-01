@@ -44,12 +44,16 @@ Drag **VS Code**, **Terminal**, **Git** and **GitHub** to change their order at 
 
 These two pages set the cards and the buttons of **Home** and **Overview**. **Overview** also has **Buttons in Overview** and **Worktree Buttons in Overview**. Turn off the cards and the buttons that you do not use. Drag a card or a button to change its place, or select **Move Up** or **Move Down** in the context menu. **Refresh** on **Home** and **Update Automatically** in **Overview** have a fixed place, and you can turn them off. The branches still update as set before. The settings apply to all folders. An **Overview** shows only the cards that apply to its folder: for example, a group has only **Sandbox**, **Container** and **Network** after its **Folders**.
 
+### Move a card
+
+On **Home** and **Overview**, drag the title row of a card to move the card. The card moves to its new place at once, with a dotted border, and the other cards make room. Of a tall card, only the top shows until you drop it. Drop the card to keep the new order. Near the top or the bottom of the window, the page scrolls. To cancel, drag the card back to its old place. The **Folders** card of a group and the cards on the page of a project have a fixed place.
+
 ### Edit the cards on the page
 
 You can also change the cards on **Home** and **Overview** themselves:
 
 1. Click the pencil next to the title. In a group, click the button with the sliders. Each card gets a bar with its name. The cards do not react to clicks during the edit.
-2. To move a card, drag its bar onto another card. The card takes the place of that card. You can also click the arrows in the bar.
+2. To move a card, drag its bar, like the title row in [Move a card](#move-a-card). You can also click the arrows in the bar.
 3. To hide a card, click **−** in its bar. **Hidden Cards** at the top of the page lists it. Click **+** there to show it again.
 4. Click the check mark next to the title.
 

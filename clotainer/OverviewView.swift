@@ -23,7 +23,7 @@ struct OverviewView: View {
     private var mergedProject: Project? { project?.onlyFolder == nil ? nil : project }
 
     var body: some View {
-        CardPage {
+        CardPage(section: .overviewCards) {
             VStack(spacing: 0) {
                 header
                 OverviewRows(available: availableCards, isEditing: isEditing, card: card)

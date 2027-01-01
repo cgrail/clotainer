@@ -3,7 +3,7 @@ import SwiftUI
 import WorkspaceCore
 
 /// The open pull requests of a project without a worktree, on the page of the project or in the overview of its only folder.
-/// The card has the space above it, because without pull requests it shows nothing.
+/// Without pull requests it is empty, and `CardRows` gives it no space.
 struct PullRequestsCard: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -23,7 +23,7 @@ struct PullRequestsCard: View {
     var body: some View {
         VStack(spacing: 0) {
             if !pullRequests.isEmpty {
-                pullRequestCard.padding(.top, 12)
+                pullRequestCard
             }
         }
         .task(id: "\(project.path) \(shownPullRequests) \(branches)") { await loadPullRequests() }

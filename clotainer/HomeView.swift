@@ -24,18 +24,19 @@ struct HomeView: View {
         } ?? []
         ScrollViewReader { proxy in
             TimelineView(.periodic(from: .now, by: 30)) { context in
-                CardPage {
+                CardPage(section: .homeCards) {
                     header
                     if isEditing { HiddenPageItems(section: .homeCards, available: PageSection.homeCards.items) }
-                    let shown = model.settings.pageLayout.shownItems(in: .homeCards)
-                    ForEach(shown, id: \.self) { item in
-                        // An empty card takes no space, so the bar is not in a stack with it. The bar is closer to its own card.
-                        if isEditing { PageItemBar(item: item, section: .homeCards, shown: shown).padding(.bottom, -4) }
-                        card(item, projects: projects, gitHubProjects: gitHubProjects, now: context.date)
-                            .id(item)
-                            .environment(\.cardName, item.rawValue)
-                            .disabled(isEditing)
-                            .pageItemDrop(on: item, in: .homeCards, isEditing: isEditing, model: model)
+                    CardOrder(items: model.settings.pageLayout.shownItems(in: .homeCards)) { shown in
+                        ForEach(shown, id: \.self) { item in
+                            // An empty card takes no space, so the bar is not in a stack with it. The bar is closer to its own card.
+                            if isEditing { PageItemBar(item: item, section: .homeCards, shown: shown).cardPlace(item).padding(.bottom, -4) }
+                            card(item, projects: projects, gitHubProjects: gitHubProjects, now: context.date)
+                                .id(item)
+                                .environment(\.cardName, item.rawValue)
+                                .disabled(isEditing)
+                                .cardPlace(item)
+                        }
                     }
                 }
             }

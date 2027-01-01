@@ -19,9 +19,12 @@ extension View {
     }
 }
 
-/// A page of cards that scrolls.
+/// A page of cards that scrolls. With a `section`, a drag of the header of a card moves the card.
 struct CardPage<Content: View>: View {
     @Environment(\.theme) private var theme
+    @State private var drag = CardDrag()
+    @State private var scroll = ScrollPosition()
+    var section: PageSection?
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -30,6 +33,12 @@ struct CardPage<Content: View>: View {
                 .padding(24)
                 .frame(maxWidth: 1200)
                 .frame(maxWidth: .infinity)
+                .movesCards(in: section, scroll: $scroll, drag: drag)
+        }
+        .scrollPosition($scroll)
+        .onScrollGeometryChange(for: ScrollGeometry.self, of: \.self) {
+            drag.visible = $1.visibleRect
+            drag.pageHeight = $1.contentSize.height
         }
         .background(theme.cardPage)
     }
@@ -55,6 +64,7 @@ struct CardHeader<Trailing: View>: View {
             Spacer()
             trailing
         }
+        .cardHandle()
     }
 }
 

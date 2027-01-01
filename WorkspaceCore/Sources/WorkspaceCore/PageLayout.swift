@@ -63,6 +63,13 @@ public enum PageSection: CaseIterable, Sendable {
     }
 }
 
+/// The place of a dragged card between the other cards.
+public enum CardDrop: Equatable, Sendable {
+    case before(PageItem)
+    /// After the last card of the page.
+    case after(PageItem)
+}
+
 /// Which items **Home** and **Overview** show, and their order. It keeps the names of items from a newer version.
 public struct PageLayout: Codable, Equatable, Sendable {
     private var hidden: [String] = []
@@ -112,6 +119,48 @@ public struct PageLayout: Codable, Equatable, Sendable {
         move(item, before: from < to ? items.dropFirst(to + 1).first : target, in: section)
     }
 
+    /// Moves `item` to the place of a drop.
+    public mutating func move(_ item: PageItem, to drop: CardDrop, in section: PageSection) {
+        let names = Self.moving(item, to: drop, in: items(in: section)).map(\.rawValue)
+        order = order.filter { !names.contains($0) } + names
+    }
+
+    /// `items` with `item` at the place of `drop`.
+    public static func moving(_ item: PageItem, to drop: CardDrop, in items: [PageItem]) -> [PageItem] {
+        var others = items.filter { $0 != item }
+        let index = switch drop {
+        case .before(let next): others.firstIndex(of: next)
+        case .after(let last): others.firstIndex(of: last).map { $0 + 1 }
+        }
+        guard let index, others.count < items.count else { return items }
+        others.insert(item, at: index)
+        return others
+    }
+
+    /// The place between the other cards of `shown` where the dragged card `item` goes, or `nil` without another card.
+    /// The upper half of a row is the place above it, and the lower half the place below it. Next to a card that can share
+    /// its row with `item`, the halves are left and right. An empty card has no place.
+    /// The place does not depend on the frame of `item`, which moves there during the drag.
+    public static func drop(of item: PageItem, at point: CGPoint, among shown: [PageItem], sharesRows: Bool,
+                            in frames: [PageItem: CGRect]) -> CardDrop? {
+        let others = shown.filter { $0 != item && frames[$0]?.isEmpty == false }
+        let rows = sharesRows ? rows(others) : others.map { [$0] }
+        let areas = rows.map { row in row.compactMap { frames[$0] }.reduce(CGRect.null) { $0.union($1) } }
+        func distance(_ area: CGRect) -> CGFloat { max(area.minY - point.y, 0, point.y - area.maxY) }
+        guard let index = areas.indices.min(by: { distance(areas[$0]) < distance(areas[$1]) }) else { return nil }
+        let row = rows[index]
+        let isBeside = sharesRows && item.sharesRow && row.count == 1 && row[0].sharesRow
+        let isAfter = isBeside ? point.x > areas[index].midX : point.y > areas[index].midY
+        guard isAfter else { return .before(row[0]) }
+        return index + 1 < rows.count ? .before(rows[index + 1][0]) : .after(row[row.count - 1])
+    }
+
+    /// -1 or 1 when a drag at `y` is near the top or the bottom of the `visible` part of the page, so the page scrolls. Else 0.
+    public static func scrollDirection(at y: CGFloat, in visible: CGRect) -> CGFloat {
+        if y < visible.minY + 50 { return -1 }
+        return y > visible.maxY - 50 ? 1 : 0
+    }
+
     /// Puts the cards of **Overview** in rows of one or two cards.
     public static func rows(_ items: [PageItem]) -> [[PageItem]] {
         items.reduce(into: []) { rows, item in
@@ -123,8 +172,11 @@ public struct PageLayout: Codable, Equatable, Sendable {
         }
     }
 
-    /// `true` when `item` has a fixed width in `row`: a narrow card next to a wide one.
-    public static func hasFixedWidth(_ item: PageItem, in row: [PageItem]) -> Bool {
-        item.isNarrow && row.contains { !$0.isNarrow }
+    /// The widths of the cards of `row`. A narrow card next to a wide one has a fixed width.
+    public static func widths(of row: [PageItem], in width: CGFloat, spacing: CGFloat) -> [CGFloat] {
+        let free = width - spacing * CGFloat(row.count - 1)
+        guard row.count == 2, row[0].isNarrow != row[1].isNarrow else { return row.map { _ in max(free / CGFloat(row.count), 0) } }
+        let narrow = min(400, free / 2)
+        return row.map { max($0.isNarrow ? narrow : free - narrow, 0) }
     }
 }

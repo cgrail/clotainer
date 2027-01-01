@@ -26,6 +26,7 @@ struct ContainerCard: View {
                 Spacer()
                 buttons(session, runtime: runtime)
             }
+            .cardHandle()
             if let session { problem(session) }
             // The graphs show as soon as the container has a session; the first stats come some seconds later.
             if let name = session?.containerName, !runtime.isOnMac {

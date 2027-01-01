@@ -37,15 +37,67 @@ final class PageLayoutTests: XCTestCase {
         XCTAssertEqual(layout.items(in: .homeCards), [.cloneAddress, .projects, .gitHubProjects, .recentChanges, .diskSpace, .liveMap])
     }
 
+    private let frames: [PageItem: CGRect] = [
+        .tasks: CGRect(x: 0, y: 0, width: 1012, height: 100),
+        .history: CGRect(x: 0, y: 112, width: 600, height: 100), .changedFiles: CGRect(x: 612, y: 112, width: 400, height: 100),
+        .sandbox: CGRect(x: 0, y: 224, width: 1012, height: 100), .pullRequests: CGRect(x: 0, y: 324, width: 1012, height: 0),
+    ]
+
+    private func drop(_ item: PageItem, x: CGFloat = 0, y: CGFloat) -> CardDrop? {
+        PageLayout.drop(of: item, at: CGPoint(x: x, y: y), among: [.tasks, .history, .changedFiles, .sandbox, .pullRequests],
+                        sharesRows: true, in: frames)
+    }
+
+    func testADraggedCardGoesBetweenTheRows() {
+        XCTAssertEqual(drop(.sandbox, y: -50), .before(.tasks))
+        XCTAssertEqual(drop(.sandbox, y: 90), .before(.history))
+        XCTAssertEqual(drop(.sandbox, y: 108), .before(.history), "in the gap between two rows")
+        XCTAssertEqual(drop(.tasks, y: 200), .before(.sandbox))
+        XCTAssertEqual(drop(.tasks, y: 900), .after(.sandbox), "an empty card has no place")
+        XCTAssertEqual(drop(.tasks, y: 10), .before(.history), "at its own place, the card stays")
+        XCTAssertEqual(drop(.sandbox, y: 230), .after(.changedFiles))
+        XCTAssertNil(PageLayout.drop(of: .tasks, at: .zero, among: [.tasks], sharesRows: true, in: frames))
+        XCTAssertEqual(PageLayout.drop(of: .history, at: CGPoint(x: 0, y: 200), among: [.history, .changedFiles], sharesRows: false, in: frames),
+                       .after(.changedFiles), "on Home, each card has its own row")
+    }
+
+    func testTheCardsOfARowChangeTheirSides() {
+        XCTAssertEqual(drop(.changedFiles, x: 700, y: 120), .before(.sandbox), "the card stays at the right")
+        XCTAssertEqual(drop(.changedFiles, x: 200, y: 120), .before(.history))
+        XCTAssertEqual(drop(.history, x: 200, y: 200), .before(.changedFiles), "the card stays at the left")
+        XCTAssertEqual(drop(.history, x: 900, y: 120), .before(.sandbox))
+    }
+
+    func testADropMovesTheCard() {
+        var layout = PageLayout()
+        layout.move(.diskSpace, to: .before(.cloneAddress), in: .homeCards)
+        layout.move(.gitHubProjects, to: .after(.liveMap), in: .homeCards)
+        XCTAssertEqual(layout.items(in: .homeCards), [.diskSpace, .cloneAddress, .projects, .liveMap, .gitHubProjects, .recentChanges])
+        layout.move(.diskSpace, to: .after(.recentChanges), in: .homeCards)
+        XCTAssertEqual(layout.items(in: .homeCards).last, .diskSpace)
+        let items = layout.items(in: .homeCards)
+        // A card of another page has no place here.
+        layout.move(.sandbox, to: .before(.projects), in: .homeCards)
+        layout.move(.projects, to: .before(.sandbox), in: .homeCards)
+        XCTAssertEqual(layout.items(in: .homeCards), items)
+    }
+
+    func testADragNearTheEdgeScrollsThePage() {
+        let visible = CGRect(x: 0, y: 200, width: 800, height: 600)
+        XCTAssertEqual(PageLayout.scrollDirection(at: 210, in: visible), -1)
+        XCTAssertEqual(PageLayout.scrollDirection(at: 500, in: visible), 0)
+        XCTAssertEqual(PageLayout.scrollDirection(at: 790, in: visible), 1)
+    }
+
     func testNarrowCardsShareARow() {
         XCTAssertEqual(PageLayout.rows(PageSection.overviewCards.items),
                        [[.tasks], [.history, .changedFiles], [.commands], [.sandbox], [.container, .network], [.branches], [.pullRequests]])
         XCTAssertEqual(PageLayout.rows([.history, .commands, .changedFiles, .network, .container]),
                        [[.history], [.commands], [.changedFiles, .network], [.container]])
-        XCTAssertTrue(PageLayout.hasFixedWidth(.network, in: [.network, .container]))
-        XCTAssertFalse(PageLayout.hasFixedWidth(.container, in: [.network, .container]))
-        XCTAssertFalse(PageLayout.hasFixedWidth(.network, in: [.changedFiles, .network]))
-        XCTAssertFalse(PageLayout.hasFixedWidth(.network, in: [.network]))
+        XCTAssertEqual(PageLayout.widths(of: [.network, .container], in: 1012, spacing: 12), [400, 600])
+        XCTAssertEqual(PageLayout.widths(of: [.history, .changedFiles], in: 612, spacing: 12), [300, 300], "in a narrow window")
+        XCTAssertEqual(PageLayout.widths(of: [.changedFiles, .network], in: 1012, spacing: 12), [500, 500])
+        XCTAssertEqual(PageLayout.widths(of: [.network], in: 1012, spacing: 12), [1012])
     }
 
     func testACardCollapsesAndExpands() {
