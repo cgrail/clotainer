@@ -7,8 +7,8 @@ struct CloneRow: View {
     let clone: ProjectClone
 
     var body: some View {
-        HStack {
-            Image(systemName: "book.closed").foregroundStyle(.secondary)
+        HStack(spacing: SidebarColumns.spacing) {
+            SidebarIcon(systemName: "book.closed")
             VStack(alignment: .leading, spacing: 1) {
                 Text(clone.repository.name).fontWeight(.medium).lineLimit(1)
                 Text(clone.status).font(.caption).monospacedDigit().foregroundStyle(.secondary).lineLimit(1)

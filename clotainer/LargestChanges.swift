@@ -50,18 +50,22 @@ struct LargestChanges: View {
 private struct SidebarChanges: ViewModifier {
     @Environment(AppModel.self) private var model
     let target: EditorTarget?
+    let indented: Bool
 
     func body(content: Content) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             content
             if let target {
                 LargestChanges(path: target.path) { model.showChanges(of: target, file: $0) }
-                    .font(.caption).padding(.leading, 20)
+                    // The space at the left of a file icon is 5: the icon is then under the name of the folder.
+                    .font(.caption).padding(.leading, SidebarColumns.name(indented: indented) - 5)
             }
         }
     }
 }
 
 extension View {
-    func sidebarChanges(of target: EditorTarget?) -> some View { modifier(SidebarChanges(target: target)) }
+    func sidebarChanges(of target: EditorTarget?, indented: Bool = false) -> some View {
+        modifier(SidebarChanges(target: target, indented: indented))
+    }
 }

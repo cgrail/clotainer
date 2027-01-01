@@ -20,7 +20,9 @@ struct SidebarView: View {
             let items = rows(of: model.snapshot)
             ForEach(items, id: \.selection) { item in
                 switch item {
-                case .home: Label("Home", systemImage: "house").sidebarRow(selection: item.selection).moveDisabled(true)
+                case .home:
+                    HStack(spacing: SidebarColumns.spacing) { SidebarIcon(systemName: "house"); Text("Home") }
+                        .sidebarRow(selection: item.selection).moveDisabled(true)
                 case .project(let project): projectRow(project).sidebarRow(selection: item.selection)
                     .selectionDisabled(model.deletions[project.path] != nil)
                 case .clone(let clone): CloneRow(clone: clone).sidebarRow(selection: item.selection).moveDisabled(true)
@@ -137,9 +139,8 @@ struct SidebarView: View {
     private func bottomButton(_ title: String, systemImage: String, isSelected: Bool, asksForAttention: Bool = false,
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 6) {
-                // The symbols have different widths. One width for all aligns the names.
-                Image(systemName: systemImage).frame(width: 20).foregroundStyle(.secondary)
+            HStack(spacing: SidebarColumns.spacing) {
+                SidebarIcon(systemName: systemImage)
                 Text(title)
                 Spacer(minLength: 0)
                 if asksForAttention { Image(systemName: "bell.badge.fill").foregroundStyle(theme.warning) }
@@ -197,8 +198,8 @@ struct SidebarView: View {
     /// A project without worktrees is one row with its only folder.
     private func projectRow(_ project: Project) -> some View {
         let deletion = model.deletions[project.path]
-        return HStack {
-            Image(systemName: "book.closed").foregroundStyle(.secondary)
+        return HStack(spacing: SidebarColumns.spacing) {
+            SidebarIcon(systemName: "book.closed")
             VStack(alignment: .leading, spacing: 1) {
                 Text(project.name).fontWeight(.medium).lineLimit(1)
                 if let deletion {
@@ -242,10 +243,10 @@ struct SidebarView: View {
     }
 
     private func row(_ target: EditorTarget) -> some View {
-        HStack(spacing: 6) {
-            Spacer().frame(width: 10)
-            Image(systemName: icon(of: target))
-                .foregroundStyle(.secondary)
+        // A group is not below a project.
+        let isIndented = target.kind != .group
+        return HStack(spacing: SidebarColumns.spacing) {
+            SidebarIcon(systemName: icon(of: target))
             VStack(alignment: .leading, spacing: 1) {
                 Text(target.kind == .mainCheckout ? "\(target.name) (main checkout)" : target.name)
                     .lineLimit(1)
@@ -254,7 +255,8 @@ struct SidebarView: View {
             Spacer()
             SidebarStatus(target: target)
         }
-        .sidebarChanges(of: target)
+        .padding(.leading, isIndented ? SidebarColumns.indent : 0)
+        .sidebarChanges(of: target, indented: isIndented)
         .tag(target.path as String?)
         .contextMenu {
             if model.deletions[target.projectPath] == nil { SidebarFolderActions(target: target) }

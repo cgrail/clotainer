@@ -8,6 +8,7 @@
 - The sidebar has a lighter look. The row, the button or the changed file under the pointer lights up. The **…** menu of a project shows when you point to its row or select it, and **+** replaces the **Add** button.
 - The views at the top of the window, like **Overview** and **VS Code**, are tabs with icons and names in one gray bar. The selected tab is raised. The tab under the pointer lights up, and its tooltip shows the shortcut, like ⌘1. The tabs of the terminal and of **Claude** light up too. They have the same gray as the lists of VS Code.
 - The button that hides and shows the sidebar is next to the window buttons at the top left. It is a flat icon, like **Back**.
+- The icons and the names in the sidebar are aligned. A worktree starts under the name of its project, and a changed file under the name of its folder.
 - **Search** in the toolbar has the shape of the fields of VS Code, with small corners. In a narrow window, it is a button that opens the same search as ⌘G.
 - **Rebuild Image** installs the newest Claude Code version. Before, the build could use the old version from its cache.
 - With **Limited** in **Network Access**, Claude Code also reaches the connectors of your Claude account and the downloads of plugins. The app builds the container image again (version 41).
