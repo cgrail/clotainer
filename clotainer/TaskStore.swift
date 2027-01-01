@@ -7,11 +7,21 @@ struct TaskDraft {
     var text = ""
     /// The names of the photos in `ProjectTask.photoFolder`.
     var photos: [String] = []
+    /// The names of the other files in the same folder.
+    var files: [String] = []
+    var wantsBuild = true
+    var wantsTests = true
     var wantsScreenshots = false
-    /// Why a photo was not added.
+    var agent = TaskAgent.claude
+    /// Why a file was not added.
     var message: String?
 
     var canStart: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    /// The draft after the start of this one: it keeps the agent and the results that the user selected.
+    var next: TaskDraft {
+        TaskDraft(wantsBuild: wantsBuild, wantsTests: wantsTests, wantsScreenshots: wantsScreenshots, agent: agent)
+    }
 }
 
 /// The tasks of all projects and what Claude Code does with them. `AppModel+Tasks.swift` starts them.

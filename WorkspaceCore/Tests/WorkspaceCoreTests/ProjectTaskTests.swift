@@ -109,6 +109,55 @@ final class ProjectTaskTests: XCTestCase {
         XCTAssertEqual(try shellWords(old.command(.show)), ["claude", "--continue"] + settings)
     }
 
+    func testTheTaskAsksOnlyForTheSelectedResults() throws {
+        let prompt = { (build: Bool, tests: Bool) in ProjectTask(projectPath: "/ws/app", text: "Fix it", wantsBuild: build, wantsTests: tests).prompt }
+        XCTAssertTrue(prompt(true, false).contains("- Build the project.\n"))
+        XCTAssertTrue(prompt(false, true).contains("- Run the unit tests"))
+        XCTAssertFalse(prompt(true, false).contains("unit tests"))
+        XCTAssertFalse(prompt(false, false).contains("- Build") || prompt(false, false).contains("unit tests"))
+        // `prepare` compares the text with the file of an older version, so it must stay the same.
+        let old = try JSONDecoder().decode(ProjectTask.self, from: Data(
+            #"{"id":"\#(UUID())","projectPath":"/ws/app","text":"Fix it","photos":[],"wantsScreenshots":false}"#.utf8))
+        XCTAssertEqual(old.prompt, prompt(true, true))
+        XCTAssertTrue(old.prompt.contains("- Build the project and run its unit tests, if it has them. Measure the test coverage if the project has a tool for it.\n- Do not push."))
+    }
+
+    func testTheAgentSelectsTheModelInEachStart() throws {
+        let task = ProjectTask(projectPath: "/ws/app", text: "Fix it", agent: .opus)
+        for turn in [.first, .again, .show] as [TaskTurn] {
+            for line in task.command(turn).components(separatedBy: " || ") { XCTAssertTrue(line.contains("--model opus"), line) }
+        }
+        XCTAssertEqual(TaskAgent.allCases.map(\.title), ["Claude", "Claude Fable", "Claude Opus", "Claude Sonnet", "Claude Haiku"])
+    }
+
+    func testTheWorktreeGetsTheAttachments() async throws {
+        let source = root.appendingPathComponent("my `log`\n1.txt"), link = root.appendingPathComponent("link.txt")
+        try "error".write(to: source, atomically: true, encoding: .utf8)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: source)
+        let runner = FakeRunner()
+        guard case .file(let name) = try await ProjectTask.attach(source, to: photos, runner: runner) else { return XCTFail("not a file") }
+        XCTAssertEqual(runner.calls, [])
+        XCTAssertEqual(ProjectTask.title(ofFile: name), "my--log--1.txt")
+        for other in [link, photos] {
+            do {
+                _ = try await ProjectTask.attach(other, to: photos, runner: runner)
+                XCTFail("\(other) is not a normal file")
+            } catch { XCTAssertEqual(error as? ProjectTaskError, .notAFile(other.lastPathComponent)) }
+        }
+        let image = root.appendingPathComponent("a.png")
+        try "png".write(to: image, atomically: true, encoding: .utf8)
+        guard case .photo = try await ProjectTask.attach(image, to: photos, runner: runner) else { return XCTFail("not a photo") }
+
+        let task = ProjectTask(projectPath: "/ws/app", text: "Fix it", files: [name, name])
+        try task.prepare(worktree: worktree, photoFolder: photos)
+        for path in [".clotainer/files/1-my--log--1.txt", ".clotainer/files/2-my--log--1.txt"] {
+            XCTAssertEqual(ProjectFile.read(worktree + "/" + path), "error")
+            XCTAssertTrue(task.prompt.contains("- `\(path)`"))
+        }
+        ProjectTask.deleteUnusedPhotos(tasks: [task], folder: photos)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: photos.path), [name])
+    }
+
     func testAFollowUpIsANewFileAndFollowsNoLink() throws {
         XCTAssertThrowsError(try ProjectTask.addFollowUp("Use blue", worktree: "/gone")) { XCTAssertEqual($0 as? ProjectTaskError, .noWorktree) }
         try ProjectTask(projectPath: "/ws/app", text: "Fix it").prepare(worktree: worktree, photoFolder: photos)
@@ -142,7 +191,7 @@ final class ProjectTaskTests: XCTestCase {
         XCTAssertEqual(TaskProgress.read(worktree: "/gone", isOpen: true).detail, "The worktree is gone.")
         let states: [TaskProgress.State] = [.starting, .working, .question, .ready, .stopped]
         XCTAssertEqual(Set(states.map { TaskProgress($0).detail }).count, states.count)
-        let errors: [ProjectTaskError] = [.otherFiles, .noWorktree, .sandboxStopped]
+        let errors: [ProjectTaskError] = [.otherFiles, .noWorktree, .sandboxStopped, .notAFile("a")]
         XCTAssertEqual(Set(errors.map(\.localizedDescription)).count, errors.count)
     }
 

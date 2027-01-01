@@ -1,3 +1,2 @@
 Todo
 
-- [x] implement todo like agent orchestrator view. where i can enter a todo for a project. maybe in the overview project overview and then add tasks like this where i can also add photos. as soon as i go the the next task (maybe using tab), something like claude will start a new worktree using a new branch name which is derived from the task and start implementing the functionality. either in terminal or in vs code. as soon as the task is finished it will show me a check mark which says it's ready or it has additional questions. it also contains stuff like build ok, unit test coverage, maybe even screen shots if i ask it for (or can check a button)

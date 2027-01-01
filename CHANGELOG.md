@@ -2,6 +2,7 @@
 
 ## 0.15.0
 
+- The field for a new task in **Tasks** is a larger prompt input. **+** adds attachments of any file type and selects the results that you want: **Build**, **Unit Tests** and **Screenshots**. The menu next to the start button selects the agent: Claude with your own model, Fable, Opus, Sonnet or Haiku.
 - **Home** and **Overview** have a calmer look: cards with thin borders on a plain background, smaller titles and equal gaps. Color shows only what matters: **Push** is the one filled button, and blue links open the browser. **Container** shows the CPU and the memory as large numbers.
 - **Tasks** on the page of a project and in **Overview** of the main checkout: type a task, add photos and press Return or Tab. Claude Code works on it in a new worktree with its own branch, and you can type the next task at once. A check mark shows that the task is ready, with the results of the build, the tests and the coverage. A question mark shows that Claude waits for you. **Screenshots** asks for pictures of the result.
 - Click a task in **Tasks** to see the conversation with Claude Code. After a restart of the app, the old conversation opens again, and **Start Again** continues it. **Follow Up** asks a question about the task, or asks for a change, without the terminal.

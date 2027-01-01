@@ -10,9 +10,10 @@ The card is on the page of a project, and in **Overview** of the main checkout.
 ## Start a task
 
 1. Type what you want in **Describe a task**.
-2. To add photos, click the photo button, or drop image files on the card. Click a photo to remove it.
-3. If you want pictures of the result, select **Screenshots**.
-4. Press Return or Tab. The field is then empty for the next task.
+2. To add photos or other files, click **+** and select **Add Attachments…**, or drop the files on the card. Click an attachment to remove it. You cannot add folders and links.
+3. To select the results that you want, click **+**. **Build** and **Unit Tests** are on at the start. **Screenshots** asks for pictures of the result. The selected results show next to **+**. Click one to remove it.
+4. To select the agent, click **Claude** at the right. **Claude** uses the model of your Claude Code settings. The others use the newest model with that name, like **Claude Opus**.
+5. Press Return or Tab, or click the arrow. The field is then empty for the next task. The agent and the results stay selected until the app quits.
 
 The app makes a branch with a name from the first words of the task, like `add-a-login-page`. The branch starts at the last commit of the main checkout.
 The new worktree runs in the default sandbox of the project. When the sandbox runs, Claude Code starts in the terminal of the worktree.
@@ -79,5 +80,5 @@ The idle stop does not stop a sandbox while Claude Code works or waits for an an
 
 ## The files of a task
 
-The app and Claude Code keep the files of a task in the folder `.clotainer` of the worktree: the text, the photos, the follow-ups, the report and the screenshots. Git ignores this folder.
+The app and Claude Code keep the files of a task in the folder `.clotainer` of the worktree: the text, the photos and other attachments, the follow-ups, the report and the screenshots. Git ignores this folder.
 Claude Code does not push the branch. To look at the changes before a merge, open **Git** of the worktree.

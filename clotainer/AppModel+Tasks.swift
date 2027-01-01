@@ -7,8 +7,9 @@ extension AppModel {
     func startDraft(of project: Project) {
         guard let draft = tasks.drafts[project.path], draft.canStart else { return }
         let task = ProjectTask(projectPath: project.path, text: draft.text.trimmingCharacters(in: .whitespacesAndNewlines),
-                               photos: draft.photos, wantsScreenshots: draft.wantsScreenshots)
-        tasks.drafts[project.path] = TaskDraft(wantsScreenshots: draft.wantsScreenshots)
+                               photos: draft.photos, files: draft.files, wantsBuild: draft.wantsBuild, wantsTests: draft.wantsTests,
+                               wantsScreenshots: draft.wantsScreenshots, agent: draft.agent)
+        tasks.drafts[project.path] = draft.next
         tasks.list.append(task)
         startTask(task, .first)
     }
@@ -58,15 +59,17 @@ extension AppModel {
         }
     }
 
-    /// Converts the photos and adds them to the draft of the project in `projectPath`.
-    func addPhotos(_ files: [URL], projectPath: String) async {
+    /// Adds the files to the draft of the project in `projectPath`.
+    func addAttachments(_ files: [URL], projectPath: String) async {
         tasks.drafts[projectPath, default: TaskDraft()].message = nil
         for file in files {
             do {
-                let name = try await ProjectTask.addPhoto(file, runner: runner)
-                tasks.drafts[projectPath, default: TaskDraft()].photos.append(name)
+                switch try await ProjectTask.attach(file, runner: runner) {
+                case .photo(let name): tasks.drafts[projectPath, default: TaskDraft()].photos.append(name)
+                case .file(let name): tasks.drafts[projectPath, default: TaskDraft()].files.append(name)
+                }
             } catch {
-                tasks.drafts[projectPath, default: TaskDraft()].message = "\(file.lastPathComponent) is not an image that the app can read."
+                tasks.drafts[projectPath, default: TaskDraft()].message = error.localizedDescription
             }
         }
     }

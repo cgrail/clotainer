@@ -7,7 +7,12 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
     public let text: String
     /// The names of the photos in `photoFolder`.
     public let photos: [String]
+    /// The names of the other files in `photoFolder`. This and the next values are `nil` in a task of an older version.
+    public let files: [String]?
+    public let wantsBuild: Bool?
+    public let wantsTests: Bool?
     public let wantsScreenshots: Bool
+    public let agent: TaskAgent?
     /// The ID of the conversation with Claude Code. `nil` in a task of an older version.
     public let conversationID: UUID?
     /// `nil` until git made the worktree.
@@ -17,12 +22,17 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
     /// Why the last start failed.
     public var error: String?
 
-    public init(id: UUID = UUID(), projectPath: String, text: String, photos: [String] = [], wantsScreenshots: Bool = false) {
+    public init(id: UUID = UUID(), projectPath: String, text: String, photos: [String] = [], files: [String] = [],
+                wantsBuild: Bool = true, wantsTests: Bool = true, wantsScreenshots: Bool = false, agent: TaskAgent = .claude) {
         self.id = id
         self.projectPath = projectPath
         self.text = text
         self.photos = photos
+        self.files = files
+        self.wantsBuild = wantsBuild
+        self.wantsTests = wantsTests
         self.wantsScreenshots = wantsScreenshots
+        self.agent = agent
         conversationID = id
     }
 
@@ -79,11 +89,15 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
             lines += ["Look at the photos of the task first:", ""]
             lines += photos.indices.map { "- `\(folder)/photos/\($0 + 1).jpg`" } + [""]
         }
+        if let files, !files.isEmpty {
+            lines += ["Read the files of the task first:", ""]
+            lines += files.enumerated().map { "- `\(folder)/\(Self.path(ofFile: $1, at: $0))`" } + [""]
+        }
         lines += ["## Rules", "",
                   "- This git worktree has its own branch for the task. If it already has changes for the task, continue from them.",
                   "- Follow the instructions of the project, like `CLAUDE.md`.",
-                  "- Build the project and run its unit tests, if it has them. Measure the test coverage if the project has a tool for it.",
-                  "- Do not push. Commit only if the instructions of the project ask for it."]
+                  checks,
+                  "- Do not push. Commit only if the instructions of the project ask for it."].compactMap { $0 }
         if wantsScreenshots {
             lines.append("- Make screenshots of the result as PNG files in `\(folder)/screenshots/`. If this is not possible, say why in the summary.")
         }
@@ -95,6 +109,17 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
                       + "`build` and `tests` are `ok` or `failed`. `coverage` is the line coverage in percent. "
                       + "Leave out what the project does not have or what you did not run.", ""]
         return lines.joined(separator: "\n")
+    }
+
+    /// The line of `task.md` for the build and the tests. With both, it is the line of the older versions: `prepare` compares it.
+    private var checks: String? {
+        let coverage = " Measure the test coverage if the project has a tool for it."
+        return switch (wantsBuild ?? true, wantsTests ?? true) {
+        case (true, true): "- Build the project and run its unit tests, if it has them." + coverage
+        case (true, false): "- Build the project."
+        case (false, true): "- Run the unit tests of the project, if it has them." + coverage
+        case (false, false): nil
+        }
     }
 
     /// Writes the files of the task into the new worktree. If they are there, it checks them:
@@ -114,6 +139,13 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
             for (index, photo) in photos.enumerated() {
                 try fileManager.copyItem(at: photoFolder.appendingPathComponent(photo), to: folder.appendingPathComponent("photos/\(index + 1).jpg"))
             }
+            if let files = self.files, !files.isEmpty {
+                try fileManager.createDirectory(at: folder.appendingPathComponent("files"), withIntermediateDirectories: true)
+                for (index, file) in files.enumerated() {
+                    try fileManager.copyItem(at: photoFolder.appendingPathComponent(file),
+                                             to: folder.appendingPathComponent(Self.path(ofFile: file, at: index)))
+                }
+            }
             for (name, text) in files { try text.write(to: folder.appendingPathComponent(name), atomically: true, encoding: .utf8) }
         } catch {
             try? fileManager.removeItem(at: folder)
@@ -126,7 +158,7 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
     /// `~/Library/Application Support/clotainer/tasks.json`.
     public static var standardURL: URL { AppFolders.applicationSupport.appendingPathComponent("tasks.json") }
 
-    /// The photos of all tasks, until the worktree of the task has a copy.
+    /// The photos and files of all tasks, until the worktree of the task has a copy.
     public static var photoFolder: URL { AppFolders.applicationSupport.appendingPathComponent("task-photos") }
 
     /// Returns no tasks when the file is missing or cannot be read.
@@ -138,33 +170,19 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(tasks).write(to: url, options: .atomic)
     }
-
-    /// Saves the image `file` as a JPEG of at most 2000 pixels in `folder` and returns its name. Claude cannot read each format, like HEIC.
-    public static func addPhoto(_ file: URL, to folder: URL = photoFolder, runner: CommandRunner) async throws -> String {
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let name = UUID().uuidString + ".jpg"
-        try await runner.runChecked("sips", ["-s", "format", "jpeg", "-Z", "2000", file.path, "--out", folder.appendingPathComponent(name).path])
-        return name
-    }
-
-    /// Deletes the photos that no task of `tasks` has, for example of a deleted task.
-    public static func deleteUnusedPhotos(tasks: [ProjectTask], folder: URL = photoFolder) {
-        let used = Set(tasks.flatMap(\.photos))
-        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where !used.contains(name) {
-            try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
-        }
-    }
 }
 
 public enum ProjectTaskError: Error, Equatable, LocalizedError {
     case otherFiles
     case noWorktree
     case sandboxStopped
+    case notAFile(String)
 
     public var errorDescription: String? {
         switch self {
         case .otherFiles: "The folder \(ProjectTask.folderName) in the worktree has other files than the app wrote. Delete the folder and start the task again."
         case .noWorktree: "The app does not find the worktree of the task."
+        case .notAFile(let name): "\(name) is a folder, a link or a file that the app cannot read. Add a normal file."
         case .sandboxStopped: "The sandbox of the worktree does not run. Click the task to see why."
         }
     }

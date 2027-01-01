@@ -35,7 +35,7 @@ extension ProjectTask {
         case .followUp(let file): ["Do the follow-up in \(Self.folderName)/\(file) of the task in \(Self.folderName)/task.md"]
         }
         let claude = { (conversation: [String]) in
-            TerminalCommand.line(["claude"] + conversation + ["--settings", Self.folderName + "/settings.json"] + prompt)
+            TerminalCommand.line(["claude"] + conversation + (agent ?? .claude).arguments + ["--settings", Self.folderName + "/settings.json"] + prompt)
         }
         // A task of an older version has no ID for its conversation.
         guard let conversation = conversationID?.uuidString.lowercased() else { return claude(["--continue"]) }
