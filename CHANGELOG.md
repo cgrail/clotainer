@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0
+
+- **Rebuild Image** installs the newest Claude Code version. Before, the build could use the old version from its cache.
+- With **Limited** in **Network Access**, Claude Code also reaches the connectors of your Claude account and the downloads of plugins. The app builds the container image again (version 41).
+
 ## 0.14.0
 
 - **clotainer > Check for Updates…** looks for a new version now and shows the result.

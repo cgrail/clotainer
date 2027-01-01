@@ -149,7 +149,8 @@ final class ContainerManagerTests: XCTestCase {
     func testRebuildImageAlwaysBuilds() async throws {
         let runner = FakeRunner()
         try await manager(runner).rebuild([.standard], userID: 502)
-        XCTAssertTrue(runner.calls.contains { $0.contains("USER_UID=502") })
+        // Without the cache, so that npm installs the newest Claude Code.
+        XCTAssertTrue(runner.calls.contains { $0.contains("USER_UID=502") && $0.contains("--no-cache") })
     }
 
     func testStartRemovesOldContainerThenRuns() async throws {

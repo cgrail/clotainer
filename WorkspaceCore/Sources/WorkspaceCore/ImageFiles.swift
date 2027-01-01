@@ -4,7 +4,7 @@ import Foundation
 /// and runs `container build` there.
 public enum ImageFiles {
     /// Increase this number when a file below changes. The app then builds a new image.
-    public static let version = 40
+    public static let version = 41
 
     public static let all: [String: String] = [
         "Containerfile": containerfile,
@@ -280,6 +280,9 @@ public enum ImageFiles {
     platform.claude.com
     statsig.anthropic.com
     sentry.io
+    # Claude Code: connectors of the Claude account and downloads of plugins
+    mcp-proxy.anthropic.com
+    downloads.claude.ai
     # VS Code server download and extensions
     update.code.visualstudio.com
     vscode.download.prss.microsoft.com

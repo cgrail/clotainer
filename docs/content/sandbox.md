@@ -43,7 +43,7 @@ An editor that runs or is selected starts again the other way.
 | --- | --- |
 | Files | The worktree, and the `.git` folder of its project. A main checkout mounts only its own folder. |
 | Claude Code setup | Read-only: `~/.claude/skills` and `~/.claude/plugins`. A copy of `~/.claude/settings.json`, with its `env` values. |
-| Network | All hosts by default. With **Limited** in **Network Access**, only the hosts in `allowed-hosts.txt`, the hosts from **Network Access** of the project, and `github.com` when you are signed in with the GitHub CLI. |
+| Network | All hosts by default. With **Limited** in **Network Access**, only the hosts in `allowed-hosts.txt` (for Claude Code, its connectors and plugin downloads, and for VS Code), the hosts from **Network Access** of the project, and `github.com` when you are signed in with the GitHub CLI. |
 | User | The editor and Claude Code run as the user `dev`, with no Linux capabilities. |
 | Root file system | Read-only when this setting is on. |
 | Resources | CPUs from the settings, memory of the project. |

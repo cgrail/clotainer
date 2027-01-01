@@ -2,6 +2,13 @@ import XCTest
 @testable import WorkspaceCore
 
 final class ImageFilesTests: XCTestCase {
+    func testLimitedNetworkAllowsTheHostsOfClaudeCode() {
+        let hosts = ImageFiles.allowedHosts.split(separator: "\n")
+        for host in ["api.anthropic.com", "platform.claude.com", "mcp-proxy.anthropic.com", "downloads.claude.ai"] {
+            XCTAssertTrue(hosts.contains(Substring(host)), host)
+        }
+    }
+
     func testImageTagHasVersion() {
         XCTAssertEqual(ContainerImage.standard.tag, "clotainer:\(ImageFiles.version)-debian-12")
     }

@@ -32,7 +32,7 @@ Click **Settings** at the bottom of the sidebar, or select **clotainer > Setting
 
 - **Read-only root file system**: turn it off when a tool must write outside the worktree and the home folder.
 - **CPUs** and **Memory**: the limits of each container and VM. A project can have its own **Memory**.
-- **Rebuild Image**: builds the images that your projects use again, for example for a new Claude Code version.
+- **Rebuild Image**: builds the images that your projects use again, for example for the newest Claude Code version. It downloads all parts again, so it can take some minutes.
 
 The container settings apply when an editor starts again.
 

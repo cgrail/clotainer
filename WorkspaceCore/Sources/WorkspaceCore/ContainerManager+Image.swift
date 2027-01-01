@@ -6,7 +6,8 @@ extension ContainerManager {
     public func rebuild(_ images: Set<ContainerImage>, userID: UInt32, report: @escaping StartReport = { _ in }) async throws {
         try await startSystem(report: report)
         for image in images.sorted(by: { $0.tag < $1.tag }) {
-            try await build(image, userID: userID, report: report)
+            // With the cache, the layer of `npm install` keeps the old Claude Code version.
+            try await build(image, userID: userID, options: ["--no-cache"], report: report)
         }
     }
 
@@ -16,10 +17,10 @@ extension ContainerManager {
         return result.output.contains(image.tag + "\"")
     }
 
-    func build(_ image: ContainerImage, userID: UInt32, report: @escaping StartReport) async throws {
+    func build(_ image: ContainerImage, userID: UInt32, options: [String] = [], report: @escaping StartReport) async throws {
         try writeBuildFiles()
         let result = try await runLogged(["build", "--progress", "plain", "--tag", image.tag,
-                                          "--build-arg", "USER_UID=\(userID)"] + image.buildArguments
+                                          "--build-arg", "USER_UID=\(userID)"] + options + image.buildArguments
                                          + ["--file", buildFolder.appendingPathComponent("Containerfile").path,
                                             buildFolder.path], report: report)
         try check(result, ["build"])
