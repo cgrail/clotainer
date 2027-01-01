@@ -3,7 +3,7 @@
 ## 0.15.0
 
 - Click a screenshot in **Tasks** to see it large in the window, with arrows for the other screenshots of the task.
-- Click the title of a card on **Home**, on **Overview** or on the page of a project to collapse the card to its title. Click it again to show all of it.
+- Click the title of a card on **Home**, on **Overview** or on the page of a project to collapse the card to its title. Click it again to show all of it. On **Home**, **Projects** collapses all projects together. A collapsed sandbox card shows the selected sandbox.
 - **Network** in **Overview** shows only when the firewall is on, with **Limited** in **Network Access**.
 - The buttons have one flat look: light gray, and dark for the main action of a page, like **Push**, **Create** and **Commit**. **Show All** has an arrow and is at the top right of its card.
 - The field for a new task in **Tasks** is a larger prompt input. **+** adds attachments of any file type and selects the results that you want: **Build**, **Unit Tests** and **Screenshots**. The menu next to the start button selects the agent: Claude with your own model, or a model with its version, like **Claude Opus 5.6**.

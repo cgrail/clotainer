@@ -12,7 +12,7 @@ struct TasksCard: View {
     var body: some View {
         CardStack(spacing: 12) {
             CardHeader("Tasks", systemImage: "checklist", count: tasks.count) {
-                if !tasks.isEmpty {
+                if !tasks.isEmpty, !model.settings.pageLayout[isCollapsed: PageItem.tasks.rawValue] {
                     Button(showsGraph ? "Hide Graph" : "Show Graph") { showsGraph.toggle() }
                         .buttonStyle(.cardAction)
                         .help(showsGraph ? "Hide the graph of the branches" : "Show the branches of the tasks as a graph")

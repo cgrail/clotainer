@@ -33,8 +33,7 @@ struct HomeView: View {
                         if isEditing { PageItemBar(item: item, section: .homeCards, shown: shown).padding(.bottom, -4) }
                         card(item, projects: projects, gitHubProjects: gitHubProjects, now: context.date)
                             .id(item)
-                            // Each project has its own card.
-                            .environment(\.cardName, item == .projects ? nil : item.rawValue)
+                            .environment(\.cardName, item.rawValue)
                             .disabled(isEditing)
                             .pageItemDrop(on: item, in: .homeCards, isEditing: isEditing, model: model)
                     }
@@ -80,8 +79,18 @@ struct HomeView: View {
         case .cloneAddress:
             if model.workspaceRootPath != nil { CloneAddressCard() }
         case .projects:
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 12)], spacing: 12) {
-                ForEach(projects) { projectCard($0).environment(\.cardName, $0.path) }
+            // The title collapses all projects together: one short card would leave a hole in its row.
+            let header = CardHeader(item.title, systemImage: "folder", count: projects.count) { EmptyView() }
+            VStack(spacing: 12) {
+                if isCollapsed(.projects) {
+                    header.card()
+                } else {
+                    header.padding(.horizontal, 20).padding(.top, 8)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 12)], spacing: 12) {
+                        ForEach(projects) { projectCard($0) }
+                    }
+                    .environment(\.cardName, nil)
+                }
             }
         case .recentChanges:
             if !model.home.changes.isEmpty { recentCard(now: now) }
@@ -90,6 +99,8 @@ struct HomeView: View {
         default: EmptyView()
         }
     }
+
+    private func isCollapsed(_ item: PageItem) -> Bool { model.settings.pageLayout[isCollapsed: item.rawValue] }
 
     /// GitHub needs some seconds for it, so the other lists do not wait. Without an answer, the last map stays.
     private func loadLiveMap() async {
@@ -157,7 +168,7 @@ struct HomeView: View {
         return CardStack(spacing: 12) {
             CardHeader("Projects on GitHub", systemImage: "icloud.and.arrow.down") {
                 HStack(spacing: 16) {
-                    if all.count > shown.count {
+                    if all.count > shown.count, !isCollapsed(.gitHubProjects) {
                         Button("Show More") { shownGitHubProjects += 10 }
                     }
                     Button("Search…") { model.showsCloneProject = true }

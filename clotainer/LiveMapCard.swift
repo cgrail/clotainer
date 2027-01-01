@@ -67,7 +67,7 @@ struct LiveMapCard: View {
                 }
             }
             .card()
-            .overlay { if choices.count > 1 { arrows(choices, from: name) } }
+            .overlay { if choices.count > 1, !model.settings.pageLayout[isCollapsed: PageItem.liveMap.rawValue] { arrows(choices, from: name) } }
             .onAppear { picked = name }
             .task(id: LoadID(history: history, repository: shown.repository)) {
                 if let history { await loadOlder(history) }

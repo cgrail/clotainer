@@ -57,7 +57,7 @@ The app saves each change at once, in the same settings as above. A change in an
 
 ### Collapse a card
 
-Click the title of a card to show only the title. Click it again to show all of the card. The app keeps this after a restart. A change in an **Overview** or on the page of a project applies to all folders and projects. On **Home**, each project has its own card.
+Click the title of a card to show only the title. Click it again to show all of the card. The app keeps this after a restart. A change in an **Overview** or on the page of a project applies to all folders and projects. On **Home**, the title **Projects** collapses all projects together. A collapsed sandbox card shows the selected sandbox at the right.
 
 ## Network settings of a project
 

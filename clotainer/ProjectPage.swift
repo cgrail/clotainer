@@ -50,7 +50,9 @@ struct ProjectPage: View {
     /// The **Sandbox** card in the overview of a folder has the network and the other settings, and the **Container** card the memory.
     private var sandboxCard: some View {
         CardStack(spacing: 12) {
-            CardHeader("Default Sandbox for New Worktrees", systemImage: "lock.shield") { EmptyView() }
+            CardHeader("Default Sandbox for New Worktrees", systemImage: "lock.shield") {
+                SelectedSandbox(runtime: model.settings.runtime(projectPath: project.path))
+            }
             Text("New Worktree selects this sandbox first. The folders that the project has now stay where they are.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -18,7 +18,10 @@ struct SandboxCard: View {
     var body: some View {
         CardStack(spacing: 12) {
             CardHeader("Sandbox", systemImage: "lock.shield") {
-                if !selected.isOnMac { autoStart }
+                HStack(spacing: 16) {
+                    SelectedSandbox(runtime: selected)
+                    if !selected.isOnMac { autoStart }
+                }
             }
             Text(intro)
                 .foregroundStyle(.secondary)
@@ -44,5 +47,17 @@ struct SandboxCard: View {
             get: { model.settings.startsAutomatically(projectPath: projectPath, runtime: selected) },
             set: { model.settings.setStartsAutomatically($0, projectPath: projectPath, runtime: selected) }))
             .help("Also when the app starts. When it is off, start the \(sandbox) with Start. A VM needs more memory and time, so this is off for VMs by default.")
+    }
+}
+
+/// The name of the selected sandbox in the title row of a collapsed card. Without it, the card shows the options.
+struct SelectedSandbox: View {
+    @Environment(AppModel.self) private var model
+    let runtime: FolderRuntime
+
+    var body: some View {
+        if model.settings.pageLayout[isCollapsed: PageItem.sandbox.rawValue] {
+            Text(runtime.title).foregroundStyle(.secondary).help("The selected sandbox")
+        }
     }
 }
