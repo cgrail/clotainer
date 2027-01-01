@@ -266,13 +266,12 @@ struct GitHistoryView: View {
 
     private func readChanges() async {
         let changes = WorkingChanges(runner: model.runner)
-        workingFiles = (try? await changes.files(in: path)) ?? []
+        // This also changes the number at the top of the window, at once after a commit.
+        workingFiles = await model.noteChanges((try? await changes.files(in: path)) ?? [], in: path)
         hasReadChanges = true
         showRequest()
         // A requested commit can be selected before the commits are there, so keep it.
         if selectedHash == nil { keepSelection() }
-        // So that the number at the top of the window changes with a commit at once.
-        await model.noteChanges(workingFiles, in: path)
         workingLines = try? await changes.lineCounts(in: path)
         if let target = model.snapshot?.target(withPath: path) { await model.refreshSync(of: target) }
     }

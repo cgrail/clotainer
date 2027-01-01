@@ -135,11 +135,14 @@ extension AppModel {
         }
     }
 
-    /// Keeps the number of the changed files and the largest ones for the sidebar. `nil` when git failed.
-    func noteChanges(_ files: [ChangedFile]?, in path: String) async {
-        let largest = try? await WorkingChanges(runner: runner).largest(of: files ?? [], in: path)
+    /// Keeps the number of the changed files and the largest ones for the sidebar. `files` is `nil` when git failed.
+    /// Returns the files in the order of the sidebar, so that each list of them has the same order.
+    @discardableResult
+    func noteChanges(_ files: [ChangedFile]?, in path: String) async -> [ChangedFile] {
+        let sorted = (try? await WorkingChanges(runner: runner).largestFirst(files ?? [], in: path)) ?? files ?? []
         changedFileCounts[path] = files?.count
-        largestChanges[path] = largest
+        largestChanges[path] = Array(sorted.prefix(WorkingChanges.largestLimit))
+        return sorted
     }
 
     /// Selects the folder and shows its changes in **Git**, with `file` or else the first file.

@@ -3,6 +3,7 @@
 ## 0.15.0
 
 - Drag the title row of a card on **Home** or in **Overview** to move the card. The card shows at its new place at once, with a dotted border, and the other cards make room. The pencil next to the title now adds a **−** to the title row of each card, which hides the card. **Move Up** and **Move Down** are in the context menu of the title row.
+- **Changed files** in **Git** and in **Overview** shows the uncommitted files in the order of the sidebar: the files with the most changed lines are first.
 - Click a screenshot or an added photo in **Tasks** to see it large in a panel over the page. You can zoom it, ← and → show the other images, and Esc closes it. The **×** of an added photo removes it.
 - Click the title of a card on **Home**, on **Overview** or on the page of a project to collapse the card to its title. Click it again to show all of it. On **Home**, **Projects** collapses all projects together. A collapsed sandbox card shows the selected sandbox.
 - **Network** in **Overview** shows only when the firewall is on, with **Limited** in **Network Access**.

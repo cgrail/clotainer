@@ -1,23 +1,22 @@
 import Foundation
 
-/// The largest changes of a folder, for its row in the sidebar.
+/// The order of the changed files, the same in the sidebar, in **Git** and in **Overview**.
 extension WorkingChanges {
     /// The most files that a row in the sidebar names.
-    static let largestLimit = 3
-    // shortcut: only the first 300 new files count their lines, because the sidebar asks after each change of a file. Cache the counts if people miss a file.
+    public static let largestLimit = 3
+    // shortcut: only the first 300 new files count their lines, because the app asks after each change of a file. Cache the counts if people miss a file.
     static let newFileLimit = 300
 
-    /// The files with the most added and removed lines. A binary file has no lines.
+    /// `files` with the most added and removed lines first. A binary file has no lines.
     /// The files that a tool writes come last: their changes are large, but say little.
-    public func largest(of files: [ChangedFile], in path: String) async throws -> [ChangedFile] {
+    public func largestFirst(_ files: [ChangedFile], in path: String) async throws -> [ChangedFile] {
         guard !files.isEmpty else { return [] }
         var sizes = Self.parseNumStat(try await git(path, ["diff", "HEAD"] + GitHistory.plainDiffOptions + ["--numstat", "-z"]))
         for file in files.filter({ $0.status == "?" && !Self.isGenerated($0.path) }).prefix(Self.newFileLimit) {
             sizes[file.path] = Self.lineCount(ofNewFiles: [file.path], in: path)
         }
         func rank(_ file: ChangedFile) -> (Int, Int) { (Self.isGenerated(file.path) ? 0 : 1, sizes[file.path] ?? 0) }
-        let sorted = files.sorted { rank($0) == rank($1) ? $0.path < $1.path : rank($0) > rank($1) }
-        return Array(sorted.prefix(Self.largestLimit))
+        return files.sorted { rank($0) == rank($1) ? $0.path < $1.path : rank($0) > rank($1) }
     }
 
     /// The text for the changed files that the sidebar does not name, for example "+50 other files". `nil` when it names all.

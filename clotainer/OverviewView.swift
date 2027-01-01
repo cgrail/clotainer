@@ -85,7 +85,7 @@ struct OverviewView: View {
     private func reloadChanges() async {
         let mainStatus = await model.gitSync.mainStatus(of: target)
         await model.refreshSync(of: target)
-        let files = (try? await WorkingChanges(runner: model.runner).files(in: target.path)) ?? []
+        let files = await model.noteChanges((try? await WorkingChanges(runner: model.runner).files(in: target.path)) ?? [], in: target.path)
         model.updateOverview(target.path) {
             $0.mainStatus = mainStatus
             $0.files = files

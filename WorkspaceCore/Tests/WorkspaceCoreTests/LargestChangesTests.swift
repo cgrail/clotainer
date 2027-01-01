@@ -6,7 +6,7 @@ final class LargestChangesTests: XCTestCase {
         ChangedFile(status: status, path: path, oldPath: nil)
     }
 
-    func testNamesTheLargestChangesBeforeLockFiles() async throws {
+    func testSortsAllFilesByTheirChangesWithLockFilesLast() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).path
         try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(atPath: folder) }
@@ -19,14 +19,14 @@ final class LargestChangesTests: XCTestCase {
         let files = [file("small.swift"), file("web/package-lock.json"), file("logo.png"),
                      ChangedFile(status: "R", path: "moved.swift", oldPath: "old.swift"), file("deleted.swift", "D"), file("new.txt", "?")]
 
-        let largest = try await WorkingChanges(runner: runner).largest(of: files, in: folder)
+        let largest = try await WorkingChanges(runner: runner).largestFirst(files, in: folder)
 
-        XCTAssertEqual(largest.map(\.path), ["deleted.swift", "new.txt", "moved.swift"])
+        XCTAssertEqual(largest.map(\.path), ["deleted.swift", "new.txt", "moved.swift", "small.swift", "logo.png", "web/package-lock.json"])
         XCTAssertTrue(runner.calls[0].contains("--no-ext-diff"))
     }
 
     func testFilesOfTheSameSizeAreInTheOrderOfTheirPaths() async throws {
-        let largest = try await WorkingChanges(runner: FakeRunner()).largest(of: [file("b"), file("a")], in: "/ws/p")
+        let largest = try await WorkingChanges(runner: FakeRunner()).largestFirst([file("b"), file("a")], in: "/ws/p")
         XCTAssertEqual(largest.map(\.path), ["a", "b"])
     }
 
@@ -35,8 +35,8 @@ final class LargestChangesTests: XCTestCase {
         runner.on(["git"], output: "900\t10\tpackage-lock.json\u{0}1\t0\tsmall.swift\u{0}")
         let changes = WorkingChanges(runner: runner)
 
-        let alone = try await changes.largest(of: [file("package-lock.json")], in: "/ws/p")
-        let both = try await changes.largest(of: [file("package-lock.json"), file("small.swift")], in: "/ws/p")
+        let alone = try await changes.largestFirst([file("package-lock.json")], in: "/ws/p")
+        let both = try await changes.largestFirst([file("package-lock.json"), file("small.swift")], in: "/ws/p")
 
         XCTAssertEqual(alone.map(\.path), ["package-lock.json"])
         XCTAssertEqual(both.map(\.path), ["small.swift", "package-lock.json"])
@@ -44,7 +44,7 @@ final class LargestChangesTests: XCTestCase {
 
     func testAsksGitForNothingWithoutChanges() async throws {
         let runner = FakeRunner()
-        let largest = try await WorkingChanges(runner: runner).largest(of: [], in: "/ws/p")
+        let largest = try await WorkingChanges(runner: runner).largestFirst([], in: "/ws/p")
         XCTAssertEqual(largest, [])
         XCTAssertEqual(runner.calls, [])
     }
