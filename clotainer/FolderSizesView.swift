@@ -70,17 +70,8 @@ struct FolderSizesView: View {
 
     private func breadcrumbs(bytes: Int64) -> some View {
         HStack(spacing: 6) {
-            ForEach(0...shown.count, id: \.self) { depth in
-                if depth > 0 { Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(.tertiary) }
-                let name = depth == 0 ? (path as NSString).lastPathComponent : shown[depth - 1]
-                if depth == shown.count {
-                    Text(name).fontWeight(.semibold)
-                } else {
-                    Button(name) { shown = Array(shown.prefix(depth)) }
-                        .buttonStyle(.cardAction)
-                        .help("Show the folder \(name)")
-                }
-            }
+            let names = [(path as NSString).lastPathComponent] + shown
+            Breadcrumbs(parents: names.dropLast(), current: names[shown.count]) { shown = Array(shown.prefix($0)) }
             Text(bytes.formatted(.byteCount(style: .file))).monospacedDigit().foregroundStyle(.secondary)
         }
         .lineLimit(1)

@@ -81,6 +81,18 @@ public struct Project: Codable, Hashable, Identifiable, Sendable {
     public var selection: String { onlyFolder?.path ?? WorkspaceSnapshot.selection(ofProject: path) }
 }
 
+/// A page above a sub view, which a click shows.
+public struct Breadcrumb: Equatable, Sendable {
+    public let title: String
+    /// What the sidebar selects for the page.
+    public let selection: String
+
+    public init(title: String, selection: String) {
+        self.title = title
+        self.selection = selection
+    }
+}
+
 /// The result of one scan of the workspace root.
 public struct WorkspaceSnapshot: Equatable, Sendable {
     public let rootPath: String
@@ -116,6 +128,20 @@ public struct WorkspaceSnapshot: Equatable, Sendable {
             return (project?.name ?? target.name, target.branch ?? "detached HEAD")
         }
         return (AppFolders.title, "")
+    }
+
+    /// The pages from the project to the page of a sidebar selection. Empty when the selection is not a project, a folder or a group.
+    public func breadcrumbs(forSelection selection: String) -> [Breadcrumb] {
+        if let project = project(forSelection: selection) { return [Breadcrumb(title: project.name, selection: selection)] }
+        guard let target = target(withPath: selection) else { return [] }
+        guard target.kind != .group, let project = projects.first(where: { $0.path == target.projectPath }) else {
+            return [Breadcrumb(title: target.name, selection: selection)]
+        }
+        let parent = Breadcrumb(title: project.name, selection: project.selection)
+        // The project and its only folder are one page.
+        if project.onlyFolder != nil { return [parent] }
+        // The main checkout has the name of its project.
+        return [parent, Breadcrumb(title: target.kind == .mainCheckout ? "main checkout" : target.name, selection: selection)]
     }
 
     public func target(withPath path: String) -> EditorTarget? {

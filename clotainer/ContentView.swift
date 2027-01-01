@@ -55,9 +55,9 @@ struct ContentView: View {
                     .help("Show Claude Code as a chat, or in a terminal on the Mac")
                 } else if let path = model.selectedTarget?.path {
                     WorkViewPicker(path: path)
-                } else if let selection = model.selectedPath, let project = model.selectedProject {
+                } else if let project = model.selectedProject {
                     WorkViewTabs(selection: Binding(get: { model.shownView ?? .overview },
-                                                    set: { model.terminals.pickedViews[selection] = $0 }), path: project.path)
+                                                    set: { model.show($0) }), path: project.path)
                 }
             }
             // The tabs have their own background in place of the glass of the toolbar.
@@ -114,7 +114,7 @@ struct EditorArea: View {
                     .opacity(isSelected && shown == .editor ? 1 : 0)
                     .allowsHitTesting(isSelected && shown == .editor)
                 if isSelected && shown == .network {
-                    NetworkView(path: editor.path)
+                    VStack(spacing: 0) { SubViewBar(); NetworkView(path: editor.path) }
                 }
             }
             // Shells on the Mac stay open when the container stops.
@@ -126,7 +126,11 @@ struct EditorArea: View {
                 TerminalLayer(path: path, isShown: !model.showsSubView && (macTerminalShown ? path == workspace
                                                                                 : path == model.selectedPath && showsTerminal(path: path) && hasContent))
             }
-            overlay
+            // Not over the terminals: a new height would make each shell draw again.
+            VStack(spacing: 0) {
+                if model.showsSubView { SubViewBar() }
+                overlay
+            }
         }
     }
 

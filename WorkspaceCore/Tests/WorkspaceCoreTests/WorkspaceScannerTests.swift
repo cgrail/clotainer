@@ -113,6 +113,22 @@ final class WorkspaceScannerTests: XCTestCase {
         XCTAssertEqual(project.selection, WorkspaceSnapshot.selection(ofProject: project.path))
     }
 
+    func testBreadcrumbsGoFromTheProjectToTheFolder() {
+        let worktree = Sample.worktree("project1-a", project: "project1")
+        let project = Sample.project("project1", worktrees: [worktree])
+        let single = Sample.project("project2")
+        var snapshot = WorkspaceSnapshot(rootPath: Sample.root, projects: [project, single])
+        let group = FolderGroup(name: "Services", paths: []).target(projects: [])
+        snapshot.groups = [group]
+        let parent = Breadcrumb(title: "project1", selection: project.selection)
+        XCTAssertEqual(snapshot.breadcrumbs(forSelection: project.selection), [parent])
+        XCTAssertEqual(snapshot.breadcrumbs(forSelection: worktree.path), [parent, Breadcrumb(title: "project1-a", selection: worktree.path)])
+        XCTAssertEqual(snapshot.breadcrumbs(forSelection: project.path), [parent, Breadcrumb(title: "main checkout", selection: project.path)])
+        XCTAssertEqual(snapshot.breadcrumbs(forSelection: single.path), [Breadcrumb(title: "project2", selection: single.path)])
+        XCTAssertEqual(snapshot.breadcrumbs(forSelection: group.path), [Breadcrumb(title: "Services", selection: group.path)])
+        XCTAssertEqual(snapshot.breadcrumbs(forSelection: "home"), [])
+    }
+
     func testWindowTitleShowsTheProjectAndTheBranch() {
         let worktree = Sample.worktree("project1-feature1", project: "project1", branch: "feature1")
         let project = Sample.project("project1", worktrees: [worktree])

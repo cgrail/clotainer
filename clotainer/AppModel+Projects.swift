@@ -39,9 +39,10 @@ extension AppModel {
         (selectedTarget != nil || selectedProject != nil) && tabs.contains(view)
     }
 
-    /// Shows `view` of the selected worktree or project, like a click at the top of the window.
+    /// Shows `view` of the selected worktree or project, like a click at the top of the window. Closes the sub view over it.
     func show(_ view: WorkView) {
         guard canShow(view), let selectedPath else { return }
+        closeSubViews()
         terminals.pickedViews[selectedPath] = view
     }
 

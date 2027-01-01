@@ -169,6 +169,9 @@ If `origin` is not on GitHub, the tab shows **No GitHub Page**.
 Click the arrows at the top left, or press ⌘[ for **Back** and ⌘] for **Forward**. They go through the pages that you visited: the folders, their views, like **Git** and **Terminal**, the pages of **Settings**, and pages like **Folder Sizes**.
 The app leaves out the pages of folders and tasks that are gone. In a form, like **New Worktree**, **Back** closes the form. When VS Code has the keyboard, it gets ⌘[ and ⌘] itself: click the arrows there.
 
+Pages like **Chat**, **Folder Sizes** and **New Worktree** have a bar at the top that shows where you are, for example **project > worktree > Chat**. Click a name to go to that page.
+To close such a page, you can also click a view at the top of the window, like **Overview**, or the selected row in the sidebar. The row shows **Overview**. A form closes without saving.
+
 ## See what uses the disk space
 
 Click **Folder Sizes** in the **Overview** of a folder, for example to see how large `node_modules` is.

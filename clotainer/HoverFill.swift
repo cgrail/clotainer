@@ -41,6 +41,9 @@ private struct SidebarRow: ViewModifier {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .onHover { isHovered = $0 }
+            // The list does not report a click on the row that is selected already.
+            .simultaneousGesture(TapGesture().onEnded { model.showOverview(of: selection) },
+                                 isEnabled: isSelected && model.subViewPath != nil)
             // Without insets, the content fills the row, so the highlight has no gaps between two rows.
             .listRowInsets(EdgeInsets())
             .listRowBackground(
