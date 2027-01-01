@@ -2,6 +2,7 @@
 
 ## 0.15.0
 
+- **Network** in **Overview** shows only when the firewall is on, with **Limited** in **Network Access**.
 - The buttons have one flat look: light gray, and dark for the main action of a page, like **Push**, **Create** and **Commit**. **Show All** has an arrow and is at the top right of its card.
 - The field for a new task in **Tasks** is a larger prompt input. **+** adds attachments of any file type and selects the results that you want: **Build**, **Unit Tests** and **Screenshots**. The menu next to the start button selects the agent: Claude with your own model, Fable, Opus, Sonnet or Haiku.
 - **Home** and **Overview** have a calmer look: cards with thin borders on a plain background, smaller titles and equal gaps. Color shows only what matters: blue links open the browser. **Container** shows the CPU and the memory as large numbers.

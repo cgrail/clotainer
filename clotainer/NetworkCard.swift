@@ -4,30 +4,26 @@ import WorkspaceCore
 /// The last 3 network connections of a container and the number of blocked connections.
 struct NetworkCard: View {
     @Environment(\.theme) private var theme
-    /// The connections, the most recent first, or `nil` when the firewall is off.
-    let connections: [NetworkConnection]?
+    /// The connections, the most recent first.
+    let connections: [NetworkConnection]
     let showAll: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Network", systemImage: "globe") { ShowAllButton(action: showAll) }
-            if let connections {
-                let blocked = connections.filter { !$0.isAllowed }.reduce(0) { $0 + $1.count }
-                HStack {
-                    Text("Recent connections")
-                    Spacer()
-                    Text("\(blocked) blocked")
-                        .foregroundStyle(blocked > 0 ? theme.danger : Color.secondary)
-                        .help("Connections that the firewall blocked")
-                }
-                .foregroundStyle(.secondary)
-                if connections.isEmpty {
-                    Text("No connections yet.").foregroundStyle(.secondary)
-                }
-                ForEach(connections.prefix(3)) { row($0) }
-            } else {
-                Text("The firewall is off, so there is no network log.").foregroundStyle(.secondary)
+            let blocked = connections.filter { !$0.isAllowed }.reduce(0) { $0 + $1.count }
+            HStack {
+                Text("Recent connections")
+                Spacer()
+                Text("\(blocked) blocked")
+                    .foregroundStyle(blocked > 0 ? theme.danger : Color.secondary)
+                    .help("Connections that the firewall blocked")
             }
+            .foregroundStyle(.secondary)
+            if connections.isEmpty {
+                Text("No connections yet.").foregroundStyle(.secondary)
+            }
+            ForEach(connections.prefix(3)) { row($0) }
         }
         .card()
     }

@@ -33,7 +33,7 @@ struct GroupOverview: View {
             .padding(.bottom, 8)
             VStack(spacing: 0) {
                 folders
-                OverviewRows(available: model.settings.usesContainer(target) ? [.sandbox, .container, .network] : [.sandbox, .container],
+                OverviewRows(available: model.settings.hasFirewall(target) ? [.sandbox, .container, .network] : [.sandbox, .container],
                              isEditing: isEditing, card: card)
             }
         }
@@ -54,7 +54,7 @@ struct GroupOverview: View {
                         selected: model.settings.runtime(target), folderPath: target.path) { model.setRuntime($0, for: target) }
         case .container: ContainerCard(target: target)
         case .network:
-            NetworkCard(connections: model.settings.containerSettings(projectPath: target.projectPath).firewallEnabled ? connections : nil) {
+            NetworkCard(connections: connections) {
                 model.terminals.showNetwork(path: target.path, default: model.defaultView(for: target.path))
             }
         default: EmptyView()

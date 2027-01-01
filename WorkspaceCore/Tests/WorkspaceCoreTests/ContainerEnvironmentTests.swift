@@ -2,6 +2,17 @@ import XCTest
 @testable import WorkspaceCore
 
 final class ContainerEnvironmentTests: XCTestCase {
+    func testOnlyAContainerWithLimitedNetworkHasAFirewall() {
+        let target = Sample.worktree("a", project: "app")
+        var settings = AppSettings.defaults
+        settings.setRuntime(.container, for: target)
+        XCTAssertFalse(settings.hasFirewall(target))
+        settings.setNetwork(.allowedHosts, projectPath: target.projectPath)
+        XCTAssertTrue(settings.hasFirewall(target))
+        settings.setRuntime(.mac, for: target)
+        XCTAssertFalse(settings.hasFirewall(target))
+    }
+
     func testTheEnvironmentOfAProjectSetsTheHostsAndTheFirewallOfItsContainers() {
         var settings = AppSettings.defaults
         let python = ContainerEnvironment(name: "Python", hosts: ["pypi.org", "registry.npmjs.org"])

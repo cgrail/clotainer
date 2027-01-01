@@ -39,9 +39,9 @@ final class OverviewCacheTests: XCTestCase {
 
     func testOverviewShowsOnlyTheCardsThatApply() {
         var content = OverviewContent()
-        XCTAssertEqual(content.availableCards(usesContainer: false, isOnlyFolder: false, isMainCheckout: false), [.history, .commands, .sandbox, .container])
-        XCTAssertEqual(content.availableCards(usesContainer: false, isOnlyFolder: false, isMainCheckout: true).first, .tasks)
+        XCTAssertEqual(content.availableCards(hasFirewall: false, isOnlyFolder: false, isMainCheckout: false), [.history, .commands, .sandbox, .container])
+        XCTAssertEqual(content.availableCards(hasFirewall: false, isOnlyFolder: false, isMainCheckout: true).first, .tasks)
         content.files = [ChangedFile(status: "M", path: "a.txt", oldPath: nil)]
-        XCTAssertEqual(content.availableCards(usesContainer: true, isOnlyFolder: true, isMainCheckout: true), PageSection.overviewCards.items)
+        XCTAssertEqual(content.availableCards(hasFirewall: true, isOnlyFolder: true, isMainCheckout: true), PageSection.overviewCards.items)
     }
 }

@@ -107,6 +107,11 @@ extension AppSettings {
         return settings
     }
 
+    /// `true` when the folder runs in a container with the firewall, which writes the network log.
+    public func hasFirewall(_ target: EditorTarget) -> Bool {
+        usesContainer(target) && containerSettings(projectPath: target.projectPath).firewallEnabled
+    }
+
     /// The network access of the project: its environment, or a new one with `name`.
     /// The new one allows all hosts, because **Limited** must be a decision of the user.
     public func networkAccess(projectPath: String, name: String) -> ContainerEnvironment {
