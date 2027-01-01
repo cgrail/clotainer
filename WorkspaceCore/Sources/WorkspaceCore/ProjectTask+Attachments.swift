@@ -7,10 +7,21 @@ public enum TaskAgent: String, Codable, CaseIterable, Sendable {
     case claude
     case fable, opus, sonnet, haiku
 
-    public var title: String { self == .claude ? "Claude" : "Claude " + rawValue.capitalized }
+    /// Claude Code has no command that lists its models, so a new version needs a change here.
+    private var version: String? {
+        switch self {
+        case .claude: nil
+        case .fable: "5.2"
+        case .opus: "5.6"
+        case .sonnet: "5.6"
+        case .haiku: "5.5"
+        }
+    }
 
-    /// Claude Code takes the name of a model for its newest version.
-    var arguments: [String] { self == .claude ? [] : ["--model", rawValue] }
+    public var title: String { version.map { "Claude \(rawValue.capitalized) \($0)" } ?? "Claude" }
+
+    /// The exact model, like `claude-opus-5-6`, so that the task runs with the version of the title.
+    var arguments: [String] { version.map { ["--model", "claude-\(rawValue)-" + $0.replacing(".", with: "-")] } ?? [] }
 }
 
 /// A file that the user added to a task, with its name in `ProjectTask.photoFolder`.

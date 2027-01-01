@@ -129,9 +129,9 @@ final class ProjectTaskTests: XCTestCase {
     func testTheAgentSelectsTheModelInEachStart() throws {
         let task = ProjectTask(projectPath: "/ws/app", text: "Fix it", agent: .opus)
         for turn in [.first, .again, .show] as [TaskTurn] {
-            for line in task.command(turn).components(separatedBy: " || ") { XCTAssertTrue(line.contains("--model opus"), line) }
+            for line in task.command(turn).components(separatedBy: " || ") { XCTAssertTrue(line.contains("--model claude-opus-5-6 "), line) }
         }
-        XCTAssertEqual(TaskAgent.allCases.map(\.title), ["Claude", "Claude Fable", "Claude Opus", "Claude Sonnet", "Claude Haiku"])
+        XCTAssertEqual(TaskAgent.allCases.map(\.title), ["Claude", "Claude Fable 5.2", "Claude Opus 5.6", "Claude Sonnet 5.6", "Claude Haiku 5.5"])
     }
 
     func testTheWorktreeGetsTheAttachments() async throws {

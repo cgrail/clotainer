@@ -12,7 +12,7 @@ The card is on the page of a project, and in **Overview** of the main checkout.
 1. Type what you want in **Describe a task**.
 2. To add photos or other files, click **+** and select **Add Attachments…**, or drop the files on the card. Click an attachment to remove it. You cannot add folders and links.
 3. To select the results that you want, click **+**. **Build** and **Unit Tests** are on at the start. **Screenshots** asks for pictures of the result. The selected results show next to **+**. Click one to remove it.
-4. To select the agent, click **Claude** at the right. **Claude** uses the model of your Claude Code settings. The others use the newest model with that name, like **Claude Opus**.
+4. To select the agent, click **Claude** at the right. **Claude** uses the model of your Claude Code settings. The others use exactly the model and the version in their name, like **Claude Opus 5.6**. An update of the app adds new versions.
 5. Press Return or Tab, or click the arrow. The field is then empty for the next task. The agent and the results stay selected until the app quits.
 
 The app makes a branch with a name from the first words of the task, like `add-a-login-page`. The branch starts at the last commit of the main checkout.
