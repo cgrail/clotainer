@@ -29,10 +29,16 @@ extension AppModel {
         shownView == nil || shownView == .overview ? folderSizesPath : nil
     }
 
+    /// The task of **Chat** when it shows on the overview of a project or its main checkout.
+    var shownChatTask: ProjectTask? {
+        guard shownView == nil || shownView == .overview else { return nil }
+        return tasks.list.first { $0.id == tasks.chatID }
+    }
+
     /// `true` while a sub view shows in place of the content, with **Back** at the top.
     var showsSubView: Bool {
         showsPrerequisites || newWorktreeRequest != nil || showsCloneProject || editedGroup != nil || settingsPage != nil
-            || shownNetworkAccessPath != nil || shownFolderSizesPath != nil
+            || shownNetworkAccessPath != nil || shownChatTask != nil || shownFolderSizesPath != nil
     }
 
     /// **Back**: closes the sub view that shows. Its order is the order of the views in `EditorArea`.
@@ -43,6 +49,7 @@ extension AppModel {
         else if editedGroup != nil { editedGroup = nil }
         else if settingsPage != nil { settingsPage = nil }
         else if shownNetworkAccessPath != nil { networkAccessPath = nil }
+        else if shownChatTask != nil { tasks.chatID = nil }
         else { folderSizesPath = nil }
     }
 
@@ -55,6 +62,7 @@ extension AppModel {
         editedGroup = nil
         settingsPage = nil
         networkAccessPath = nil
+        tasks.chatID = nil
         folderSizesPath = nil
     }
 }

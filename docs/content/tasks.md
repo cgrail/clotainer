@@ -52,7 +52,9 @@ Under the task are the screenshots, if Claude could make them. Click one to see 
 Click a task to show the conversation with Claude Code, in the terminal of its worktree. There you can answer a question and see each step.
 If the terminal is closed, for example after a restart or an update of the app, the app opens the old conversation again.
 
-Right-click a task for **Show Conversation**, **Follow Up**, **Show VS Code** and **Start Again**. **Start Again** tells Claude Code to continue the task in the old conversation.
+To read the conversation without the terminal, click the speech bubble of the task. **Chat** shows your texts and the answers of Claude, but not each step. It needs no sandbox, so it also works when the sandbox does not start. **Show Terminal** continues the conversation in the terminal. The conversation of a task in a VM is only in the VM, so **Chat** cannot show it.
+
+Right-click a task for **Show Conversation**, **Show Chat**, **Follow Up**, **Show VS Code** and **Start Again**. **Start Again** tells Claude Code to continue the task in the old conversation.
 
 Claude Code keeps the conversation in its own data. If you moved the worktree to another sandbox, the old conversation can be missing there. **Follow Up** and **Start Again** then start a new one in the same worktree.
 

@@ -28,12 +28,7 @@ extension ProjectTask {
     /// The line that starts Claude Code in the worktree. It is short, because a terminal takes at most 1024 bytes before
     /// its shell runs. So the texts of the user are in files.
     public func command(_ turn: TaskTurn) -> String {
-        let prompt: [String] = switch turn {
-        case .first: ["Do the task in \(Self.folderName)/task.md"]
-        case .again: ["Continue the task in \(Self.folderName)/task.md"]
-        case .show: []
-        case .followUp(let file): ["Do the follow-up in \(Self.folderName)/\(file) of the task in \(Self.folderName)/task.md"]
-        }
+        let prompt = Self.prompt(turn).map { [$0] } ?? []
         let claude = { (conversation: [String]) in
             TerminalCommand.line(["claude"] + conversation + (agent ?? .claude).arguments + ["--settings", Self.folderName + "/settings.json"] + prompt)
         }
@@ -46,6 +41,16 @@ extension ProjectTask {
         // Without the old conversation, for example in another sandbox, a new one starts.
         // Claude Code refuses an ID that it knows, so a conversation that ends with an error does not start again.
         case .again, .followUp: old + " || " + new
+        }
+    }
+
+    /// What the app tells Claude Code at the start. `chat` shows the text of the user in its place.
+    static func prompt(_ turn: TaskTurn) -> String? {
+        switch turn {
+        case .first: "Do the task in \(folderName)/task.md"
+        case .again: "Continue the task in \(folderName)/task.md"
+        case .show: nil
+        case .followUp(let file): "Do the follow-up in \(folderName)/\(file) of the task in \(folderName)/task.md"
         }
     }
 

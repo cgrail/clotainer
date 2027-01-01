@@ -43,6 +43,13 @@ struct TaskRow: View {
                 .disabled(model.tasks.merging.contains(project.path))
                 .help(TaskMergeBar.help)
             }
+            if task.conversationID != nil {
+                Button("Show Chat", systemImage: "bubble.left") { model.tasks.chatID = task.id }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.icon)
+                    .foregroundStyle(.secondary)
+                    .help("Read the saved conversation with Claude Code, without the sandbox")
+            }
             if progress.isIdle {
                 Button("Follow Up", systemImage: "arrowshape.turn.up.left", action: writeFollowUp)
                     .labelStyle(.iconOnly)
@@ -58,6 +65,7 @@ struct TaskRow: View {
         }
         .contextMenu {
             Button("Show Conversation") { model.showConversation(of: task) }.disabled(model.taskTarget(task) == nil)
+            Button("Show Chat") { model.tasks.chatID = task.id }.disabled(task.conversationID == nil)
             Button("Follow Up", action: writeFollowUp).disabled(!progress.isIdle)
             Button("Show VS Code") { model.showTask(task, view: .editor) }.disabled(model.taskTarget(task) == nil)
             Button("Start Again") { model.startTask(task, .again) }.disabled(progress.isActive)

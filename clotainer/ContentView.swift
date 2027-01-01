@@ -181,6 +181,8 @@ struct EditorArea: View {
                               folderPath: model.selectedTarget.flatMap { model.settings.usesContainer($0) ? $0.path : nil },
                               access: model.settings.networkAccess(projectPath: path, name: (path as NSString).lastPathComponent))
                 .id(path)
+        } else if let task = model.shownChatTask {
+            TaskChatView(task: task).id(task.id)
         } else if let path = model.shownFolderSizesPath {
             FolderSizesView(path: path).id(path)
         } else if model.settings.workspaceRootPath == nil {

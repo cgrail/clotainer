@@ -41,6 +41,8 @@ final class TaskStore {
     var branches: [UUID: TaskBranch] = [:]
     /// The photo or the screenshot that shows large over the page.
     var imagePreview: ImagePreview?
+    /// The task whose **Chat** shows as a sub view, or `nil`.
+    var chatID: UUID?
     /// The tasks that the user selected for a merge.
     var selected: Set<UUID> = []
     /// The projects with a merge that runs now, by path.

@@ -23,7 +23,7 @@ struct ClaudeChatView: View {
                         VStack(alignment: .leading, spacing: 16) {
                             header
                             ForEach(chat.messages) { message in
-                                row(message).id(message.id)
+                                ChatMessageRow(message: message).id(message.id)
                             }
                             if chat.isAsking {
                                 HStack(spacing: 8) {
@@ -92,30 +92,6 @@ struct ClaudeChatView: View {
         .padding(.vertical, 4)
     }
 
-    @ViewBuilder
-    private func row(_ message: ClaudeChat.Message) -> some View {
-        switch message.role {
-        case .user:
-            Text(message.text)
-                .textSelection(.enabled)
-                .padding(10)
-                .background(theme.accent.opacity(0.15), in: RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
-                .frame(maxWidth: .infinity, alignment: .trailing)
-        case .claude:
-            // Inline Markdown only: the text shows no images, so an answer cannot load a URL.
-            Text((try? AttributedString(markdown: message.text,
-                                        options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-                 ?? AttributedString(message.text))
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        case .error:
-            Label(message.text, systemImage: "exclamationmark.triangle")
-                .foregroundStyle(theme.danger)
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
     private var field: some View {
         HStack(alignment: .bottom, spacing: 8) {
             TextField("Ask Claude", text: $question, axis: .vertical)
@@ -138,5 +114,34 @@ struct ClaudeChatView: View {
         guard !text.isEmpty, !chat.isAsking else { return }
         question = ""
         model.sendToClaude(text)
+    }
+}
+
+/// One message in the chat of **Claude** or of a task.
+struct ChatMessageRow: View {
+    @Environment(\.theme) private var theme
+    let message: ClaudeChat.Message
+
+    var body: some View {
+        switch message.role {
+        case .user:
+            Text(message.text)
+                .textSelection(.enabled)
+                .padding(10)
+                .background(theme.accent.opacity(0.15), in: RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        case .claude:
+            // Inline Markdown only: the text shows no images, so an answer cannot load a URL.
+            Text((try? AttributedString(markdown: message.text,
+                                        options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+                 ?? AttributedString(message.text))
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        case .error:
+            Label(message.text, systemImage: "exclamationmark.triangle")
+                .foregroundStyle(theme.danger)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
