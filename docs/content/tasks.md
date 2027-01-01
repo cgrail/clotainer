@@ -26,7 +26,7 @@ Each task in a container or a VM needs its own memory, see [Sandboxes](sandbox.m
 - A question mark: Claude Code waits for you, or the build or the unit tests failed. The line under the task shows the question, if Claude wrote one.
 - A check mark: the task is ready. The line under the task says what Claude did.
 - A pause sign: Claude Code does not run, for example after a restart of the app.
-- A warning sign: the start failed. The line under the task says why.
+- A warning sign: the start failed. The line under the task says why. After a restart of the app, the task shows its last result again.
 
 A ready task shows **Build OK**, **Tests OK** and the test coverage, if the project has them.
 
@@ -50,7 +50,7 @@ Under the task are the screenshots, if Claude could make them. Click one to see 
 ## See the conversation
 
 Click a task to show the conversation with Claude Code, in the terminal of its worktree. There you can answer a question and see each step.
-If the terminal is closed, for example after a restart of the app, the app opens the old conversation again.
+If the terminal is closed, for example after a restart or an update of the app, the app opens the old conversation again.
 
 Right-click a task for **Show Conversation**, **Follow Up**, **Show VS Code** and **Start Again**. **Start Again** tells Claude Code to continue the task in the old conversation.
 

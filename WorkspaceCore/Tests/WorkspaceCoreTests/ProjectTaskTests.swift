@@ -35,11 +35,24 @@ final class ProjectTaskTests: XCTestCase {
         XCTAssertEqual(try sh("git status --porcelain"), "")
     }
 
-    func testAStartAgainRefusesFilesThatASandboxChanged() throws {
+    func testAStartAgainReplacesFilesOfAnOlderVersionOrOfASandbox() throws {
         let task = ProjectTask(projectPath: "/ws/app", text: "Fix it")
         try task.prepare(worktree: worktree, photoFolder: photos)
-        XCTAssertNoThrow(try task.prepare(worktree: worktree, photoFolder: photos))
-        try write("{}", to: "settings.json")
+        try write("old", to: "task.md")
+        try write("{}", to: "report.json")
+        // A link must not lead the app to a file outside the worktree.
+        let (settings, secret) = (worktree + "/.clotainer/settings.json", photos.path + "/secret")
+        try "secret".write(toFile: secret, atomically: true, encoding: .utf8)
+        try FileManager.default.removeItem(atPath: settings)
+        try FileManager.default.createSymbolicLink(atPath: settings, withDestinationPath: secret)
+        try task.prepare(worktree: worktree, photoFolder: photos)
+        XCTAssertEqual(ProjectFile.read(settings), task.settings)
+        XCTAssertEqual(ProjectFile.read(worktree + "/.clotainer/task.md"), task.prompt)
+        XCTAssertEqual(ProjectFile.read(worktree + "/.clotainer/report.json"), "{}", "The results stay")
+        XCTAssertEqual(ProjectFile.read(secret), "secret")
+
+        try FileManager.default.removeItem(atPath: settings)
+        try FileManager.default.createDirectory(atPath: settings, withIntermediateDirectories: true)
         XCTAssertThrowsError(try task.prepare(worktree: worktree, photoFolder: photos)) { XCTAssertEqual($0 as? ProjectTaskError, .otherFiles) }
     }
 
@@ -217,6 +230,14 @@ final class ProjectTaskTests: XCTestCase {
         XCTAssertEqual(ProjectTask.load(from: url), [task])
         ProjectTask.deleteUnusedPhotos(tasks: [task], folder: photos)
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: photos.path), [name])
+    }
+
+    func testTheErrorOfAnOldStartGoesAfterARestart() throws {
+        var task = ProjectTask(projectPath: "/ws/app", text: "Fix it")
+        task.error = "old"
+        let url = root.appendingPathComponent("tasks.json")
+        try ProjectTask.save([task], to: url)
+        XCTAssertNil(try XCTUnwrap(ProjectTask.load(from: url).first).error)
     }
 
     // MARK: Helpers

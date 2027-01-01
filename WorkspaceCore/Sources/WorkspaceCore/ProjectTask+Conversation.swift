@@ -50,14 +50,23 @@ extension ProjectTask {
     }
 
     /// Writes a follow-up of the user into a new file in the worktree and returns its name.
-    /// A sandbox can replace the folder by a link, so the file opens only on a path without links.
     public static func addFollowUp(_ text: String, worktree: String) throws -> String {
         let name = "follow-up-" + UUID().uuidString.prefix(8).lowercased() + ".md"
+        try replaceFile(name, with: text + "\n", worktree: worktree)
+        return name
+    }
+
+    /// Writes `text` into a new file `name` in the folder of the task, in place of the old file.
+    /// A sandbox can replace the folder or the file by a link, so the folder opens only on a path without links, and the file is always new.
+    static func replaceFile(_ name: String, with text: String, worktree: String) throws {
         guard let root = realpath(worktree, nil) else { throw ProjectTaskError.noWorktree }
         defer { free(root) }
-        let file = open(String(cString: root) + "/\(folderName)/\(name)", O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW_ANY, 0o644)
+        let folder = open(String(cString: root) + "/" + folderName, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY)
+        guard folder >= 0 else { throw ProjectTaskError.otherFiles }
+        defer { close(folder) }
+        unlinkat(folder, name, 0)
+        let file = openat(folder, name, O_WRONLY | O_CREAT | O_EXCL, 0o644)
         guard file >= 0 else { throw ProjectTaskError.otherFiles }
-        try FileHandle(fileDescriptor: file, closeOnDealloc: true).write(contentsOf: Data((text + "\n").utf8))
-        return name
+        try FileHandle(fileDescriptor: file, closeOnDealloc: true).write(contentsOf: Data(text.utf8))
     }
 }

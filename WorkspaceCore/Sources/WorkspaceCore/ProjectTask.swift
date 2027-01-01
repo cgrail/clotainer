@@ -127,15 +127,17 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
         }
     }
 
-    /// Writes the files of the task into the new worktree. If they are there, it checks them:
-    /// a sandbox can write them, and the worktree can run on the Mac now, where changed hooks must not run.
+    /// Writes the files of the task into the new worktree. If they are there, it replaces the ones with another text:
+    /// an older version of the app wrote them, or a sandbox changed them. The worktree can run on the Mac now, where changed hooks must not run.
     public func prepare(worktree: String, photoFolder: URL = photoFolder) throws {
         let folder = URL(fileURLWithPath: worktree).appendingPathComponent(Self.folderName)
         let files = ["settings.json": settings, "task.md": prompt]
         let fileManager = FileManager.default
         // Also true for a link, which a commit of the project can have.
         if (try? fileManager.attributesOfItem(atPath: folder.path)) != nil {
-            guard files.allSatisfy({ ProjectFile.read(folder.path + "/" + $0.key) == $0.value }) else { throw ProjectTaskError.otherFiles }
+            for (name, text) in files where ProjectFile.read(folder.path + "/" + name) != text {
+                try Self.replaceFile(name, with: text, worktree: worktree)
+            }
             return
         }
         do {
@@ -166,9 +168,12 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
     /// The photos and files of all tasks, until the worktree of the task has a copy.
     public static var photoFolder: URL { AppFolders.applicationSupport.appendingPathComponent("task-photos") }
 
-    /// Returns no tasks when the file is missing or cannot be read.
+    /// Returns no tasks when the file is missing or cannot be read. The error of a start before the last quit is old,
+    /// so the task shows its last result again.
     public static func load(from url: URL = standardURL) -> [ProjectTask] {
-        (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([ProjectTask].self, from: $0) } ?? []
+        var tasks = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([ProjectTask].self, from: $0) } ?? []
+        for index in tasks.indices { tasks[index].error = nil }
+        return tasks
     }
 
     public static func save(_ tasks: [ProjectTask], to url: URL = standardURL) throws {
@@ -185,7 +190,7 @@ public enum ProjectTaskError: Error, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .otherFiles: "The folder \(ProjectTask.folderName) in the worktree has other files than the app wrote. Delete the folder and start the task again."
+        case .otherFiles: "The app cannot write into the folder \(ProjectTask.folderName) of the worktree. Delete the folder and start the task again."
         case .noWorktree: "The app does not find the worktree of the task."
         case .notAFile(let name): "\(name) is a folder, a link or a file that the app cannot read. Add a normal file."
         case .sandboxStopped: "The sandbox of the worktree does not run. Click the task to see why."
