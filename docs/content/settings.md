@@ -46,16 +46,17 @@ These two pages set the cards and the buttons of **Home** and **Overview**. **Ov
 
 ### Move a card
 
-On **Home** and **Overview**, drag the title row of a card to move the card. The card moves to its new place at once, with a dotted border, and the other cards make room. Of a tall card, only the top shows until you drop it. Drop the card to keep the new order. Near the top or the bottom of the window, the page scrolls. To cancel, drag the card back to its old place. The **Folders** card of a group and the cards on the page of a project have a fixed place.
+On **Home** and **Overview**, drag the title row of a card to move the card. The card moves to its new place at once, with a dotted border, and the other cards make room. Of a tall card, only the top shows until you drop it. Drop the card to keep the new order. Near the top or the bottom of the window, the page scrolls. To cancel, drag the card back to its old place. You can also select **Move Up** or **Move Down** in the context menu of the title row. The **Folders** card of a group and the cards on the page of a project have a fixed place.
 
 ### Edit the cards on the page
 
-You can also change the cards on **Home** and **Overview** themselves:
+You can also hide and show the cards on **Home** and **Overview** themselves:
 
-1. Click the pencil next to the title. In a group, click the button with the sliders. Each card gets a bar with its name. The cards do not react to clicks during the edit.
-2. To move a card, drag its bar, like the title row in [Move a card](#move-a-card). You can also click the arrows in the bar.
-3. To hide a card, click **−** in its bar. **Hidden Cards** at the top of the page lists it. Click **+** there to show it again.
-4. Click the check mark next to the title.
+1. Click the pencil next to the title. In a group, click the button with the sliders. The title row of each card gets a **−**.
+2. To hide a card, click its **−**. **Hidden Cards** at the top of the page lists it. Click **+** there to show it again.
+3. Click the check mark next to the title.
+
+You can also [move the cards](#move-a-card) during the edit. An empty card does not show on the page, so you can hide it only in **Settings**.
 
 The app saves each change at once, in the same settings as above. A change in an **Overview** applies to all folders. **Hidden Cards** lists only the cards that apply to the folder. The buttons of the header change only in **Settings**.
 

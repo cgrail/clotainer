@@ -4,6 +4,8 @@ import WorkspaceCore
 extension EnvironmentValues {
     /// The drag of the page. Without it, the cards of the page have a fixed order.
     @Entry var cardDrag: CardDrag?
+    /// `true` while the user edits the page: the title row of each card has a button that hides the card.
+    @Entry var isEditingCards = false
 }
 
 /// The drag of a card to another place of its page. The card moves there during the drag (`CardOrder`), and a drop saves the order.
@@ -50,7 +52,7 @@ final class CardDrag {
     }
 }
 
-/// The frames of the cards that the page shows now. The bar of a card is a part of the card.
+/// The frames of the cards that the page shows now.
 private struct CardFrames: PreferenceKey {
     static let defaultValue: [PageItem: CGRect] = [:]
 
@@ -60,10 +62,10 @@ private struct CardFrames: PreferenceKey {
 }
 
 extension View {
-    /// A drag of this view moves `item`, or else the card around the view.
-    func cardHandle(_ item: PageItem? = nil) -> some View { modifier(CardHandle(item: item)) }
+    /// The title row of a card: a drag moves the card.
+    func cardHandle() -> some View { modifier(CardHandle()) }
 
-    /// The card `item`, or its bar. During its drag, it has a dotted border.
+    /// The card `item`. During its drag, it has a dotted border.
     func cardPlace(_ item: PageItem) -> some View { modifier(CardPlace(item: item)) }
 
     /// The cards in this content of a scroll view move with a drag.
@@ -103,30 +105,59 @@ private struct CardHandle: ViewModifier {
     @Environment(\.cardDrag) private var drag
     @Environment(\.cardName) private var name
     @Environment(\.cardSection) private var section
-    let item: PageItem?
+    @Environment(\.isEditingCards) private var isEditing
+
+    /// The card, if the page can move it.
+    private var item: PageItem? { drag == nil ? nil : name.flatMap(PageItem.init) }
 
     func body(content: Content) -> some View {
-        let item = item ?? name.flatMap(PageItem.init)
-        content
-            // The space between the header and the border of the card is a part of the handle.
-            .contentShape(Rectangle().inset(by: drag == nil || item == nil ? 0 : -20))
-            .highPriorityGesture(
-                DragGesture(minimumDistance: 5, coordinateSpace: .named(CardDrag.space))
-                    .onChanged { value in
-                        guard let item, let section else { return }
-                        drag?.move(item, to: value.location, among: model.settings.pageLayout.shownItems(in: section),
-                                   sharesRows: section == .overviewCards)
+        HStack(spacing: 12) {
+            content
+            if isEditing, let item {
+                Button("Hide \(item.title)", systemImage: "minus.circle.fill") {
+                    withAnimation { model.settings.pageLayout[item] = false }
+                }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
+                .help("Hide the card")
+            }
+        }
+        // The space between the header and the border of the card is a part of the handle.
+        .contentShape(Rectangle().inset(by: item == nil ? 0 : -20))
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 5, coordinateSpace: .named(CardDrag.space))
+                .onChanged { value in
+                    guard let item, let section else { return }
+                    drag?.move(item, to: value.location, among: model.settings.pageLayout.shownItems(in: section),
+                               sharesRows: section == .overviewCards)
+                }
+                .onEnded { _ in
+                    guard let drag, let section, let item else { return }
+                    withAnimation {
+                        if let drop = drag.drop { model.settings.pageLayout.move(item, to: drop, in: section) }
+                        drag.end()
                     }
-                    .onEnded { _ in
-                        guard let drag, let section, let item else { return }
-                        withAnimation {
-                            if let drop = drag.drop { model.settings.pageLayout.move(item, to: drop, in: section) }
-                            drag.end()
-                        }
-                    },
-                isEnabled: drag != nil && item != nil)
-            // A card that goes away during its drag gets no end of the drag.
-            .onDisappear { if let item, drag?.item == item { drag?.end() } }
+                },
+            isEnabled: item != nil)
+        .contextMenu { if item != nil { moveButtons } }
+        .accessibilityActions { if item != nil { moveButtons } }
+        // A card that goes away during its drag gets no end of the drag.
+        .onDisappear { if let item, drag?.item == item { drag?.end() } }
+    }
+
+    @ViewBuilder
+    private var moveButtons: some View {
+        Button("Move Up") { move(by: -1) }
+        Button("Move Down") { move(by: 1) }
+    }
+
+    /// Skips the cards that the page does not show.
+    private func move(by offset: Int) {
+        guard let drag, let section, let item else { return }
+        let cards = model.settings.pageLayout.shownItems(in: section).filter { drag.frames[$0]?.isEmpty == false }
+        guard let index = cards.firstIndex(of: item), cards.indices.contains(index + offset) else { return }
+        withAnimation { model.settings.pageLayout.move(item, onto: cards[index + offset], in: section) }
     }
 }
 

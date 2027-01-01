@@ -14,44 +14,7 @@ struct PageEditButton: View {
         .buttonStyle(.borderless)
         .foregroundStyle(.secondary)
         .font(.title3)
-        .help(isEditing ? "End the edit of the cards" : "Hide, show and move the cards of this page")
-    }
-}
-
-/// The bar above a card while the user edits the page. A drag of the bar moves the card.
-struct PageItemBar: View {
-    @Environment(AppModel.self) private var model
-    let item: PageItem
-    let section: PageSection
-    /// The cards on the page, in their order. The arrows skip the other cards of the section.
-    let shown: [PageItem]
-
-    var body: some View {
-        let index = shown.firstIndex(of: item) ?? 0
-        HStack(spacing: 12) {
-            Image(systemName: "line.3.horizontal").foregroundStyle(.secondary).accessibilityHidden(true)
-            Text(item.title).fontWeight(.medium).lineLimit(1)
-            Spacer()
-            Button("Move \(item.title) Up", systemImage: "chevron.up") { move(onto: shown[index - 1]) }
-                .disabled(index == 0)
-                .help("Move the card up")
-            Button("Move \(item.title) Down", systemImage: "chevron.down") { move(onto: shown[index + 1]) }
-                .disabled(index + 1 >= shown.count)
-                .help("Move the card down")
-            Button("Hide \(item.title)", systemImage: "minus.circle.fill") {
-                withAnimation { model.settings.pageLayout[item] = false }
-            }
-            .help("Hide the card")
-        }
-        .labelStyle(.iconOnly)
-        .buttonStyle(.borderless)
-        .padding(.horizontal, 12).padding(.vertical, 8)
-        .actionCard()
-        .cardHandle(item)
-    }
-
-    private func move(onto target: PageItem) {
-        withAnimation { model.settings.pageLayout.move(item, onto: target, in: section) }
+        .help(isEditing ? "End the edit of the cards" : "Hide and show the cards of this page")
     }
 }
 
@@ -66,7 +29,7 @@ struct HiddenPageItems: View {
         let hidden = model.settings.pageLayout.items(in: section).filter { available.contains($0) && !model.settings.pageLayout[$0] }
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Hidden Cards", systemImage: "eye.slash", count: hidden.count) { EmptyView() }
-            Text("Drag the bar of a card to move it, or click its arrows. Click − to hide a card and + to show it again.")
+            Text("Click − in the title row of a card to hide it, and + to show it again. Drag the title row to move a card.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(hidden, id: \.self) { item in

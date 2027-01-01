@@ -14,7 +14,7 @@ struct HomeView: View {
     @State private var reloads = 0
     /// How many projects **Projects on GitHub** shows. **Show More** adds 10.
     @State private var shownGitHubProjects = 3
-    /// `true` while the cards have bars to move and hide them.
+    /// `true` while the cards have buttons to hide them.
     @State private var isEditing = false
 
     var body: some View {
@@ -29,12 +29,10 @@ struct HomeView: View {
                     if isEditing { HiddenPageItems(section: .homeCards, available: PageSection.homeCards.items) }
                     CardOrder(items: model.settings.pageLayout.shownItems(in: .homeCards)) { shown in
                         ForEach(shown, id: \.self) { item in
-                            // An empty card takes no space, so the bar is not in a stack with it. The bar is closer to its own card.
-                            if isEditing { PageItemBar(item: item, section: .homeCards, shown: shown).cardPlace(item).padding(.bottom, -4) }
                             card(item, projects: projects, gitHubProjects: gitHubProjects, now: context.date)
                                 .id(item)
                                 .environment(\.cardName, item.rawValue)
-                                .disabled(isEditing)
+                                .environment(\.isEditingCards, isEditing)
                                 .cardPlace(item)
                         }
                     }

@@ -6,7 +6,7 @@ struct OverviewRows<Card: View>: View {
     @Environment(AppModel.self) private var model
     /// The cards that apply to the folder or the group.
     let available: [PageItem]
-    /// `true` while the cards have bars to move and hide them.
+    /// `true` while the cards have buttons to hide them.
     let isEditing: Bool
     @ViewBuilder let card: (PageItem) -> Card
 
@@ -14,20 +14,20 @@ struct OverviewRows<Card: View>: View {
         if isEditing { HiddenPageItems(section: .overviewCards, available: available).padding(.top, 12) }
         CardOrder(items: model.settings.pageLayout.shownItems(in: .overviewCards).filter(available.contains)) { items in
             CardRows(rows: PageLayout.rows(items)) {
-                ForEach(items, id: \.self) { cell($0, shown: items) }
+                ForEach(items, id: \.self, content: cell)
             }
             .padding(.top, 12)
         }
     }
 
-    private func cell(_ item: PageItem, shown: [PageItem]) -> some View {
-        VStack(spacing: 8) {
-            if isEditing { PageItemBar(item: item, section: .overviewCards, shown: shown) }
+    private func cell(_ item: PageItem) -> some View {
+        // `CardRows` needs one view for each card, also for an empty one.
+        VStack(spacing: 0) {
             card(item)
                 .environment(\.cardName, item.rawValue)
                 // A collapsed card does not fill the height of its row.
                 .fixedSize(horizontal: false, vertical: model.settings.pageLayout[isCollapsed: item.rawValue])
-                .disabled(isEditing)
+                .environment(\.isEditingCards, isEditing)
         }
         .cardPlace(item)
     }
