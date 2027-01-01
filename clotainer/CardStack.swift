@@ -52,11 +52,9 @@ struct CardTitle: View {
     private var label: some View {
         HStack(spacing: 8) {
             Image(systemName: systemImage).foregroundStyle(.secondary)
-            Text(title).font(.title3.weight(.medium)).lineLimit(1)
+            Text(title).font(.headline).lineLimit(1)
             if count > 0 {
-                Text("\(count)").font(.callout.weight(.medium).monospacedDigit())
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                CountBadge(count: count)
             }
         }
     }

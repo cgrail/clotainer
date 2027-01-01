@@ -70,7 +70,8 @@ struct BranchesCard: View {
                 label
                 Button("Delete…", systemImage: "trash") { request = .delete(branch.name) }
                     .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.icon)
+                    .foregroundStyle(.secondary)
                     .help("Delete the branch \(branch.name)")
             }
             .contentShape(Rectangle())
@@ -80,7 +81,7 @@ struct BranchesCard: View {
                     Button("Reset to \(mainBranch)…") { request = .reset(branch.name, to: mainBranch) }
                 }
                 Divider()
-                Button("Delete…") { request = .delete(branch.name) }
+                Button("Delete…", role: .destructive) { request = .delete(branch.name) }
             }
         }
     }

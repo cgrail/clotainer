@@ -36,7 +36,7 @@ struct ContentView: View {
                 .overlay { ImagePreviewPanel() }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
                 // Not for the toolbar and the sidebar, which have their own flat buttons.
-                .buttonStyle(.soft)
+                .buttonStyle(.outlined)
         }
         .toolbar {
             // The toolbar of a hidden sidebar does not show.
@@ -189,7 +189,7 @@ struct EditorArea: View {
             } description: {
                 Text("Select the folder that holds your projects and the worktrees folder.")
             } actions: {
-                Button("Select Workspace Folder…") { model.chooseWorkspaceRoot() }
+                Button("Select Workspace Folder…") { model.chooseWorkspaceRoot() }.buttonStyle(.filled)
             }
         } else if let clone = model.selectedClone {
             ClonePage(clone: clone).id(clone.logPath)
@@ -199,7 +199,7 @@ struct EditorArea: View {
             } description: {
                 Text("A project is a folder with a .git folder. Clone a project from GitHub, or select the folder that holds your projects.")
             } actions: {
-                Button("Clone from GitHub…") { showsCloneProject = true }
+                Button("Clone from GitHub…") { showsCloneProject = true }.buttonStyle(.filled)
                 Button("Select Workspace Folder…") { model.chooseWorkspaceRoot() }
             }
         } else if let project = model.selectedProject {
@@ -271,7 +271,7 @@ struct EditorArea: View {
                 } description: {
                     Text("Start it to use VS Code and the terminal. The **Sandbox** card of the project sets if it starts when you select a folder.")
                 } actions: {
-                    Button("Start", systemImage: "play.fill") { model.openEditor(for: target) }
+                    Button("Start", systemImage: "play.fill") { model.openEditor(for: target) }.buttonStyle(.filled)
                 }
                 .background(.background)
             case .running:

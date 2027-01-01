@@ -53,8 +53,12 @@ The git history, the changed files and the button of the main branch show the st
 
 - The header shows the name, the branch and the folder. The arrow next to the folder shows it in the Finder.
 - Click the branch to switch the folder to another local or remote branch, without a new worktree. A remote branch gets a local branch. The menu does not show the branches that a folder of the project has checked out, because git refuses them. Changes that are not committed stay in the folder. If they are in the way, git refuses, and the app shows the error and changes nothing.
-- A row under the name has buttons in one style: an icon, a title and a line under it. **Fetch** fetches the project and counts the commits again. Its line shows the time of the last fetch, for example "Last fetched 3 min. ago", also of a fetch in the terminal. Next to it are **Push** and the button of the main branch.
-- **Open on the Mac** in the same row opens the folder in an app on the Mac. Its menu shows only the apps that are installed:
+- A row under the name has the state of the branch and the buttons. The state compares the branch with the main branch of the remote, for example **Up to date with origin/main**. Under it is the time of the last fetch, for example "Last fetched 3 min. ago", also of a fetch in the terminal.
+- **Fetch** fetches the project and counts the commits again. Next to it are **Push** and the button of the main branch.
+- **Folder Sizes** shows [what uses the disk space](#see-what-uses-the-disk-space).
+- **Check Out** and **New Branch** at the right make a [new worktree](projects.md#add-worktrees-and-delete-projects). They show for the only folder of a project.
+- In a narrow window, **Folder Sizes** and **Open on Mac** are in the **…** menu. In a very narrow window, the buttons show only their icons. Hold the pointer over an icon to see what it does.
+- **Open on Mac** in the same row opens the folder in an app on the Mac. Its menu shows only the apps that are installed:
   - **Xcode** shows when the folder has an Xcode workspace, an Xcode project or a `Package.swift` at its root.
   - **VS Code** opens the folder in the VS Code app.
   - **IntelliJ IDEA** opens the folder as a project, also with the Community Edition.
@@ -64,7 +68,7 @@ The git history, the changed files and the button of the main branch show the st
 
   These apps run outside the sandbox, also for a folder with a container or a VM.
 - **Update Automatically** is at the top right. After each fetch, it moves the branch to the newest commits of the remote when no file is changed and the branch has no own commits. It is on by default.
-- **Push** shows when the branch has commits that its upstream branch does not have, with a line like **3 commits not pushed** and a badge with the count. It is the only filled button of the page. It pushes them with git on the Mac, without the hooks of the project. A branch without an upstream branch shows **The branch is not on the remote**: the push makes the branch of the same name on `origin`. **Git** shows the same button under the title **History**.
+- **Push** shows when the branch has commits that its upstream branch does not have, with the count of these commits. It pushes them with git on the Mac, without the hooks of the project. For a branch without an upstream branch, the push makes the branch of the same name on `origin`. **Git** shows the same button under the title **History**.
 - **Tasks** shows only for the main checkout. Type a task, and Claude Code works on it in a new worktree. See [Tasks](tasks.md).
 - **Git history** shows the last 5 commits as a git graph like **Live Map**, with their time, the pictures of their authors, and their branches and tags. Hold the pointer over a commit to see its message and the number of changed files and lines. **Show All** at the top right of the card switches to **Git**.
 - **Commands** shows the 5 commands that you ran most in the terminal of this folder, for example `npm start` or `mvn clean install`. Click one to run it in the terminal of the folder, or press ⌥⌘1 to ⌥⌘5 for the button at that place (**File > Run …**). Each button shows its shortcut. Each button shows how often the command ran, like `npm start ×12`. The command that ran most comes first. In a shell on the Mac, a click runs a command of the project files at once if the folder runs on the Mac. It only types each other command.
@@ -90,10 +94,10 @@ The git history, the changed files and the button of the main branch show the st
 - **Mac Sandbox** shows what the programs can reach. It has **Start** or **Stop**, and **Delete…**, which deletes the home folder of the sandbox and the state of VS Code. Your folder stays. The card has no graphs and no **Memory**, because the programs run on your Mac.
 - **Network** shows the last 3 connections of the container and, in red, how many connections the firewall blocked. **Show All** switches to **Network**. The card shows only when the firewall is on, with **Limited** in **Network Access**.
 
-The button of the main branch in the header compares the branch with the default branch of `origin`, for example `origin/main`. Its line shows how many commits the branch is ahead and behind, for example "1 ahead, 3 behind". The arrow at its right opens a menu with all actions.
+The button of the main branch is **Update**, **Rebase** or **Merge**. It brings the new commits of the default branch of `origin`, for example `origin/main`, into the branch. The state at the left of the row shows how many commits the branch is ahead and behind, for example **1 ahead, 3 behind origin/main**. The arrow at the right of the button opens a menu with all actions.
 The app fetches first. Then:
 
-- If the branch has no own commits, **Update to origin/main** moves it forward.
+- If the branch has no own commits, **Update** moves it forward.
 - If the branch has own commits, the button rebases on the main branch or merges it. The menu has both, and **Default** selects what the button does. The default is rebase.
 - **Reset to origin/main…** in the menu does a hard reset. It always works, also when the branch is the same as the main branch: then it can still delete the ignored files. It asks first and lists the first 3 changed files. Then it moves the branch to the main branch and removes the changes, also new files. Own commits leave the branch. Pushed commits stay on the remote. **Reset** keeps the files that git ignores. **Reset and Delete Ignored Files** deletes them too, like `git clean -dxf`: for example `.env`, `node_modules` and build output.
 
@@ -133,7 +137,7 @@ The form stays when you select a commit, so you keep the message that you typed.
 Select a file to see its diff.
 Type a message and click **Commit 13 Files** (⌘↩). The app stages all changes and new files, and commits them.
 
-Under the title **History**, above the last commit, **Git** has **Fetch**. When the main branch has new commits, the card that updates the branch is next to it, for example **Update** with "3 behind origin/main". In a very narrow column, it is below **Fetch**. **Push** shows under them when the branch has commits to push. **Overview** always shows the button of the main branch, with **Reset** in its menu.
+Under the title **History**, above the last commit, **Git** has **Fetch**. In a very narrow column, the buttons show only their icons. When the main branch has new commits, the button that updates the branch is next to it, for example **Update**. **Push** shows after them when the branch has commits to push. **Overview** always shows the button of the main branch, with **Reset** in its menu.
 To push the branch after each commit, select **Push** next to the button. The button becomes **Commit and Push 13 Files**. The app keeps this setting for all folders. A folder without a branch does not show **Push**.
 To take back all changes, click the trash button in the title of **Uncommitted changes** or of **Changed files**. **Discard All Changes…** asks first, then puts all files back to the last commit and deletes the new files that git does not know. The files that git ignores stay.
 Right-click a file in **Changed files** to take back its changes. **Discard Changes…** asks first, then puts the file back to the last commit. A new file that git does not know is deleted and does not go to the Trash. For a new file, **Add to .gitignore** adds a line for the file to `.gitignore` in the worktree, and **Add All Files Named …** adds a line for the files with its name in all folders.
@@ -142,7 +146,7 @@ For a long message, click the arrows next to **Write with Claude**. The message 
 The commit has the same name and email as the commits in the container.
 Git runs on the Mac without the git hooks of the project.
 
-Click **Write with Claude** to get a message from Claude Code on the Mac.
+Click **Write with Claude** to get a message from Claude Code on the Mac. In a narrow column, the button shows only its icon with the stars.
 Claude gets the diff and the names of the new files, but no tools.
 It must be signed in on the Mac.
 **Write with Claude, Commit and Push** (⇧⌘↩) does all steps with one click: Claude writes the message, then the app commits all changes and pushes the branch, without a question. It always pushes, also when **Push** is off. In a folder without a branch, the button is **Write with Claude and Commit** and does not push. It works only when the message field is empty. If the commit fails, the message stays in the field.

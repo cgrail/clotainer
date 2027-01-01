@@ -84,7 +84,7 @@ struct HomeView: View {
                 if isCollapsed(.projects) {
                     header.card()
                 } else {
-                    header.padding(.horizontal, 20).padding(.top, 8)
+                    header.padding(.horizontal, Metrics.cardPadding).padding(.top, 8)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 12)], spacing: 12) {
                         ForEach(projects) { projectCard($0) }
                     }
@@ -121,22 +121,16 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 16) {
-            PageIcon(systemImage: "house")
-            HStack(spacing: 10) {
-                Text("Home").font(.title.weight(.semibold))
-                PageEditButton(isEditing: $isEditing)
-            }
-            Spacer()
-            if model.settings.pageLayout[.refresh] { refreshButton.frame(maxWidth: 400) }
+        PageHeader("Home", systemImage: "house") {
+            PageEditButton(isEditing: $isEditing)
+        } trailing: {
+            if model.settings.pageLayout[.refresh] { refreshButton }
         }
-        .padding(.bottom, 8)
+        .padding(.bottom, 4)
     }
 
     private var refreshButton: some View {
-        ActionCardButton(systemImage: "arrow.clockwise", title: isRefreshing || isLoading ? "Refreshing…" : "Refresh",
-                         detail: "Fetch all projects, and update the branches without own commits",
-                         isBusy: isRefreshing || isLoading) {
+        ActionButton(title: "Refresh", systemImage: "arrow.clockwise", isBusy: isRefreshing || isLoading) {
             isRefreshing = true
             Task {
                 await model.fetchAll(updatesBranches: true)
@@ -144,6 +138,7 @@ struct HomeView: View {
                 isRefreshing = false
             }
         }
+        .help("Fetch all projects, and update the branches without own commits")
     }
 
     private func recentCard(now: Date) -> some View {
@@ -182,7 +177,7 @@ struct HomeView: View {
             ForEach(Array(shown.enumerated()), id: \.element.id) { index, repository in
                 if index > 0 { Divider() }
                 HStack(spacing: 12) {
-                    IconBadge(systemImage: repository.isPrivate ? "lock" : "book.closed", color: .secondary)
+                    RowIcon(systemImage: repository.isPrivate ? "lock" : "book.closed", color: .secondary)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(repository.nameWithOwner).fontWeight(.medium).lineLimit(1)
                         Text(repository.description ?? "")
@@ -193,6 +188,7 @@ struct HomeView: View {
                     }
                     Spacer()
                     Button("Clone…") { model.showClone(repository) }
+                        .controlSize(.small)
                         .help("Show the options of the project, then clone it into the workspace folder")
                 }
             }
@@ -233,8 +229,8 @@ struct HomeView: View {
     @ViewBuilder
     private func changeLabel(_ change: RecentChange) -> some View {
         let isBranch = change.kind == .branch
-        IconBadge(systemImage: isBranch ? "arrow.triangle.branch" : "arrow.triangle.pull", color: isBranch ? .secondary : theme.success)
-        if let author = change.author { Avatar(name: author, url: model.avatar(of: change), size: 30) }
+        RowIcon(systemImage: isBranch ? "arrow.triangle.branch" : "arrow.triangle.pull", color: isBranch ? .secondary : theme.success)
+        if let author = change.author { Avatar(name: author, url: model.avatar(of: change), size: 24) }
         VStack(alignment: .leading, spacing: 2) {
             if case .pullRequest(let number, let url) = change.kind {
                 Button("#\(String(number)) \(change.title)") { NSWorkspace.shared.open(url) }

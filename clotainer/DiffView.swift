@@ -40,10 +40,13 @@ struct DiffView: View {
                 } label: {
                     Image(systemName: "gearshape")
                 }
-                .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
+                .buttonStyle(.icon)
+                .foregroundStyle(.secondary)
                 .fixedSize()
+                .padding(.leading, 4)
                 .help("Options of the diff")
+                .accessibilityLabel("Options of the diff")
             }
             .gitPaneHeader()
             Divider()

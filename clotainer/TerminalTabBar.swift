@@ -19,10 +19,10 @@ struct TerminalTabBar: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 2) {
                             ForEach(tabs.tabs) { tabLabel($0, isSelected: $0.id == tabs.selectedID) }
-                            newTabButton.padding(.horizontal, 6)
+                            newTabButton.padding(.top, 6)
                         }
                     }
-                    HStack(spacing: 2) { buttons }
+                    HStack(spacing: 14) { buttons }.padding(.horizontal, 6)
                 }
                 .padding(.vertical, 4)
                 .frame(width: 180)
@@ -31,20 +31,22 @@ struct TerminalTabBar: View {
                     ForEach(tabs.tabs) { tabLabel($0, isSelected: $0.id == tabs.selectedID) }
                     newTabButton
                     Spacer()
-                    buttons
+                    HStack(spacing: 14) { buttons }.padding(.horizontal, 6)
                 }
                 .padding(.vertical, 4)
             }
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.icon)
+        .foregroundStyle(.secondary)
         .padding(.horizontal, 8)
     }
 
     /// Opens a tab with the default terminal. In a VM or on the Mac, a container shell opens there.
     private var newTabButton: some View {
         Button { model.terminals.open(model.defaultTerminal, for: target) } label: {
-            Image(systemName: "plus").frame(width: 24, height: 22).contentShape(Rectangle())
+            Image(systemName: "plus")
         }
+        .padding(.horizontal, 6)
         .help("Open a new tab with the default terminal")
         .accessibilityLabel("New Tab")
     }
@@ -95,10 +97,10 @@ struct TerminalTabBar: View {
         } label: {
             Image(systemName: "ellipsis")
         }
-        .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
         .help("Open other shells, select the default terminal and the place of the tabs.")
+        .accessibilityLabel("Terminal Options")
     }
 
     private func tabLabel(_ tab: TerminalTabs<TerminalPane>.Tab, isSelected: Bool) -> some View {
@@ -116,11 +118,12 @@ struct TerminalTabBar: View {
             Button { model.terminals.close(tabID: tab.id, path: target.path) } label: {
                 Image(systemName: "xmark").font(.caption2)
             }
-            .buttonStyle(.plain)
             .help("End the shells of this tab and close it.")
+            .accessibilityLabel("Close Tab")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
+        .foregroundStyle(isSelected ? Color.primary : Color.secondary)
         .hoverFill(isSelected: isSelected)
         .onTapGesture { model.terminals.tabs[target.path]?.selectedID = tab.id }
     }
@@ -176,8 +179,6 @@ struct NewTerminalIcon: View {
                     .offset(x: 4, y: 3)
             }
             .padding(.trailing, 4)
-            .frame(width: 26, height: 22)
-            .contentShape(Rectangle())
     }
 }
 

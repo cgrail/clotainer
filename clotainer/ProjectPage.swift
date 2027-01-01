@@ -14,19 +14,14 @@ struct ProjectPage: View {
 
     var body: some View {
         CardPage {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 16) {
-                    PageIcon(systemImage: "folder")
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(project.name).font(.title.weight(.semibold)).lineLimit(1)
-                        FolderLine(path: project.path)
-                        if let remote = project.remote { RemoteLine(remote: remote) }
-                        if model.context(of: project) != nil { ProjectSummary(project: project) }
-                    }
-                }
-                NewWorktreeButtons(project: project)
-            }
-            .padding(.bottom, 8)
+            PageHeader(project.name, systemImage: "folder", details: {
+                FolderLine(path: project.path)
+                if let remote = project.remote { RemoteLine(remote: remote) }
+                if model.context(of: project) != nil { ProjectSummary(project: project) }
+            }, trailing: {
+                NewWorktreeButtons(project: project).fixedSize()
+            })
+            .padding(.bottom, 4)
             TasksCard(project: project).environment(\.cardName, "tasks")
             worktreesCard.environment(\.cardName, "worktrees")
             CardRows(rows: [[.branches], [.pullRequests]]) {
@@ -70,7 +65,7 @@ struct ProjectPage: View {
                 if index > 0 { Divider() }
                 Button { model.selectedPath = target.path } label: {
                     HStack(spacing: 12) {
-                        IconBadge(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch", color: .secondary)
+                        RowIcon(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch", color: .secondary)
                         Text(target.name).fontWeight(.medium).lineLimit(1)
                         Text(target.branch ?? "detached").chip()
                         if let sync = model.branchSyncs[target.path], !sync.label.isEmpty {

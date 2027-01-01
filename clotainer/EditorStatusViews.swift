@@ -15,7 +15,7 @@ struct StartingView: View {
             if !isExpanded {
                 Spacer(minLength: 0)
                 Image(systemName: isVM ? "macwindow" : "shippingbox")
-                    .font(.system(size: 44))
+                    .font(.largeTitle)
                     .foregroundStyle(.tint)
                     .symbolEffect(.pulse)
                 Text(isVM ? "Setting Up the VM" : "Setting Up the Container").font(.title2.weight(.semibold))
@@ -40,6 +40,7 @@ struct StartingView: View {
                           systemImage: isExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
                 }
             }
+            .controlSize(.small)
             .foregroundStyle(.secondary)
             .frame(maxWidth: isExpanded ? .infinity : 820)
             // The same LogTerminal in both sizes, so that its terminal does not start again.
@@ -99,10 +100,10 @@ struct StartFailedView: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle").font(.largeTitle).foregroundStyle(.secondary)
-            Text("The Editor Did Not Start").font(.headline)
+            Text("The Editor Did Not Start").font(.title2.weight(.semibold))
             Text(message).font(.callout.monospaced()).textSelection(.enabled).multilineTextAlignment(.center)
             HStack {
-                Button("Try Again", action: tryAgain)
+                Button("Try Again", action: tryAgain).buttonStyle(.filled)
                 Button("Ask Claude…") {
                     model.askClaude(problem: "The editor did not start: " + message, logPath: session.logPath)
                 }
@@ -125,6 +126,7 @@ struct LogControls: View {
             Button(showsLog ? "Hide Log" : "Show Log") { showsLog.toggle() }
             CopyLogButton(log: log)
         }
+        .controlSize(.small)
     }
 }
 

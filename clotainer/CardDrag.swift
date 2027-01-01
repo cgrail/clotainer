@@ -81,7 +81,7 @@ private struct CardPlace: ViewModifier {
 
     func body(content: Content) -> some View {
         let isDragged = drag?.item == item
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
         content
             // Only the top of a tall card moves, so that the other cards stay in the window.
             .frame(maxHeight: isDragged ? 160 : nil, alignment: .top)
@@ -118,13 +118,13 @@ private struct CardHandle: ViewModifier {
                     withAnimation { model.settings.pageLayout[item] = false }
                 }
                 .labelStyle(.iconOnly)
-                .buttonStyle(.borderless)
+                .buttonStyle(.icon)
                 .foregroundStyle(.secondary)
                 .help("Hide the card")
             }
         }
         // The space between the header and the border of the card is a part of the handle.
-        .contentShape(Rectangle().inset(by: item == nil ? 0 : -20))
+        .contentShape(Rectangle().inset(by: item == nil ? 0 : -Metrics.cardPadding))
         .highPriorityGesture(
             DragGesture(minimumDistance: 5, coordinateSpace: .named(CardDrag.space))
                 .onChanged { value in
@@ -232,7 +232,7 @@ private struct CardDragLabel: View {
         if let item = drag.item {
             HStack(spacing: 12) {
                 Image(systemName: "line.3.horizontal").foregroundStyle(.secondary)
-                Text(item.title).font(.title3.weight(.medium)).lineLimit(1)
+                Text(item.title).font(.headline).lineLimit(1)
             }
             .card(padding: 14)
             .fixedSize()

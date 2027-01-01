@@ -1,6 +1,6 @@
 import Foundation
 
-/// The apps on the Mac that **Open on the Mac** offers for a folder.
+/// The apps on the Mac that **Open on Mac** offers for a folder.
 public enum MacApp: CaseIterable, Sendable {
     case xcode, vsCode, intelliJ, kiri, ghostty, terminal
 

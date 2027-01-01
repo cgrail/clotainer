@@ -30,7 +30,7 @@ struct GitChangesSummary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text("Uncommitted changes").font(.title3.bold())
+            Text("Uncommitted changes").font(.headline)
             HStack(spacing: 8) {
                 Text(fileCount(count)).foregroundStyle(.secondary)
                 if let lines { LineCountsText(counts: lines) }
@@ -51,7 +51,7 @@ struct GitCommitSummary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text(commit.subject).font(.title3.bold()).lineLimit(1).help(commit.subject)
+            Text(commit.subject).font(.headline).lineLimit(1).help(commit.subject)
             if !commit.body.isEmpty { messageBody }
             HStack(spacing: 12) {
                 GitAuthor(commit: commit).help(commit.author)
@@ -64,7 +64,7 @@ struct GitCommitSummary: View {
                         Image(systemName: "doc.on.doc")
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.cardAction)
                 .fixedSize()
                 .help("Copy Commit ID")
                 .accessibilityLabel("Copy Commit ID \(commit.shortHash)")
@@ -91,7 +91,7 @@ struct GitCommitSummary: View {
         let toggle = Button { showsMessage.toggle() } label: {
             Image(systemName: showsMessage ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
         }
-            .buttonStyle(.borderless)
+            .buttonStyle(.icon)
             .help(showsMessage ? "Show 3 lines of the message" : "Show the whole message")
             .accessibilityLabel(showsMessage ? "Show 3 lines of the message" : "Show the whole message")
         // The first view that fits in 3 lines: the whole body, or else a scroll view and a button for the whole message.

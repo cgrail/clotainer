@@ -73,7 +73,7 @@ struct QuickOpenView: View {
         .padding(.vertical, 3)
         .padding(.horizontal, 6)
         .foregroundStyle(selected ? theme.onSelection : .primary)
-        .background(selected ? theme.selection : .clear, in: RoundedRectangle(cornerRadius: 5))
+        .background(selected ? theme.selection : .clear, in: RoundedRectangle(cornerRadius: Metrics.itemRadius))
     }
 
     /// The icon of the item, like in the sidebar.

@@ -12,7 +12,7 @@ struct TartMissingNotice: View {
             Label(Self.text, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(theme.danger)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack { Actions() }
+            HStack { Actions() }.controlSize(.small)
         }
     }
 

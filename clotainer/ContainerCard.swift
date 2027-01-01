@@ -15,7 +15,7 @@ struct ContainerCard: View {
     var body: some View {
         let session = model.sessions[target.path]
         let runtime = model.settings.runtime(target)
-        CardStack(spacing: 16) {
+        CardStack(spacing: 12) {
             HStack(spacing: 12) {
                 CardTitle(title: runtime == .mac ? "On the Mac" : runtime.title, systemImage: TerminalProfile.sandbox(runtime, macShells: []).symbol)
                 status(session?.state, vm: runtime == .vm)
@@ -84,10 +84,11 @@ struct ContainerCard: View {
             }
             if runtime != .mac {
                 Button("Delete…", systemImage: "trash", role: .destructive) { confirmsDelete = true }
+                    .buttonStyle(.quiet)
                     .help("Stop \(name) and delete its data")
             }
         }
-        .controlSize(.large)
+        .controlSize(.small)
         .confirmationDialog("Delete \(name) of \(target.name)?", isPresented: $confirmsDelete) {
             Button("Delete \(runtime.title)", role: .destructive) {
                 Task { await model.deleteSandbox(of: target) }
@@ -156,7 +157,7 @@ struct ContainerCard: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(value ?? "Loading…").font(.largeTitle.weight(.semibold)).foregroundStyle(value == nil ? .secondary : .primary)
+                Text(value ?? "Loading…").font(.title2.weight(.semibold)).foregroundStyle(value == nil ? .secondary : .primary)
                 if let detail { Text(detail).foregroundStyle(.secondary) }
             }
             .lineLimit(1)
@@ -184,6 +185,7 @@ struct ContainerCard: View {
                 model.settings.setMemoryGB(memory, projectPath: target.projectPath)
                 model.restartEditor(for: target)
             }
+            .controlSize(.small)
             .disabled(memory > AppSettings.memoryRangeGB.upperBound)
             .help("Gives each \(sandbox) of the project \(memory) GB. The programs in this \(sandbox) stop, and it starts again.")
         }
@@ -194,7 +196,7 @@ struct ContainerCard: View {
         Chart(Array(values.enumerated()), id: \.offset) { sample in
             let x = ContainerUsage.sampleCount - values.count + sample.offset
             AreaMark(x: .value("Sample", x), y: .value("Use", sample.element))
-                .foregroundStyle(LinearGradient(colors: [color.opacity(0.25), color.opacity(0)], startPoint: .top, endPoint: .bottom))
+                .foregroundStyle(color.opacity(0.12))
                 .interpolationMethod(.catmullRom)
             LineMark(x: .value("Sample", x), y: .value("Use", sample.element))
                 .foregroundStyle(color)
@@ -210,7 +212,7 @@ struct ContainerCard: View {
         .chartYScale(domain: 0...maximum)
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
-        .frame(height: 56)
+        .frame(height: 48)
     }
 
     /// What the user can do when the start failed: a short text and buttons that fix it or show more.
@@ -241,6 +243,7 @@ struct ContainerCard: View {
                 actions()
                 Button("Try Again", systemImage: "arrow.clockwise") { model.restartEditor(for: target) }
             }
+            .controlSize(.small)
         }
     }
 
@@ -257,7 +260,8 @@ struct ContainerCard: View {
         return Label { Text(text).lineLimit(1).help(text) } icon: { Image(systemName: icon).imageScale(.small) }
             .fontWeight(.medium)
             .foregroundStyle(color)
-            .padding(.horizontal, 10).padding(.vertical, 4)
-            .background(color.opacity(0.12), in: Capsule())
+            .font(.callout)
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: Metrics.itemRadius, style: .continuous))
     }
 }

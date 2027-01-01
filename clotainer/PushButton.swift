@@ -1,29 +1,28 @@
 import SwiftUI
 import WorkspaceCore
 
-/// **Push** for the branch of `target`, with a badge with the number of commits that the remote does not have.
+/// **Push** for the branch of `target`, with the number of commits that the remote does not have.
 /// It does not show when the branch has nothing to push.
 struct PushButton: View {
     @Environment(AppModel.self) private var model
     let target: EditorTarget
-    /// In **Overview**, it is the main action. In **Git**, the commit button is.
+    /// The main action of its page. In **Git**, the commit button is.
     var isPrimary = false
-    @State private var isPushing = false
+    /// The parent keeps it, because the button is a new view when the row changes its layout.
+    @Binding var isPushing: Bool
 
     var body: some View {
         let sync = model.branchSyncs[target.path]
         if let detail = BranchSync.pushDetail(sync) {
-            ActionCardButton(systemImage: "arrow.up", title: isPushing ? "Pushing…" : "Push", detail: detail,
-                             badge: sync.map { "\($0.ahead) ↑" }, isBusy: isPushing, isPrimary: isPrimary) {
+            ActionButton(title: "Push", systemImage: "arrow.up", count: sync?.ahead ?? 0, isBusy: isPushing) {
                 isPushing = true
                 Task {
                     await model.push(target)
                     isPushing = false
                 }
             }
-            .help(sync == nil
-                  ? "Push the branch to origin. The remote does not have it yet."
-                  : "Push the commits of the branch to its upstream branch")
+            .buttonStyle(isPrimary ? .filled : .outlined)
+            .help(detail + (sync == nil ? ". Push it to origin." : ". Push them to the upstream branch."))
         }
     }
 }

@@ -17,13 +17,9 @@ struct FolderSizesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 16) {
-                PageIcon(systemImage: "square.grid.3x3.square")
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Folder Sizes").font(.title.weight(.semibold))
-                    FolderLine(path: ([path] + shown).joined(separator: "/"))
-                }
-                Spacer(minLength: 16)
+            PageHeader("Folder Sizes", systemImage: "square.grid.3x3", details: {
+                FolderLine(path: ([path] + shown).joined(separator: "/"))
+            }, trailing: {
                 Toggle("Show Subfolders", isOn: $showsSubfolders)
                     .toggleStyle(.switch)
                     .fixedSize()
@@ -35,7 +31,7 @@ struct FolderSizesView: View {
                     .fixedSize()
                     .help("Show the main checkout or a worktree of the project")
                 }
-            }
+            })
             if let folder = root?.folder(at: shown) {
                 breadcrumbs(bytes: folder.bytes)
                 HStack(alignment: .top, spacing: 16) {
@@ -52,9 +48,9 @@ struct FolderSizesView: View {
                                        description: Text("The folder is gone, or the app has no access to it."))
             }
         }
-        .padding(24)
+        .padding(Metrics.pagePadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(theme.page)
+        .background(theme.cardPage)
         .task {
             root = await FolderSize.scan(path: path)
             isMeasuring = false
@@ -182,8 +178,7 @@ private struct FolderMapCanvas: View {
                 if tile.isFolder && tile.hasLabel && showsSubfolders {
                     context.fill(Path(rect), with: .color(color.opacity(0.2)))
                 } else {
-                    context.fill(Path(rect), with: .linearGradient(Gradient(colors: [color.opacity(0.45), color.opacity(0.8)]),
-                                                                  startPoint: rect.origin, endPoint: CGPoint(x: rect.maxX, y: rect.maxY)))
+                    context.fill(Path(rect), with: .color(color.opacity(0.6)))
                 }
                 if tile.hasLabel {
                     let label = Text(verbatim: tile.name + "  " + tile.bytes.formatted(.byteCount(style: .file)))

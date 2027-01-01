@@ -13,7 +13,7 @@ struct PrerequisitesView: View {
     var body: some View {
         CardPage {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Before You Start").font(.title2.weight(.semibold))
+                PageHeader("Before You Start", systemImage: "checklist")
                 Text(missingRequired
                      ? "Install the required items before you open a project. The optional items are for some features only."
                      : "Your Mac has all required items. The optional items are for some features only.")
@@ -24,14 +24,9 @@ struct PrerequisitesView: View {
                         if prerequisite.id != model.prerequisites.last?.id { Divider() }
                     }
                 }
-                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+                .card(padding: 0)
                 HStack {
-                    Button {
-                        recheck()
-                    } label: {
-                        if isChecking { ProgressView().controlSize(.small) } else { Text("Check Again") }
-                    }
-                    .disabled(isChecking)
+                    ActionButton(title: "Check Again", systemImage: "arrow.clockwise", isBusy: isChecking, action: recheck)
                     Spacer()
                     Button("Continue") { model.showsPrerequisites = false }
                         .keyboardShortcut(.defaultAction)
@@ -74,11 +69,11 @@ struct PrerequisitesView: View {
                 if let url = prerequisite.downloadURL {
                     Link("Download", destination: url)
                 } else if prerequisite.setupCommand != nil {
-                    Button("Install") { installing = prerequisite }
+                    Button("Install") { installing = prerequisite }.controlSize(.small)
                 }
             }
         }
-        .padding(10)
+        .padding(12)
     }
 
     private func recheck() {

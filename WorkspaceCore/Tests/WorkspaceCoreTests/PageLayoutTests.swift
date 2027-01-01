@@ -22,7 +22,7 @@ final class PageLayoutTests: XCTestCase {
         layout.move(.fetch, before: .fetch, in: .overviewButtons)
         layout.move(.history, before: .fetch, in: .overviewButtons)
         XCTAssertEqual(layout.items(in: .overviewButtons), [.openOnMac, .fetch, .mainBranch, .folderSizes, .push])
-        XCTAssertEqual(layout.items(in: .worktreeButtons), [.checkOutBranch, .newBranch, .checkOutPullRequest])
+        XCTAssertEqual(layout.items(in: .worktreeButtons), [.checkOutPullRequest, .checkOutBranch, .newBranch])
     }
 
     func testACardTakesThePlaceOfAnotherCard() {

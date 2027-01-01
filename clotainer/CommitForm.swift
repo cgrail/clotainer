@@ -61,9 +61,9 @@ struct CommitForm: View {
             }
         }
         .background(Color.secondary.opacity(0.05))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
                 .strokeBorder(selected ? titleFill : Color(nsColor: .separatorColor), lineWidth: selected ? 1.5 : 1)
         }
         // Gray and faint while a commit is selected, so it is clear that the right side shows the commit.
@@ -83,12 +83,17 @@ struct CommitForm: View {
                 .focused($typing)
                 .onChange(of: typing) { if typing { select(nil) } }
             HStack {
-                Button("Write with Claude", systemImage: "sparkles") { work { message = try await suggestion() } }
-                    .help("Claude Code on the Mac writes a message from the diff")
+                // In a narrow column, the button shows only its icon, so no title is cut.
+                ViewThatFits(in: .horizontal) {
+                    writeButton
+                    writeButton.labelStyle(.iconOnly)
+                }
+                .layoutPriority(1)
                 Button { expanded.toggle() } label: {
                     Image(systemName: expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
                 }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.icon)
+                    .foregroundStyle(.secondary)
                     .help(expanded ? "Make the message field small" : "Make the message field large")
                     .accessibilityLabel(expanded ? "Make the message field small" : "Make the message field large")
                 Spacer()
@@ -100,11 +105,13 @@ struct CommitForm: View {
                 }
                 Button(WorkingChanges.commitTitle(count: count, pushes: pushes)) { work { try await commit(message, push: pushes) } }
                     .buttonStyle(.filled)
+                    .layoutPriority(2)
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(hasNoMessage)
                     .help(pushes ? "Stage all changes and new files, commit them and push the branch"
                                  : "Stage all changes and new files, and commit them")
             }
+            .controlSize(.small)
             .disabled(isWorking)
             Button {
                 work {
@@ -116,6 +123,7 @@ struct CommitForm: View {
             } label: {
                 Label(WorkingChanges.claudeCommitTitle(pushes: pushTarget != nil), systemImage: "sparkles").frame(maxWidth: .infinity)
             }
+            .controlSize(.small)
             .keyboardShortcut(.return, modifiers: [.command, .shift])
             // A typed message must not get lost.
             .disabled(isWorking || !hasNoMessage)
@@ -125,6 +133,11 @@ struct CommitForm: View {
                 Text(error).foregroundStyle(theme.danger).textSelection(.enabled)
             }
         }
+    }
+
+    private var writeButton: some View {
+        Button("Write with Claude", systemImage: "sparkles") { work { message = try await suggestion() } }
+            .help("Write with Claude: Claude Code on the Mac writes a message from the diff")
     }
 
     /// The folder of the form when it is on a branch, so that it can push.

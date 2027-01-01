@@ -177,12 +177,10 @@ struct GitHistoryView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 Text("Changed files")
-                Text("\(shownFiles.count)").font(.callout.weight(.medium))
-                    .padding(.horizontal, 7).padding(.vertical, 1)
-                    .background(.secondary.opacity(0.13), in: Capsule())
+                CountBadge(count: shownFiles.count)
                 if showsChanges && !workingFiles.isEmpty {
                     Spacer()
-                    DiscardAllButton(files: workingFiles, path: path) { await readChanges() }
+                    DiscardAllButton(files: workingFiles, path: path) { await readChanges() }.foregroundStyle(.secondary)
                 }
             }
             .gitPaneHeader()
@@ -282,7 +280,6 @@ extension View {
         font(.body.weight(.semibold))
             .padding(.horizontal, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 42)
-            .background(Color.secondary.opacity(0.07))
+            .frame(height: 40)
     }
 }

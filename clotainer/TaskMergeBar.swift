@@ -33,6 +33,7 @@ struct TaskMergeBar: View {
                     Task { await model.merge(selected, into: project.mainCheckout, pushes: pushes) }
                 }
                 .buttonStyle(.filled)
+                .controlSize(.small)
                 .disabled(selected.isEmpty)
                 .help(Self.help)
             }

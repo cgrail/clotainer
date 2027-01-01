@@ -29,7 +29,13 @@ struct OverviewSettings: View {
         } footer: {
             Text("Overview of a folder shows only the cards that apply to it. Git History, Changed Files, Container or VM, and Network share a row when two of them follow each other.")
         }
-        Section("Buttons in Overview") { PageItemToggles(section: .overviewButtons) }
+        Section {
+            PageItemToggles(section: .overviewButtons)
+        } header: {
+            Text("Buttons in Overview")
+        } footer: {
+            Text("Folder Sizes and Open on Mac always show after the other buttons.")
+        }
         Section {
             PageItemToggles(section: .worktreeButtons)
         } header: {

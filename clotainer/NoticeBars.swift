@@ -15,10 +15,7 @@ struct NoticeBars: View {
                     Text(message).textSelection(.enabled).lineLimit(4)
                 } actions: {
                     Button("Ask Claude…") { model.askClaude(problem: message) }
-                    Button { model.errorMessage = nil } label: { Image(systemName: "xmark") }
-                        .buttonStyle(.borderless)
-                        .help("Close")
-                        .accessibilityLabel("Close")
+                    CloseButton { model.errorMessage = nil }
                 }
             }
             if let notice = model.portNotice {
@@ -27,10 +24,7 @@ struct NoticeBars: View {
                 } actions: {
                     Button("Forward Port \(String(notice.port))") { model.forwardPort(of: notice) }
                         .help("Forward the port of this container to the Mac, then open \(notice.link)")
-                    Button { model.portNotice = nil } label: { Image(systemName: "xmark") }
-                        .buttonStyle(.borderless)
-                        .help("Close")
-                        .accessibilityLabel("Close")
+                    CloseButton { model.portNotice = nil }
                 }
             }
             if let path = model.shownTerminalPath, let hosts = model.sessions[path]?.blockedHosts, let host = hosts.first {
@@ -54,20 +48,14 @@ struct NoticeBars: View {
                         .fixedSize()
                         .help("Add hosts to Network Access of the project")
                     }
-                    Button { model.dismissBlockedHosts(path: path) } label: { Image(systemName: "xmark") }
-                        .buttonStyle(.borderless)
-                        .help("Close")
-                        .accessibilityLabel("Close")
+                    CloseButton { model.dismissBlockedHosts(path: path) }
                 }
             }
             if needsClaudeSignIn && !hidesSignInHint && showsSandboxShell {
                 bar(systemImage: "person.crop.circle.badge.questionmark", color: theme.accent) {
                     Text("Claude Code cannot use the sign-in of your Mac in the Mac sandbox. Run claude and sign in one time for all Mac sandboxes and containers. If the browser does not open, open the link that Claude Code shows.")
                 } actions: {
-                    Button { hidesSignInHint = true } label: { Image(systemName: "xmark") }
-                        .buttonStyle(.borderless)
-                        .help("Close and do not show again")
-                        .accessibilityLabel("Close and do not show again")
+                    CloseButton(title: "Close and do not show again") { hidesSignInHint = true }
                 }
             }
             // With VS Code or the terminal hidden, there is no choice.
@@ -105,6 +93,7 @@ struct NoticeBars: View {
             message().frame(maxWidth: .infinity, alignment: .leading)
             actions()
         }
+        .controlSize(.small)
         .font(.callout)
         .padding(.horizontal, 14)
         .padding(.vertical, 8)

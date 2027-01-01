@@ -95,7 +95,8 @@ struct PortForwardingCard: View {
                         MacPort(row: row)
                         if let mapping = row.mapping {
                             Button { remove(mapping) } label: { Image(systemName: "trash") }
-                                .buttonStyle(.borderless)
+                                .buttonStyle(.icon)
+                                .foregroundStyle(.secondary)
                                 .help("Stop forwarding port \(String(row.containerPort)) when no server listens on it")
                                 .accessibilityLabel("Remove port \(String(row.containerPort))")
                         } else {
@@ -110,6 +111,7 @@ struct PortForwardingCard: View {
                     TextField("Port on the Mac", text: $macPort, prompt: Text("Same"))
                         .frame(width: 90)
                     Button("Add") { add() }
+                        .controlSize(.small)
                         .disabled(newMapping == nil)
                 }
                 .labelsHidden()

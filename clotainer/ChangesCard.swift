@@ -33,14 +33,12 @@ struct ChangesCard: View {
     }
 }
 
-/// The card that brings the branch up to date with the main branch: update, or rebase or merge, whichever is the default.
+/// The button that brings the branch up to date with the main branch: update, or rebase or merge, whichever is the default.
 /// Its menu has all actions, **Reset**, and the default.
 struct MainSyncButtons: View {
     @Environment(AppModel.self) private var model
     let target: EditorTarget
     let status: MainStatus
-    /// Shows a short title, like **Update**, and the main branch in the line under it.
-    var isCompact = false
     @Binding var isSyncing: Bool
     /// Reads the status again after an action.
     let reload: () async -> Void
@@ -50,12 +48,10 @@ struct MainSyncButtons: View {
         @Bindable var model = model
         let primary = status.sync.ahead == 0 ? MainSyncAction.update : model.settings.mainSyncDefault
         HStack(spacing: 0) {
-            Button { run(primary) } label: {
-                ActionCardLabel(systemImage: "arrow.triangle.pull", title: isCompact ? primary.rawValue.capitalized : primary.title(main: status.main),
-                                detail: status.sync.summary + (isCompact ? " " + status.main : ""), isBusy: isSyncing)
-            }
-            .buttonStyle(.plain)
+            ActionButton(title: primary.rawValue.capitalized, systemImage: "arrow.down.to.line", isBusy: isSyncing) { run(primary) }
             .syncHelp(status.blocker(for: primary), title: primary.title(main: status.main), isSyncing: isSyncing)
+            Divider().frame(height: 16)
+            // It works also when the button cannot run.
             Menu {
                 ForEach([MainSyncAction.update, .rebase, .merge], id: \.self) { action in
                     Button(action.title(main: status.main)) { run(action) }
@@ -69,16 +65,16 @@ struct MainSyncButtons: View {
                     Text("Merge").tag(MainSyncAction.merge)
                 }
             } label: {
-                Image(systemName: "chevron.down")
+                Image(systemName: "chevron.down").imageScale(.small)
             }
-            .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
-            .padding(.trailing, 12)
             .disabled(isSyncing)
             .help("Update, rebase, merge or reset the branch")
+            .accessibilityLabel("Update Options")
         }
-        .actionCard()
+        .buttonStyle(.quiet)
+        .overlay(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous).strokeBorder(.separator))
         .confirmationDialog("Reset \(target.branch ?? "the branch") to \(status.main)?", isPresented: $confirmsReset) {
             Button("Reset", role: .destructive) { run(.reset) }
             Button(MainSyncAction.resetAndClean.title(main: status.main), role: .destructive) { run(.resetAndClean) }

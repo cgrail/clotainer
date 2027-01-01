@@ -26,12 +26,11 @@ struct TaskComposer: View {
     private var draft: TaskDraft { model.tasks.drafts[project.path] ?? TaskDraft() }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
         VStack(alignment: .leading, spacing: 12) {
             if !draft.photos.isEmpty || !draft.files.isEmpty { attachments }
             TextField("Describe a task", text: binding(\.text), axis: .vertical)
                 .textFieldStyle(.plain)
-                .font(.title3)
                 .lineLimit(2...10)
                 .focused($isFocused)
                 .onSubmit(start)
@@ -50,7 +49,10 @@ struct TaskComposer: View {
                 }
                 Spacer(minLength: 0)
                 agentMenu
-                Button(action: start) { Image(systemName: "arrow.up.circle.fill").font(.system(size: 26)) }
+                Button(action: start) {
+                    Image(systemName: "arrow.up.circle.fill").font(.title)
+                        .foregroundStyle(draft.canStart ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                }
                     .buttonStyle(.plain)
                     .disabled(!draft.canStart)
                     .help("Start the task in a new worktree (Return)")
@@ -79,7 +81,7 @@ struct TaskComposer: View {
             }
             .labelStyle(.titleAndIcon)
         } label: {
-            Image(systemName: "plus").font(.title3).frame(width: 28, height: 28).hoverFill()
+            Image(systemName: "plus").frame(width: 28, height: 28).hoverFill()
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
@@ -99,8 +101,8 @@ struct TaskComposer: View {
                     }
                     .font(.callout)
                     .lineLimit(1)
-                    .padding(.horizontal, 8).frame(height: 26)
-                    .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .padding(.horizontal, 8).frame(height: Metrics.smallControlHeight)
+                    .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: Metrics.itemRadius, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .help(result.help + ". Click to remove it.")
@@ -156,7 +158,7 @@ struct TaskComposer: View {
                             .lineLimit(1).truncationMode(.middle)
                             .padding(.horizontal, 12)
                             .frame(maxWidth: 200).frame(height: 48)
-                            .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: Metrics.itemRadius, style: .continuous))
                     }
                     .help("Remove \(title) from the task")
                     .accessibilityLabel("Remove \(title)")

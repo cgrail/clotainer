@@ -15,6 +15,7 @@ struct CloneAddressCard: View {
                     .labelsHidden()
                     .onSubmit(open)
                 Button("Clone…", action: open)
+                    .controlSize(.small)
                     .disabled(address.isEmpty)
                     .help("Show the options of the new project")
             }

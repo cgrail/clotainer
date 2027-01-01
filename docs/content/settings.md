@@ -42,7 +42,7 @@ Drag **VS Code**, **Terminal**, **Git** and **GitHub** to change their order at 
 
 ## Home and Overview
 
-These two pages set the cards and the buttons of **Home** and **Overview**. **Overview** also has **Buttons in Overview** and **Worktree Buttons in Overview**. Turn off the cards and the buttons that you do not use. Drag a card or a button to change its place, or select **Move Up** or **Move Down** in the context menu. **Refresh** on **Home** and **Update Automatically** in **Overview** have a fixed place, and you can turn them off. The branches still update as set before. The settings apply to all folders. An **Overview** shows only the cards that apply to its folder: for example, a group has only **Sandbox**, **Container** and **Network** after its **Folders**.
+These two pages set the cards and the buttons of **Home** and **Overview**. **Overview** also has **Buttons in Overview** and **Worktree Buttons in Overview**. Turn off the cards and the buttons that you do not use. Drag a card or a button to change its place, or select **Move Up** or **Move Down** in the context menu. **Folder Sizes** and **Open on Mac** always show after the other buttons of **Buttons in Overview**. **Refresh** on **Home** and **Update Automatically** in **Overview** have a fixed place, and you can turn them off. The branches still update as set before. The settings apply to all folders. An **Overview** shows only the cards that apply to its folder: for example, a group has only **Sandbox**, **Container** and **Network** after its **Folders**.
 
 ### Move a card
 

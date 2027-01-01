@@ -4,18 +4,18 @@ import WorkspaceCore
 
 extension View {
     /// A card: a light area with round corners and a thin border. In a grid row, it fills the height of the row.
-    func card(padding: CGFloat = 20) -> some View {
+    func card(padding: CGFloat = Metrics.cardPadding) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.separator))
+            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous).strokeBorder(.separator))
     }
 
     /// A small label with a colored fill, for example for a branch name.
     func chip(_ tint: Color = .secondary) -> some View {
         font(.callout.monospaced())
             .padding(.horizontal, 8).padding(.vertical, 3)
-            .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: Metrics.itemRadius, style: .continuous))
     }
 }
 
@@ -29,8 +29,8 @@ struct CardPage<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 12) { content }
-                .padding(24)
+            VStack(spacing: Metrics.cardGap) { content }
+                .padding(Metrics.pagePadding)
                 .frame(maxWidth: 1200)
                 .frame(maxWidth: .infinity)
                 .movesCards(in: section, scroll: $scroll, drag: drag)
@@ -80,20 +80,6 @@ struct ShowAllButton: View {
     }
 }
 
-/// The icon at the start of a page header: a white symbol on a tile in the accent color.
-struct PageIcon: View {
-    @Environment(\.theme) private var theme
-    let systemImage: String
-
-    var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 18, weight: .medium))
-            .foregroundStyle(.white)
-            .frame(width: 40, height: 40)
-            .background(theme.accent.gradient, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-    }
-}
-
 /// A folder path with a button that shows the folder in the Finder.
 struct FolderLine: View {
     let path: String
@@ -106,7 +92,7 @@ struct FolderLine: View {
                 NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
             }
             .labelStyle(.iconOnly)
-            .buttonStyle(.borderless)
+            .buttonStyle(.icon)
             .help("Show the folder in the Finder")
         }
         .foregroundStyle(.secondary)
@@ -120,25 +106,23 @@ struct RemoteLine: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "globe").foregroundStyle(.secondary)
-            Link(remote.url.absoluteString.replacing("https://", with: ""), destination: remote.url)
+            Link(remote.linkTitle, destination: remote.url)
                 .lineLimit(1)
-                .truncationMode(.middle)
                 .buttonStyle(.link)
-                .help("Open the repository in the browser")
+                .help("Open \(remote.url.absoluteString) in the browser")
         }
     }
 }
 
-/// A small symbol in a tinted square, at the start of a row in a card.
-struct IconBadge: View {
+/// The symbol at the start of a row in a card. All have one width, so the texts of the rows align.
+struct RowIcon: View {
     let systemImage: String
     let color: Color
 
     var body: some View {
         Image(systemName: systemImage)
             .foregroundStyle(color)
-            .frame(width: 30, height: 30)
-            .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .frame(width: 24, height: 24)
     }
 }
 
@@ -153,7 +137,7 @@ struct HistoryCard: View {
     let showAll: () -> Void
 
     var body: some View {
-        CardStack(spacing: 16) {
+        CardStack(spacing: 12) {
             CardHeader("Git history", systemImage: "clock.arrow.circlepath") { ShowAllButton(action: showAll) }
             if let message {
                 Text(message).foregroundStyle(.secondary)

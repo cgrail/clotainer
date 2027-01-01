@@ -34,7 +34,7 @@ enum NewWorktreeMode: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The line under the button in the header of the project page.
+    /// The tooltip of the button.
     var detail: String {
         switch self {
         case .newBranch: return "Start a branch in a new worktree"
@@ -92,13 +92,13 @@ struct NewWorktreeView: View {
         VStack(spacing: 0) {
             GeometryReader { geometry in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        Text("New Worktree").font(.title2.weight(.semibold)).padding(.horizontal, 4)
+                    VStack(alignment: .leading, spacing: Metrics.cardGap) {
+                        PageHeader("New Worktree", systemImage: "arrow.triangle.branch").padding(.bottom, Metrics.groupGap - Metrics.cardGap)
                         // The list takes the free height, so the page scrolls only in a small window.
                         checkOutCard.fixedSize(horizontal: false, vertical: mode == .newBranch)
                         sandboxCard.fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(24)
+                    .padding(Metrics.pagePadding)
                     .frame(maxWidth: 1200)
                     .frame(maxWidth: .infinity, minHeight: geometry.size.height, alignment: .top)
                 }
@@ -106,7 +106,7 @@ struct NewWorktreeView: View {
             Divider()
             footer
         }
-        .background(theme.page)
+        .background(theme.cardPage)
         .onAppear {
             if project == nil, let first = projects.first { projectPath = first.path }
         }
@@ -220,8 +220,7 @@ struct NewWorktreeView: View {
                 .buttonStyle(.filled)
                 .disabled(project == nil || branchForFolder.isEmpty || nameError != nil || isWorking)
         }
-        .controlSize(.large)
-        .padding(.horizontal, 24)
+        .padding(.horizontal, Metrics.pagePadding)
         .padding(.vertical, 12)
         .frame(maxWidth: 1200)
         .frame(maxWidth: .infinity)
@@ -233,8 +232,8 @@ struct NewWorktreeView: View {
         let login = pullRequest.author.login
         return HStack(spacing: 12) {
             // Green is hard to see on the selection color.
-            IconBadge(systemImage: "arrow.triangle.pull", color: pullRequest.number == self.pullRequest ? theme.onSelection : theme.success)
-            Avatar(name: login, url: CommitAvatars.url(login: login), size: 30)
+            RowIcon(systemImage: "arrow.triangle.pull", color: pullRequest.number == self.pullRequest ? theme.onSelection : theme.success)
+            Avatar(name: login, url: CommitAvatars.url(login: login), size: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text("#\(String(pullRequest.number)) \(pullRequest.title)").fontWeight(.medium).lineLimit(1).help(pullRequest.title)
                 Text(login + " · " + pullRequest.headRefName).foregroundStyle(.secondary).lineLimit(1)

@@ -11,7 +11,7 @@ struct NetworkAccessRow: View {
     var body: some View {
         SettingRow("Network", systemImage: "network") {
             Text(summary).lineLimit(1)
-            if isEditing { Button("Network Access…") { model.networkAccessPath = projectPath } }
+            if isEditing { Button("Network Access…") { model.networkAccessPath = projectPath }.controlSize(.small) }
         }
     }
 
@@ -45,16 +45,11 @@ struct NetworkAccessView: View {
 
     var body: some View {
         CardPage {
-            HStack(spacing: 16) {
-                PageIcon(systemImage: "network")
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Network Access").font(.title.weight(.semibold))
-                    Text((projectPath as NSString).lastPathComponent).foregroundStyle(.secondary)
-                }
-                Spacer()
-            }
-            .padding(.bottom, 8)
-            VStack(alignment: .leading, spacing: 16) {
+            PageHeader("Network Access", systemImage: "network", details: {
+                Text((projectPath as NSString).lastPathComponent).foregroundStyle(.secondary)
+            })
+            .padding(.bottom, 4)
+            VStack(alignment: .leading, spacing: 12) {
                 Picker("Network", selection: $access.network) {
                     ForEach(ContainerEnvironment.Network.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
@@ -70,7 +65,7 @@ struct NetworkAccessView: View {
                         .scrollContentBackground(.hidden)
                         .padding(8)
                         .frame(height: 160)
-                        .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
                         .overlay(alignment: .topLeading) {
                             if hostsText.isEmpty {
                                 Text("pypi.org\n*.example.com").font(.body.monospaced()).foregroundStyle(.tertiary)

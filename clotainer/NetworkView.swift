@@ -48,7 +48,7 @@ struct NetworkView: View {
                         TableColumn("Connections") { Text(String($0.count)).monospacedDigit() }.width(90)
                         TableColumn("Firewall") { connection in
                             if let change = FirewallChange.change(for: connection, extraAllowedHosts: access?.hosts ?? []) {
-                                Button(change.title) { apply(change) }.help(change.help)
+                                Button(change.title) { apply(change) }.buttonStyle(.cardAction).help(change.help)
                             }
                         }
                         .width(80)
@@ -70,6 +70,7 @@ struct NetworkView: View {
                                 needsRestart = false
                                 model.restartEditor(for: target)
                             }
+                            .controlSize(.small)
                         }
                         .padding(8)
                         .background(.bar)

@@ -33,14 +33,10 @@ struct ClonePage: View {
 
     var body: some View {
         CardPage {
-            HStack(spacing: 16) {
-                PageIcon(systemImage: "arrow.down.circle")
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(clone.repository.name).font(.title.weight(.semibold))
-                    Text(clone.path).foregroundStyle(.secondary).textSelection(.enabled)
-                }
-            }
-            .padding(.bottom, 8)
+            PageHeader(clone.repository.name, systemImage: "arrow.down.circle", details: {
+                FolderLine(path: clone.path)
+            })
+            .padding(.bottom, 4)
             VStack(alignment: .leading, spacing: 12) {
                 if case .failed(let message, let missesGitLFS) = clone.state {
                     failure(message, missesGitLFS: missesGitLFS)

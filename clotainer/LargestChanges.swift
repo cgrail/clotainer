@@ -40,7 +40,7 @@ struct LargestChanges: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 4).padding(.vertical, 1)
-            .hoverFill(cornerRadius: 4)
+            .hoverFill(cornerRadius: Metrics.badgeRadius)
         }
         .buttonStyle(.plain)
     }

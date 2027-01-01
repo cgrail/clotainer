@@ -38,6 +38,7 @@ struct TerminalLayer: View {
                         if !tabs.tabs.isEmpty && model.hasCommands(path: path) {
                             Divider()
                             CommandRow(target: target)
+                                .controlSize(.small)
                                 .padding(.horizontal, 8).padding(.vertical, 5)
                                 .background(.bar)
                         }
@@ -78,8 +79,9 @@ struct PaneHeader: View {
             Button(action: close) {
                 Image(systemName: "xmark")
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.icon)
             .help("End this shell and close it.")
+            .accessibilityLabel("Close Shell")
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -128,7 +130,7 @@ struct CommandTerminalBox: View {
             if let terminal {
                 KeptAliveView(view: terminal, takesFocus: true)
                     .frame(height: 320)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .clipShape(RoundedRectangle(cornerRadius: Metrics.itemRadius))
             }
         }
         .onAppear { terminal = TerminalSurfaceView(typing: command, in: model.macTerminal?.id ?? "/bin/zsh") }

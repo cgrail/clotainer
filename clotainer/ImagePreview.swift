@@ -72,7 +72,7 @@ private struct ImageViewer: View {
                         }
                         .onEnded { _ in pinchStart = nil })
                 }
-                .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
             }
             .card(padding: 12)
             .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
@@ -123,7 +123,7 @@ private struct ImageViewer: View {
     private func button(_ title: String, _ systemImage: String, action: @escaping () -> Void) -> some View {
         Button(title, systemImage: systemImage, action: action)
             .labelStyle(.iconOnly)
-            .buttonStyle(.cardAction)
+            .buttonStyle(.icon)
             .help(title)
     }
 

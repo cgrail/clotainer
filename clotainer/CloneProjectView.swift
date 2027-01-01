@@ -30,8 +30,8 @@ struct CloneProjectView: View {
         GeometryReader { geometry in
             let margin = max(20, (geometry.size.width - width) / 2)
             VStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(model.pendingClone?.address == nil ? "Clone from GitHub" : "Clone a Repository").font(.title2.weight(.semibold))
+                VStack(alignment: .leading, spacing: Metrics.groupGap) {
+                    PageHeader(model.pendingClone?.address == nil ? "Clone from GitHub" : "Clone a Repository", systemImage: "arrow.down.circle")
                     if let linked = model.pendingClone {
                         row(linked)
                     } else {
@@ -52,7 +52,7 @@ struct CloneProjectView: View {
             }
             .padding(.vertical, 20)
         }
-        .background(theme.page)
+        .background(theme.cardPage)
         .onAppear { options = model.settings.cloneOptions }
         .task { if model.pendingClone == nil { await loadOwners() } }
         .task(id: owner) { await loadRepositories() }

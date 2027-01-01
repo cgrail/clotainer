@@ -30,9 +30,7 @@ struct SidebarStatus: View {
     var body: some View {
         HStack(spacing: 6) {
             if let count = model.changedFileCounts[target.path], let badge = WorkingChanges.badge(count: count) {
-                Text(badge).font(.caption.weight(.medium)).monospacedDigit()
-                    .padding(.horizontal, 6).padding(.vertical, 1)
-                    .background(.secondary.opacity(0.15), in: Capsule())
+                CountBadge(text: badge)
                     .help("\(count) changed files are not committed")
             }
             if model.terminals.asksForAttention(path: target.path) || model.editorAttention.contains(target.path) {
@@ -63,7 +61,7 @@ struct SidebarRowMenu<Items: View>: View {
 
     var body: some View {
         Menu { items } label: {
-            Image(systemName: "ellipsis").frame(width: 20, height: 20).hoverFill(cornerRadius: 4)
+            Image(systemName: "ellipsis").frame(width: 20, height: 20).hoverFill(cornerRadius: Metrics.badgeRadius)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)

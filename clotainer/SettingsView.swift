@@ -75,7 +75,7 @@ struct SettingsView: View {
             ForEach(SettingsPage.allCases, id: \.self) { page in
                 Button { model.settingsPage = page } label: {
                     HStack(spacing: 12) {
-                        IconBadge(systemImage: page.systemImage, color: theme.accent)
+                        RowIcon(systemImage: page.systemImage, color: .secondary)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(page.title).fontWeight(.medium)
                             Text(page.summary).font(.callout).foregroundStyle(.secondary)

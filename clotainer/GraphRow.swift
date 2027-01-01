@@ -68,7 +68,7 @@ struct GraphRow: View {
                             Text(tag.text).lineLimit(1).truncationMode(.middle)
                                 .foregroundStyle(tag.color)
                                 .padding(.horizontal, 6).padding(.vertical, 1)
-                                .background(tag.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
+                                .background(tag.color.opacity(0.12), in: RoundedRectangle(cornerRadius: Metrics.badgeRadius))
                                 .help(tag.help)
                         }
                     }

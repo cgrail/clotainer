@@ -25,9 +25,10 @@ struct VMScreenView: View {
             if model.settings.runtime(target) == .vm {
                 if running {
                     Button("Open Screen", systemImage: "macwindow") { open() }
+                        .buttonStyle(.filled)
                         .disabled(opening)
                 } else if session == nil {
-                    Button("Start VM", systemImage: "play.fill") { model.restartEditor(for: target) }
+                    Button("Start VM", systemImage: "play.fill") { model.restartEditor(for: target) }.buttonStyle(.filled)
                 }
             }
         }

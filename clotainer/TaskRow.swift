@@ -39,18 +39,21 @@ struct TaskRow: View {
                 Button(TaskMerge.title(count: 1, branch: branch, pushes: pushes), systemImage: "arrow.triangle.merge") {
                     Task { await model.merge([task], into: project.mainCheckout, pushes: pushes) }
                 }
+                .controlSize(.small)
                 .disabled(model.tasks.merging.contains(project.path))
                 .help(TaskMergeBar.help)
             }
             if progress.isIdle {
                 Button("Follow Up", systemImage: "arrowshape.turn.up.left", action: writeFollowUp)
                     .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.icon)
+                    .foregroundStyle(.secondary)
                     .help("Ask Claude Code a question about the task, or ask for a change")
             }
             Button("Remove Task", systemImage: "trash") { model.tasks.list.removeAll { $0.id == task.id } }
                 .labelStyle(.iconOnly)
-                .buttonStyle(.borderless)
+                .buttonStyle(.icon)
+                .foregroundStyle(.secondary)
                 .help("Remove the task from the list. Its worktree stays, and Claude Code continues.")
         }
         .contextMenu {
@@ -86,9 +89,11 @@ struct TaskRow: View {
                 .onAppear { typesFollowUp = true }
             Button("Cancel") { model.tasks.followUps[task.id] = nil }
             Button("Send") { model.sendFollowUp(of: task) }
+                .buttonStyle(.filled)
                 .disabled(!model.canSendFollowUp(of: task) || text.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .help("Claude Code continues the conversation of the task (Return)")
         }
+        .controlSize(.small)
         .padding(.leading, 36)
     }
 
@@ -156,7 +161,7 @@ struct Thumbnail: View {
     var body: some View {
         AsyncImage(url: file) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.1) }
             .frame(width: 72, height: 48)
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Metrics.itemRadius, style: .continuous))
             .contentShape(Rectangle())
     }
 }

@@ -16,6 +16,22 @@ final class GitSyncTests: XCTestCase {
         XCTAssertEqual(BranchSync(ahead: 0, behind: 0).summary, "Up to date")
     }
 
+    func testTheTitleNamesTheOtherBranch() {
+        XCTAssertEqual(BranchSync(ahead: 1, behind: 3).title(against: "origin/main"), "1 ahead, 3 behind origin/main")
+        XCTAssertEqual(BranchSync(ahead: 0, behind: 2).title(against: "origin/main"), "2 commits behind origin/main")
+        XCTAssertEqual(BranchSync(ahead: 1, behind: 0).title(against: "origin/main"), "1 commit ahead of origin/main")
+        XCTAssertEqual(BranchSync(ahead: 0, behind: 0).title(against: "origin/main"), "Up to date with origin/main")
+        XCTAssertTrue(BranchSync(ahead: 0, behind: 0).isUpToDate)
+        XCTAssertFalse(BranchSync(ahead: 1, behind: 0).isUpToDate)
+    }
+
+    func testTheTextOfTheLastFetchIsNeverInTheFuture() {
+        XCTAssertEqual(GitSync.lastFetchText(nil), "Never fetched")
+        let now = Date.now
+        XCTAssertEqual(GitSync.lastFetchText(now + 60, now: now), GitSync.lastFetchText(now, now: now))
+        XCTAssertTrue(GitSync.lastFetchText(now - 7200).hasPrefix("Last fetched 2"))
+    }
+
     func testLastFetchIsTheTimeOfFetchHead() throws {
         let project = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: project) }

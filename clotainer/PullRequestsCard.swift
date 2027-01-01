@@ -39,7 +39,7 @@ struct PullRequestsCard: View {
             ForEach(Array(pullRequests.enumerated()), id: \.element.id) { index, pullRequest in
                 if index > 0 { Divider() }
                 HStack(spacing: 12) {
-                    IconBadge(systemImage: "arrow.triangle.pull", color: theme.success)
+                    RowIcon(systemImage: "arrow.triangle.pull", color: theme.success)
                     VStack(alignment: .leading, spacing: 2) {
                         Button("#\(pullRequest.number) \(pullRequest.title)") { NSWorkspace.shared.open(pullRequest.url) }
                             .buttonStyle(.link)
@@ -52,6 +52,7 @@ struct PullRequestsCard: View {
                         ProgressView().controlSize(.small)
                     } else {
                         Button("Check Out") { checkOut(pullRequest) }
+                            .controlSize(.small)
                             .disabled(checkingOut != nil)
                             .help("Fetch the pull request to the branch \(GitSync.pullRequestBranch(pullRequest.number)) and open it in a new worktree")
                     }
@@ -84,25 +85,46 @@ struct PullRequestsCard: View {
     }
 }
 
-/// **New Branch…** and the check outs of a project, as a row of the header of its page or of the overview of its only folder.
+/// **Check Out** and **New Branch** of a project, in the header of its page or in the overview of its only folder.
 struct NewWorktreeButtons: View {
     @Environment(AppModel.self) private var model
     let project: Project
-    /// The buttons that show, in their order.
+    /// The buttons that show, in their order. Both check outs are in one button, at the place of the first one.
     var items = PageSection.worktreeButtons.items
 
     var body: some View {
         let possible = model.newWorktreeModes(projectPath: project.path)
         let modes = items.compactMap { item in possible.first { $0.pageItem == item } }
+        let checkOuts = modes.filter { $0 != .newBranch }
         if !modes.isEmpty {
-            HStack(spacing: 12) {
-                ForEach(modes) { mode in
-                    ActionCardButton(systemImage: mode.systemImage, title: mode.menuTitle, detail: mode.detail) {
-                        model.newWorktreeRequest = NewWorktreeRequest(projectPath: project.path, mode: mode)
+            HStack(spacing: Metrics.itemGap) {
+                ForEach(modes.filter { $0 == .newBranch || $0 == checkOuts.first }) { mode in
+                    if mode == .newBranch {
+                        ActionButton(title: "New Branch", systemImage: mode.systemImage) { open(mode) }
+                            .buttonStyle(.filled)
+                            .help(mode.detail)
+                    } else if checkOuts.count == 1 {
+                        ActionButton(title: "Check Out", systemImage: mode.systemImage) { open(mode) }
+                            .help(mode.detail)
+                    } else {
+                        Menu {
+                            ForEach(checkOuts) { mode in
+                                Button(mode.menuTitle, systemImage: mode.systemImage) { open(mode) }
+                            }
+                        } label: {
+                            MenuLabel(title: "Check Out", systemImage: "arrow.triangle.branch")
+                        }
+                        .menuIndicator(.hidden)
+                        .fixedSize()
+                        .help("Open a branch or a pull request in a new worktree")
                     }
                 }
             }
         }
+    }
+
+    private func open(_ mode: NewWorktreeMode) {
+        model.newWorktreeRequest = NewWorktreeRequest(projectPath: project.path, mode: mode)
     }
 }
 

@@ -14,7 +14,7 @@ struct GitHubView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: Metrics.groupGap) {
                 Button("Back", systemImage: "chevron.backward") { webView?.goBack() }
                     .help("Go back to the page before")
                 Button("Reload", systemImage: "arrow.clockwise") { webView?.reload() }
@@ -26,9 +26,11 @@ struct GitHubView: View {
                 .help("Open this page in the default browser of the Mac")
             }
             .labelStyle(.iconOnly)
-            .buttonStyle(.borderless)
+            .buttonStyle(.icon)
+            .foregroundStyle(.secondary)
             .disabled(webView == nil)
-            .padding(8)
+            .padding(.horizontal, 14)
+            .frame(height: 40)
             Divider()
             if let webView {
                 KeptAliveView(view: webView)

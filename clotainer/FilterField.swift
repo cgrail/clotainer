@@ -30,7 +30,7 @@ struct FilterField: View {
         .font(.body.weight(.regular))
         .padding(.horizontal, 7)
         .frame(height: 26)
-        .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(.tint).opacity(focused ? 1 : 0))
+        .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: Metrics.itemRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Metrics.itemRadius, style: .continuous).strokeBorder(.tint).opacity(focused ? 1 : 0))
     }
 }

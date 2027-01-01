@@ -46,6 +46,7 @@ struct DiskSpaceCard: View {
                         request = CleanUp(name: Self.allName, projects: projects,
                                           volumes: usage.deletableVolumes(of: projects, groups: groups, running: runningPaths), isAll: true)
                     }
+                    .buttonStyle(.cardAction)
                     .disabled(usage == nil || !running.isEmpty)
                     .help("Clean up all projects, and delete the data of all containers that do not run and the container images that no folder uses.")
                 }
@@ -158,6 +159,7 @@ struct DiskSpaceCard: View {
                 ProgressView().controlSize(.small)
             } else {
                 Button(cleanUp.projects.isEmpty ? "Delete Container Data…" : "Clean Up…") { request = cleanUp }
+                    .controlSize(.small)
                     .disabled(usage == nil || running.contains(Self.allName) || cleanUp.projects.isEmpty && cleanUp.volumes.isEmpty)
                     .help(cleanUp.projects.isEmpty
                           ? "Delete the data of the containers of this row that do not run."
@@ -175,6 +177,7 @@ struct DiskSpaceCard: View {
                 ProgressView().controlSize(.small)
             } else {
                 Button("Delete…") { asks.wrappedValue = true }
+                    .controlSize(.small)
                     .disabled(usage == nil || running.contains(Self.allName))
                     .help(help)
             }

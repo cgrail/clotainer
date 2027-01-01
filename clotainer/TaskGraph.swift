@@ -41,8 +41,8 @@ struct TaskGraph: View {
                 HStack(spacing: 10) {
                     TaskStateIcon(state: progress.state)
                         .frame(width: 26, height: 26)
-                        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
-                        .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(isSelected ? Color.primary : Color(nsColor: .separatorColor),
+                        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: Metrics.controlRadius))
+                        .overlay { RoundedRectangle(cornerRadius: Metrics.controlRadius).strokeBorder(isSelected ? Color.primary : Color(nsColor: .separatorColor),
                                                                                 lineWidth: isSelected ? 2 : 1) }
                     if let branch { Text(branch.detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1) }
                 }

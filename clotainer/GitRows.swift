@@ -41,8 +41,8 @@ struct ChangedFileRow: View {
                 Text(file.statusName)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(tint)
-                    .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(tint.opacity(0.12), in: Capsule())
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: Metrics.badgeRadius, style: .continuous))
                     .fixedSize()
             }
         }

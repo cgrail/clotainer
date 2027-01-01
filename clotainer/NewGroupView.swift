@@ -31,9 +31,10 @@ struct NewGroupView: View {
                         Text(nameError).foregroundStyle(theme.danger).font(.callout)
                     }
                 } header: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(isNew ? "New Group" : "Edit Group").font(.title2.weight(.semibold))
+                    VStack(alignment: .leading, spacing: 12) {
+                        PageHeader(isNew ? "New Group" : "Edit Group", systemImage: "square.stack.3d.up")
                         Text("A group opens folders of different projects in one container, one VS Code window and one terminal. For example, Claude Code can then search all of them. Commit the changes in the folder of each project.")
+                            .font(.body)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }

@@ -35,7 +35,7 @@ struct LogTerminal: View {
         }
         .frame(maxWidth: height == nil ? .infinity : 820, maxHeight: height == nil ? .infinity : nil)
         .frame(height: height)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .clipShape(RoundedRectangle(cornerRadius: Metrics.itemRadius))
         .task(id: path) {
             terminal = TerminalSurfaceView(command: TerminalCommand.followLog(path: path))
         }

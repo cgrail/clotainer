@@ -16,7 +16,20 @@ public struct BranchSync: Codable, Equatable, Sendable {
         return parts.isEmpty ? "Up to date" : parts.joined(separator: ", ")
     }
 
-    /// The line under **Push** for a branch with `sync`, or `nil` when the branch has nothing to push.
+    /// For example `3 commits behind origin/main`, or `Up to date with origin/main`.
+    public func title(against other: String) -> String {
+        switch (ahead, behind) {
+        case (0, 0): "Up to date with \(other)"
+        case (0, _): "\(behind) \(behind == 1 ? "commit" : "commits") behind \(other)"
+        case (_, 0): "\(ahead) \(ahead == 1 ? "commit" : "commits") ahead of \(other)"
+        default: "\(ahead) ahead, \(behind) behind \(other)"
+        }
+    }
+
+    /// The branch has the same commits as the other one.
+    public var isUpToDate: Bool { ahead == 0 && behind == 0 }
+
+    /// The tooltip of **Push** for a branch with `sync`, or `nil` when the branch has nothing to push.
     /// A branch without an upstream branch (`nil`) has no count: the push makes the upstream branch.
     public static func pushDetail(_ sync: BranchSync?) -> String? {
         guard let sync else { return "The branch is not on the remote" }
@@ -55,6 +68,13 @@ public struct GitSync: Sendable {
     /// git writes `.git/FETCH_HEAD` on each fetch. `nil` before the first fetch.
     public static func lastFetch(projectPath: String) -> Date? {
         try? FileManager.default.attributesOfItem(atPath: projectPath + "/.git/FETCH_HEAD")[.modificationDate] as? Date
+    }
+
+    /// For example "Last fetched 3 min. ago".
+    public static func lastFetchText(_ lastFetch: Date?, now: Date = .now) -> String {
+        guard let lastFetch else { return "Never fetched" }
+        // A fetch of this second shows "now", not "in 0 sec.".
+        return "Last fetched " + min(lastFetch, now).formatted(.relative(presentation: .named, unitsStyle: .abbreviated))
     }
 
     /// `nil` when the branch has no upstream branch or git fails.

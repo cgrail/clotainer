@@ -43,21 +43,16 @@ struct ClaudeChatView: View {
                 field.padding(.horizontal, margin).padding(.vertical, 12)
             }
         }
-        .background(theme.page)
+        .background(theme.cardPage)
         .onAppear { fieldFocused = true }
     }
 
     private var header: some View {
-        HStack(spacing: 16) {
-            PageIcon(systemImage: "sparkle")
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Claude").font(.title.weight(.semibold))
-                Text("Claude Code on the Mac answers in the workspace folder. It can read the files, but it cannot change them.")
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
+        PageHeader("Claude", systemImage: "sparkle", details: {
+            Text("Claude Code on the Mac answers in the workspace folder. It can read the files, but it cannot change them.")
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        })
     }
 
     /// The chats as tabs with a **+** after the last tab, like the tabs of the terminal.
@@ -71,8 +66,9 @@ struct ClaudeChatView: View {
                     Button { model.claudeChats.close(tab.id) } label: {
                         Image(systemName: "xmark").font(.caption2)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.icon)
                     .help("Close this chat. Claude forgets its questions.")
+                    .accessibilityLabel("Close Chat")
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
@@ -83,9 +79,11 @@ struct ClaudeChatView: View {
                 model.claudeChats.add()
                 fieldFocused = true
             } label: {
-                Image(systemName: "plus").frame(width: 24, height: 22).contentShape(Rectangle())
+                Image(systemName: "plus")
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.icon)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 6)
             .help("Start a new chat in a new tab. Claude does not know the questions of the other tabs.")
             .accessibilityLabel("New Chat")
             Spacer()
@@ -101,7 +99,7 @@ struct ClaudeChatView: View {
             Text(message.text)
                 .textSelection(.enabled)
                 .padding(10)
-                .background(theme.accent.opacity(0.15), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(theme.accent.opacity(0.15), in: RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: .trailing)
         case .claude:
             // Inline Markdown only: the text shows no images, so an answer cannot load a URL.
@@ -126,11 +124,12 @@ struct ClaudeChatView: View {
                 .focused($fieldFocused)
                 .onSubmit(send)
             Button(action: send) {
-                Image(systemName: "arrow.up.circle.fill").font(.title2)
+                Image(systemName: "arrow.up.circle.fill").font(.title2).foregroundStyle(.tint)
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.icon)
             .disabled(question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || chat.isAsking)
             .help("Send the question (Return)")
+            .accessibilityLabel("Send")
         }
     }
 

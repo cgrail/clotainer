@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import WorkspaceCore
 
-/// The state of one worktree at a glance. The header has the branch, and a row with **Fetch**, **Push**, and the main branch card. **Update Automatically** is at the top right.
+/// The state of one worktree at a glance. The header has the branch, and **Update Automatically** at the top right. Under it is `OverviewToolbar`.
 /// Below it, cards show for example the git history, the changed files and the container. A drag sets their order, and the pencil after the name hides them.
 /// A folder without changed files has no card for them, and one without a firewall has no network card. The only folder of a project also has the branches and the pull requests.
 struct OverviewView: View {
@@ -95,72 +95,34 @@ struct OverviewView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 16) {
-                PageIcon(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch")
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 12) {
-                        Text(target.name).font(.title.weight(.semibold)).lineLimit(1)
-                        PageEditButton(isEditing: $isEditing)
-                        BranchMenu(branch: target.branch, others: project?.freeBranches(branches) ?? []) { branch in
-                            isSyncing = true
-                            Task {
-                                await model.switchBranch(of: target, to: branch)
-                                await reloadChanges()
-                                isSyncing = false
-                            }
-                        }
-                        .disabled(isSyncing)
+        VStack(alignment: .leading, spacing: 12) {
+            PageHeader(target.name, systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch") {
+                PageEditButton(isEditing: $isEditing)
+                BranchMenu(branch: target.branch, others: project?.freeBranches(branches) ?? []) { branch in
+                    isSyncing = true
+                    Task {
+                        await model.switchBranch(of: target, to: branch)
+                        await reloadChanges()
+                        isSyncing = false
                     }
-                    FolderLine(path: target.path)
-                    if let remote = project?.remote { RemoteLine(remote: remote) }
-                    if let mergedProject, model.context(of: mergedProject) != nil { ProjectSummary(project: mergedProject) }
                 }
-                Spacer(minLength: 16)
-                if target.branch != nil, model.settings.pageLayout[.updateAutomatically] { updateToggle.frame(maxWidth: 360, alignment: .trailing) }
+                .disabled(isSyncing)
+            } details: {
+                FolderLine(path: target.path)
+                if let remote = project?.remote { RemoteLine(remote: remote) }
+                if let mergedProject, model.context(of: mergedProject) != nil { ProjectSummary(project: mergedProject) }
+            } trailing: {
+                if target.branch != nil, model.settings.pageLayout[.updateAutomatically] { updateToggle.fixedSize() }
             }
-            // One row of actions under the name, so the header uses the full width.
-            let buttons = model.settings.pageLayout.shownItems(in: .overviewButtons)
-            if !buttons.isEmpty {
-                HStack(spacing: 12) { ForEach(buttons, id: \.self) { button($0) } }
-            }
-            if let mergedProject {
-                NewWorktreeButtons(project: mergedProject, items: model.settings.pageLayout.shownItems(in: .worktreeButtons))
-            }
-        }
-        .padding(.bottom, 8)
-    }
-
-    @ViewBuilder
-    private func button(_ item: PageItem) -> some View {
-        switch item {
-        case .fetch: FetchButton(target: target) { await reloadChanges() }
-        case .push: if target.branch != nil { PushButton(target: target, isPrimary: true) }
-        case .mainBranch:
-            if let mainStatus = content.mainStatus {
-                MainSyncButtons(target: target, status: mainStatus, isSyncing: $isSyncing) { await reloadChanges() }
-                    .disabled(!isLoaded)
-            }
-        case .folderSizes:
-            ActionCardButton(systemImage: "square.grid.3x3.square", title: "Folder Sizes", detail: "See what uses the disk space") {
-                model.folderSizesPath = target.path
-            }
-        case .openOnMac: OpenOnMacButton(target: target)
-        default: EmptyView()
+            OverviewToolbar(target: target, status: content.mainStatus, isLoaded: isLoaded, mergedProject: mergedProject,
+                            isSyncing: $isSyncing) { await reloadChanges() }
         }
     }
 
     private var updateToggle: some View {
-        Toggle(isOn: Binding(
+        Toggle("Update Automatically", isOn: Binding(
             get: { model.settings.updatesAutomatically(target.path) },
-            set: { model.settings.setUpdatesAutomatically($0, path: target.path) })) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Update Automatically").fontWeight(.medium)
-                Text("After each fetch, if there are no changed files and no own commits")
-                    .font(.caption).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
+            set: { model.settings.setUpdatesAutomatically($0, path: target.path) }))
         .toggleStyle(.checkbox)
         .help("After each fetch, move the branch and its files to the newest commit of the remote. Only when there are no changed files and no own commits.")
     }

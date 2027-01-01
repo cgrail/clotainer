@@ -37,7 +37,7 @@ struct OverviewRows<Card: View>: View {
 /// It is one layout for all rows, so a card that moves to another row stays the same view: its state and its drag go on.
 struct CardRows: Layout {
     let rows: [[PageItem]]
-    private let spacing: CGFloat = 12
+    private let spacing = Metrics.cardGap
 
     init(rows: [[PageItem]]) { self.rows = rows }
 

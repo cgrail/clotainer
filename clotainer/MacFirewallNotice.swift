@@ -14,7 +14,7 @@ struct MacFirewallNotice: View {
             Label(Self.text, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(theme.danger)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack { Actions(projectPath: projectPath) }
+            HStack { Actions(projectPath: projectPath) }.controlSize(.small)
         }
     }
 

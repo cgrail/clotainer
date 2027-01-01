@@ -44,11 +44,60 @@ The developer runs the app and judges how it looks and feels. End each change wi
 - **App updates:** `AppUpdate` installs only an app that fits `AppUpdate.requirement`: the bundle ID and the Developer ID of the team. It checks this again right before the install. A release with another certificate team or bundle ID, tag format (`v0.4.0`) or dmg name does not reach the installed apps.
 - **Privacy:** a call to a public service sends only the data it needs, like the address for `rdap.org`.
 
+## Design
+
+The app looks like a professional tool of macOS: compact, calm and the same in all views. These rules apply to each new and changed view. If a rule and the Human Interface Guidelines of Apple disagree, ask the developer.
+
+**Principles**
+
+- The content comes first. Use space and alignment to group things. Do not put a card in a card, and add a border, a separator or a shadow only if the view is not clear without it. Only things that float over the page have a shadow.
+- Consistency is more important than a special look for one view. First use a part that exists. If it does not fit, change the part for all views.
+- Do not force each view into the same layout. A list, a form and a diff each keep the layout that fits them.
+
+**Actions**
+
+- Each page or group of actions has at most one main action. It is the only `.filled` button, in the accent color. In **Overview** it is **New Branch**, or **Push** if **New Branch** does not show.
+- All other buttons with a border are `.outlined`, the default that `ContentView` sets. Tools that are only useful at times are `.quiet`, without a border. An icon alone is `.icon`, and a text button in the title row of a card is `.cardAction`. All are in `ButtonStyles.swift`.
+- A delete has the role `.destructive`, which makes it red, and it is not next to the main action. It asks before it deletes.
+- Actions that people use often show directly. Rare actions go into a **…** menu or a context menu.
+- A title is one to three words, like **Fetch**. An optional explanation goes into the tooltip (`help`), not under the title. Information that people need to decide stays visible.
+
+**Sizes and gaps**
+
+- All sizes are in `Metrics`. Do not write a number for a height, a radius or a gap that has a name there. Native controls keep their own size.
+- A button is 32 points high, or 24 with `.controlSize(.small)` in a row, a bar or next to a text field. A toolbar is 48 points high. Buttons have a radius of 8 points and cards of 12.
+- The gap is 8 points in a group of controls, 16 between groups and 12 between cards. A page has a margin of 24.
+- Each view works in a narrow and in a wide window. Use `ViewThatFits`: first move rare actions into a menu, then hide the titles of buttons. Do not cut the title of a button.
+
+**Text**
+
+- Use the text styles of the system, not sizes in points. Only icons have a size. The title of a page is `.title2` semibold, and the title of a card is `.headline`.
+- Semibold is for titles and states, medium for buttons, and regular for the rest. Secondary text is `.secondary`, and smaller if it is under a title. Do not make it lighter than that.
+
+**Icons and colors**
+
+- Use SF Symbols with one color. Icons, counts and branch names in cards are gray.
+- Colors come from `theme` or from the system, so that **Light**, **Dark** and **Retro** work. No gradients, and no color that only decorates.
+- The accent color is for the main action, the selection, links and the icon of the page. Green is success, orange is a warning, red is an error or a delete. A color never says something alone: add an icon or a word.
+- A link that opens the browser is blue and needs `.buttonStyle(.link)`.
+
+**States**
+
+- Each button shows when the pointer is over it, when it is pressed and when it is off. The shared styles do this. The tooltip of a button that is off says why.
+- The progress shows in the button that started it: `ActionButton` shows a wheel in place of its icon, and the title stays. A view does not jump while it loads: keep the last state, or keep the place free.
+- An icon without a title has a tooltip and an accessibility label. A new view keeps the keyboard shortcuts.
+- Use the menus, dialogs and popovers of macOS.
+
+**Shared parts**
+
+- `PageHeader` and `PageIcon`, `OverviewToolbar`, `CardStack` with `CardHeader`, `SettingRow`, `NoticeBars` and `ReadyToast`.
+- `ActionButton` (icon, title, count and wheel), `MenuLabel` (a menu needs it for its arrow), `CloseButton`, `CountBadge`, `RowIcon`, `chip()`, `FolderLine` and `FilterField`.
+
 ## Views
 
 - Show information and settings as a view in the main window. A main view gets a place in the sidebar, like **Terminal** and **Settings** at its bottom. A sub view replaces the content of its parent view and has **Back** at the top (toolbar, ⌘[), like **Network Access**, **Before You Start**, **Clone from GitHub** (also with only the repository of a link or of **Home**), **New Worktree**, the pages of **Settings** and the network log. `AppModel.closeSubView` is **Back**.
-- The header of a page has the icon and the name. The icon, the name and the controls at the right are centered on one line. Its actions are a row of `ActionCardButton` under the name: an icon, a title and a line under it, like **Fetch** and **Push** in **Overview**. A setting of the page, like **Update Automatically**, is at the top right. On **Home**, **Refresh** is at the top right too. Do not use other buttons in a header. Exceptions: a pencil after the title of **Home** and **Overview** edits the cards (`PageEditButton`). In a group, that button has sliders, because the pencil after its name opens **Edit Group**, like **Edit** in its **Folders** card. The branch in the header of **Overview** is a menu that switches the folder to another branch (`BranchMenu`).
-- Color on a page with cards has a meaning. Icons, counts and branch names are gray. The buttons are in `ButtonStyles.swift`: `ContentView` gives each button the gray `soft` style. Only the main action of a page is dark (`.buttonStyle(.filled)`, or `isPrimary` of `ActionCardButton`), like **Push** in **Overview**. A text button of a card, like **Show All** at the right of its title, uses `.buttonStyle(.cardAction)`. A link that opens the browser is blue and needs `.buttonStyle(.link)`. A menu needs `MenuLabel` for its arrow. The gap between cards is 12 points.
+- The header of a page is `PageHeader`: the icon, the name, the lines under it, and the controls at the right, like **Refresh** on **Home** and **Update Automatically** in **Overview**. A pencil after the title of **Home** and **Overview** edits the cards (`PageEditButton`). In a group, that button has sliders, because the pencil after its name opens **Edit Group**, like **Edit** in its **Folders** card. The branch in the header of **Overview** is a menu that switches the folder to another branch (`BranchMenu`).
+- The actions of **Overview** are one row under the header, `OverviewToolbar`, without a card around it: the state of the branch, **Fetch**, **Push** and the button of the main branch, a separator, **Folder Sizes** and **Open on Mac**, and at the right **Check Out** and **New Branch**. In a narrow window, the actions in the middle move into the **…** menu, then the buttons show only their icons. A page with few actions has them at the right of its header. Do not make cards out of actions.
 - Each card of **Home** and **Overview** is a `PageItem` of its `PageSection`, so a drag moves it, `PageEditButton` hides it, and **Settings** does both. Do not add a card outside of them. The content of a card is a `CardStack` with its `CardHeader` first, and the page gives it a `cardName`, so that a click on the title collapses the card. A drag of the header moves the card: the view of the card has `cardPlace`, and the page shows its cards in a `CardOrder`, and a header without `CardHeader` needs `cardHandle`.
 - The icons of the sidebar are in one line, and the names in the next. Each row, also **Home** and the buttons at the bottom, uses `SidebarIcon` and the widths of `SidebarColumns`. A folder below its project starts under the name of the project, and a changed file under the name of its folder. Do not use `Label` or another width or spacing there.
 - Settings in a card are rows of `SettingRow`: the labels are in one column and the values in the next. A label is at the first line of its value. The title of a group of rows is above them. A group with many settings first shows only their values, and **Edit** shows the controls, like `SandboxSettings`.

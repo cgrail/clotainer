@@ -2,35 +2,12 @@ import AppKit
 import SwiftUI
 import WorkspaceCore
 
-/// **Open on the Mac**: a menu with the apps on the Mac that can open the folder of `target`.
-struct OpenOnMacButton: View {
-    @Environment(AppModel.self) private var model
-    let target: EditorTarget
-    @State private var apps: [MacApp] = []
+extension MacApp {
+    /// The apps that **Open on Mac** offers for the folder in `path`.
+    static func installed(for path: String) -> [MacApp] { available(for: path) { $0.appURL != nil } }
 
-    var body: some View {
-        Menu {
-            ForEach(apps, id: \.self) { app in
-                Button(app.title) { model.open(target, in: app) }
-            }
-        } label: {
-            ActionCardLabel(systemImage: "macwindow", title: "Open on the Mac", detail: apps.map(\.title).formatted(.list(type: .or)))
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .actionCard()
-        .disabled(apps.isEmpty)
-        .help("Open the folder in an app on the Mac, outside the sandbox")
-        .task(id: target.path) {
-            apps = MacApp.available(for: target.path) { $0.appURL != nil }
-        }
-    }
-}
-
-private extension MacApp {
     /// The installed app, or `nil`.
-    var appURL: URL? {
+    fileprivate var appURL: URL? {
         bundleIDs.lazy.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
     }
 }

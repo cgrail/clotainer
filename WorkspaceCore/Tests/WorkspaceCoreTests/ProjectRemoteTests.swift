@@ -17,6 +17,8 @@ final class ProjectRemoteTests: XCTestCase {
             XCTAssertEqual(remote.url.absoluteString, page)
             XCTAssertEqual(remote.context(gitHubOwners: ["me"]), context)
         }
+        XCTAssertEqual(ProjectRemote(address: "git@github.com:me/app.git")?.linkTitle, "View on GitHub")
+        XCTAssertEqual(ProjectRemote(address: "git@gitlab.com:me/app.git")?.linkTitle, "View on gitlab.com")
         XCTAssertNil(ProjectRemote(address: "/Users/me/app.git"))
         XCTAssertNil(ProjectRemote(address: ""))
     }

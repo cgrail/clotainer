@@ -11,26 +11,19 @@ struct GroupOverview: View {
 
     var body: some View {
         CardPage(section: .overviewCards) {
-            HStack(spacing: 16) {
-                PageIcon(systemImage: "square.stack.3d.up")
-                VStack(alignment: .leading, spacing: 8) {
-                    // The name and the folders open the same Edit Group.
-                    HStack(spacing: 10) {
-                        Text(target.name).font(.title.weight(.semibold)).lineLimit(1)
-                        Button { model.editGroup(target) } label: { Image(systemName: "pencil") }
-                            .buttonStyle(.borderless)
-                            .foregroundStyle(.secondary)
-                            .font(.title3)
-                            .help("Rename the group")
-                            .accessibilityLabel("Edit Group")
-                        // The pencil of a group is for its name.
-                        PageEditButton(isEditing: $isEditing, systemImage: "slider.horizontal.3")
-                    }
-                    FolderLine(path: target.path)
-                }
-                Spacer(minLength: 0)
+            PageHeader(target.name, systemImage: "square.stack.3d.up") {
+                // The name and the folders open the same Edit Group.
+                Button("Edit Group", systemImage: "pencil") { model.editGroup(target) }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.icon)
+                    .foregroundStyle(.secondary)
+                    .help("Rename the group")
+                // The pencil of a group is for its name.
+                PageEditButton(isEditing: $isEditing, systemImage: "slider.horizontal.3")
+            } details: {
+                FolderLine(path: target.path)
             }
-            .padding(.bottom, 8)
+            .padding(.bottom, 4)
             VStack(spacing: 0) {
                 folders.environment(\.cardName, "folders")
                 OverviewRows(available: model.settings.hasFirewall(target) ? [.sandbox, .container, .network] : [.sandbox, .container],

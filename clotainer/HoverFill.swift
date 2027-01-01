@@ -44,7 +44,7 @@ private struct SidebarRow: ViewModifier {
             // Without insets, the content fills the row, so the highlight has no gaps between two rows.
             .listRowInsets(EdgeInsets())
             .listRowBackground(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: Metrics.itemRadius, style: .continuous)
                     // In the background of a list row, the style `.primary` is much weaker than the color.
                     .fill(Color.primary.opacity(isHovered && !isSelected ? FillOpacity.hovered(inSidebar: true) : 0))
                     .padding(.horizontal, 10))
@@ -59,7 +59,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-    func hoverFill(isSelected: Bool = false, cornerRadius: CGFloat = 6) -> some View {
+    func hoverFill(isSelected: Bool = false, cornerRadius: CGFloat = Metrics.itemRadius) -> some View {
         modifier(HoverFill(isSelected: isSelected, cornerRadius: cornerRadius))
     }
 

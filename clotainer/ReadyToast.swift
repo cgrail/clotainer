@@ -76,16 +76,14 @@ struct Toast<Actions: View>: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Label(text, systemImage: systemImage).foregroundStyle(color)
+            Label { Text(text) } icon: { Image(systemName: systemImage).foregroundStyle(color) }
             actions
-            Button(action: close) { Image(systemName: "xmark") }
-                .buttonStyle(.borderless)
-                .help("Close")
-                .accessibilityLabel("Close")
+            CloseButton(action: close)
         }
-        .padding(.horizontal, 16).padding(.vertical, 10)
-        .background(.regularMaterial, in: Capsule())
-        .overlay { Capsule().strokeBorder(.separator) }
+        .controlSize(.small)
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous).strokeBorder(.separator))
         .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
         .padding(.bottom, 20)
         .task(id: id) {

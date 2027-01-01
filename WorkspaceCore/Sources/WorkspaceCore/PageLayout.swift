@@ -34,7 +34,7 @@ public enum PageItem: String, CaseIterable, Sendable {
         case .push: return "Push"
         case .mainBranch: return "Update, Rebase, Merge or Reset"
         case .folderSizes: return "Folder Sizes"
-        case .openOnMac: return "Open on the Mac"
+        case .openOnMac: return "Open on Mac"
         case .newBranch: return "New Branch"
         case .checkOutBranch: return "Check Out Branch"
         case .checkOutPullRequest: return "Check Out Pull Request"
@@ -58,7 +58,7 @@ public enum PageSection: CaseIterable, Sendable {
         case .homeCards: return [.gitHubProjects, .cloneAddress, .projects, .liveMap, .recentChanges, .diskSpace]
         case .overviewCards: return [.tasks, .history, .changedFiles, .commands, .sandbox, .container, .network, .branches, .pullRequests]
         case .overviewButtons: return [.fetch, .push, .mainBranch, .folderSizes, .openOnMac]
-        case .worktreeButtons: return [.newBranch, .checkOutBranch, .checkOutPullRequest]
+        case .worktreeButtons: return [.checkOutBranch, .checkOutPullRequest, .newBranch]
         }
     }
 }

@@ -72,7 +72,7 @@ struct DiscardAllButton: View {
     var body: some View {
         Button("Discard All Changes…", systemImage: "trash") { confirms = true }
             .labelStyle(.iconOnly)
-            .buttonStyle(.borderless)
+            .buttonStyle(.icon)
             .help("Discard all changes that are not committed")
             .confirmationDialog("Discard the changes of \(files.count == 1 ? "1 file" : "\(files.count) files")?",
                                 isPresented: $confirms) {

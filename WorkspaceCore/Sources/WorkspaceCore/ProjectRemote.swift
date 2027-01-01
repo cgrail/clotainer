@@ -34,6 +34,9 @@ public struct ProjectRemote: Codable, Hashable, Sendable {
         host == GitHubProjects.host && url.path.lowercased() == "/" + name.lowercased()
     }
 
+    /// The name of the link to the page, for example "View on codeberg.org".
+    public var linkTitle: String { "View on " + (host == GitHubProjects.host ? "GitHub" : host) }
+
     /// For example "Codeberg on codeberg.org". `nil` for a GitHub repository of `gitHubOwners`, the user and the organizations of the user.
     public func context(gitHubOwners: [String]) -> String? {
         if host == GitHubProjects.host, let owner, gitHubOwners.contains(where: { $0.lowercased() == owner.lowercased() }) { return nil }

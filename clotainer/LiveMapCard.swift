@@ -42,6 +42,7 @@ struct LiveMapCard: View {
                         if model.workspaceRootPath != nil, !model.hasClone(of: name), let link = RepositoryLink(address: name) {
                             // A fork with the same name can have the folder.
                             Button("Clone…") { model.open(link, ownFolder: true) }
+                                .controlSize(.small)
                                 .help("Show the options of \(name), then clone it into the workspace folder")
                         }
                         Picker("Repository", selection: Binding(get: { name }, set: { picked = $0 })) {
@@ -130,7 +131,7 @@ struct LiveMapCard: View {
                 LiveMapRow(row: row, now: now, laneCount: map.laneCount, isLast: index == map.rows.count - 1,
                            highlighted: highlighted?.pullRequest?.number, color: color(of:))
                     .background(row.id == hoveredID ? AnyShapeStyle(.quaternary.opacity(0.5)) : AnyShapeStyle(.clear),
-                                in: RoundedRectangle(cornerRadius: 8))
+                                in: RoundedRectangle(cornerRadius: Metrics.controlRadius))
                     .onHover { isInside in
                         if isInside { hoveredID = row.id } else if hoveredID == row.id { hoveredID = nil }
                     }

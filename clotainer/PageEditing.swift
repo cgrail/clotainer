@@ -11,9 +11,8 @@ struct PageEditButton: View {
             withAnimation { isEditing.toggle() }
         }
         .labelStyle(.iconOnly)
-        .buttonStyle(.borderless)
+        .buttonStyle(.icon)
         .foregroundStyle(.secondary)
-        .font(.title3)
         .help(isEditing ? "End the edit of the cards" : "Hide and show the cards of this page")
     }
 }
@@ -38,7 +37,8 @@ struct HiddenPageItems: View {
                         withAnimation { model.settings.pageLayout[item] = true }
                     }
                     .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.icon)
+                    .foregroundStyle(.secondary)
                     .help("Show the card")
                     Text(item.title)
                 }

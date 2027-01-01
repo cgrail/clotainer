@@ -4,8 +4,10 @@ import WorkspaceCore
 /// The colors of the app. Views read them with `@Environment(\.theme)`, so the theme in the settings changes the whole app.
 /// Use these names, not fixed colors like `.green`, so that a new theme needs only a new `Theme` value.
 struct Theme {
-    /// Buttons, links, chips and the dot of the selected item.
+    /// The main action of a page, links, chips and the selected item.
     var accent: Color
+    /// The text on a fill in the accent color.
+    var onAccent = Color.white
     /// The color next to the accent, for example for the memory graph.
     var second: Color
     /// The fill of the selected item in the lists of **Git**. It is dark, so the text on it is white.
@@ -34,7 +36,7 @@ struct Theme {
     func mapColor(_ index: Int) -> Color { index < map.count ? map[index] : .gray }
 
     /// **Retro** replaces the accent color: light blue on blue.
-    static let retro = Theme(accent: Color(hex: Retro.text), second: Color(hex: Retro.lightBlue),
+    static let retro = Theme(accent: Color(hex: Retro.text), onAccent: Color(hex: Retro.blue), second: Color(hex: Retro.lightBlue),
                              selection: Color(hex: Retro.lightBlue), page: Color(hex: Retro.blue), cardPage: Color(hex: Retro.blue))
 }
 
@@ -90,7 +92,7 @@ private struct GitSelected: ViewModifier {
             .environment(\.backgroundProminence, emphasized ? .increased : .standard)
             .background {
                 if selected {
-                    RoundedRectangle(cornerRadius: 8).fill(active ? theme.selection : theme.inactiveSelection).padding(inset)
+                    RoundedRectangle(cornerRadius: Metrics.controlRadius).fill(active ? theme.selection : theme.inactiveSelection).padding(inset)
                 }
             }
     }

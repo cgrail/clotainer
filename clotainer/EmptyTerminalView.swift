@@ -11,32 +11,33 @@ struct EmptyTerminalView: View {
         let runtime = model.runtime(target)
         // The shortcuts work only for a folder of a project, not in the terminal of the workspace.
         let hasShortcuts = model.selectedTarget?.path == target.path
-        VStack(spacing: 24) {
-            PageIcon(systemImage: "terminal")
+        VStack(spacing: Metrics.pagePadding) {
+            Image(systemName: "terminal").font(.largeTitle).foregroundStyle(.secondary).accessibilityHidden(true)
             VStack(spacing: 8) {
-                Text("No Terminal").font(.title.weight(.semibold))
+                Text("No Terminal").font(.title2.weight(.semibold))
                 FolderLine(path: target.path)
             }
-            HStack(spacing: 12) {
+            HStack(spacing: Metrics.itemGap) {
                 if runtime != .mac {
-                    card(.sandbox(runtime, macShells: model.terminals.macShells),
-                         title: "New \(runtime.title) Terminal", shortcut: hasShortcuts ? "⌘T" : nil)
+                    button(.sandbox(runtime, macShells: model.terminals.macShells),
+                           title: "New \(runtime.title) Terminal", shortcut: hasShortcuts ? "⌘T" : nil)
+                        .buttonStyle(.filled)
                 }
                 if let mac = model.macTerminal {
-                    card(mac, title: "New Mac Terminal", shortcut: hasShortcuts ? "⇧⌘T" : nil)
+                    button(mac, title: "New Mac Terminal", shortcut: hasShortcuts ? "⇧⌘T" : nil)
+                        .buttonStyle(runtime == .mac ? .filled : .outlined)
                 }
             }
             if model.hasCommands(path: target.path) { CommandsCard(target: target).fixedSize(horizontal: false, vertical: true) }
         }
         .frame(maxWidth: 640)
-        .padding(24)
+        .padding(Metrics.pagePadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(theme.page)
+        .background(theme.cardPage)
     }
 
-    private func card(_ profile: TerminalProfile, title: String, shortcut: String?) -> some View {
-        ActionCardButton(systemImage: profile.symbol, title: title, detail: profile.title, badge: shortcut) {
-            model.terminals.open(profile, for: target)
-        }
+    private func button(_ profile: TerminalProfile, title: String, shortcut: String?) -> some View {
+        ActionButton(title: title, systemImage: profile.symbol) { model.terminals.open(profile, for: target) }
+            .help(profile.title + (shortcut.map { " (\($0))" } ?? ""))
     }
 }

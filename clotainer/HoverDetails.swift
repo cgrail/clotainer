@@ -36,8 +36,8 @@ struct HoverDetails: View {
         .font(.callout)
         .padding(12)
         .frame(width: Self.width, alignment: .leading)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.separator))
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous).strokeBorder(.separator))
         .shadow(color: .black.opacity(0.15), radius: 10, y: 3)
     }
 }
@@ -78,7 +78,7 @@ private struct CommitHover: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .background(isInside ? AnyShapeStyle(.quaternary.opacity(0.5)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 8))
+            .background(isInside ? AnyShapeStyle(.quaternary.opacity(0.5)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metrics.controlRadius))
             .onHover { isInside = $0 }
             // The pointer often only crosses the rows on its way to another one.
             .task(id: isInside) {

@@ -30,7 +30,8 @@ struct SandboxOptions: View {
             Button(showsMore ? "Show Less" : "Show More", systemImage: showsMore ? "chevron.up" : "chevron.down") {
                 withAnimation(.snappy) { showsMore.toggle() }
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.cardAction)
+            .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity)
             .help("Show or hide the disk, memory and start time of each option, and what it protects.")
         }
@@ -118,7 +119,7 @@ struct SandboxOptions: View {
         return Button { select(runtime) } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
-                    Image(systemName: facts.icon).foregroundStyle(facts.color)
+                    Image(systemName: facts.icon).foregroundStyle(.secondary)
                     Text(facts.title).fontWeight(.semibold).fixedSize()
                     if runtime == projectRuntime {
                         Text("Default").font(.caption).chip()
@@ -132,8 +133,6 @@ struct SandboxOptions: View {
                     Label(facts.rating, systemImage: runtime == .mac ? "exclamationmark.triangle.fill" : "lock.fill")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(facts.color)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(facts.color.opacity(0.12), in: Capsule())
                         .fixedSize()
                     Text(facts.system).font(.caption).foregroundStyle(.secondary).lineLimit(isOneRow ? 2 : 1)
                 }
@@ -170,9 +169,9 @@ struct SandboxOptions: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(isSelected ? (runtime == .mac ? AnyShapeStyle(theme.danger.opacity(0.08)) : AnyShapeStyle(.tint.opacity(0.08)))
                                    : AnyShapeStyle(.clear),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(border, lineWidth: isSelected ? 2 : 1))
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous).strokeBorder(border, lineWidth: isSelected ? 2 : 1))
+            .contentShape(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
