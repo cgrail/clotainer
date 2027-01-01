@@ -87,7 +87,7 @@ struct ContentView: View {
                     .help("Servers in the container that your Mac can reach")
                 }
             }
-            ToolbarItem { ToolbarSearch(contentWidth: contentWidth) }
+            ToolbarItem { ToolbarSearch(contentWidth: contentWidth).padding(.trailing, 12) }
                 .sharedBackgroundVisibility(.hidden)
                 .visibilityPriority(.high)
         }

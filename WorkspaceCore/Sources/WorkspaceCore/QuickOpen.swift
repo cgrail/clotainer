@@ -40,7 +40,7 @@ public enum QuickOpen {
 
     /// The width of the search field in the toolbar, or `nil` when the title and the tabs leave no room for it.
     public static func toolbarFieldWidth(contentWidth: Double) -> Double? {
-        let room = contentWidth - 800
+        let room = contentWidth - 812
         return room < 140 ? nil : min(room, 260)
     }
 
