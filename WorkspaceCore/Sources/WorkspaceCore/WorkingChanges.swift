@@ -92,8 +92,7 @@ public struct WorkingChanges: Sendable {
     /// With an `identity`, the commit has the same author as the commits in the container.
     public func commit(message: String, identity: GitIdentity?, in path: String) async throws {
         _ = try await git(path, ["add", "--all"])
-        let author = identity.map { ["-c", "user.name=" + $0.name, "-c", "user.email=" + $0.email] } ?? []
-        _ = try await git(path, author + ["commit", "--quiet", "--message", message])
+        _ = try await git(path, (identity?.gitOptions ?? []) + ["commit", "--quiet", "--message", message])
     }
 
     /// Asks Claude Code on the Mac for a commit message for the changes.

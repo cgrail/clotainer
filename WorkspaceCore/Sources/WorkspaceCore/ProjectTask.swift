@@ -12,6 +12,8 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
     public let conversationID: UUID?
     /// `nil` until git made the worktree.
     public var worktreePath: String?
+    /// `true` after a merge into the main checkout. A follow-up can add new changes after it. See `TaskBranch.hasWork`.
+    public var wasMerged: Bool?
     /// Why the last start failed.
     public var error: String?
 

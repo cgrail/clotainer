@@ -93,6 +93,7 @@ extension AppModel {
             }
         }.value
         if tasks.progress != progress { tasks.progress = progress }
+        await readTaskBranches()
         for task in list where tasks.progress(of: task).isActive { idle.markUsed(task.worktreePath, at: .now) }
     }
 

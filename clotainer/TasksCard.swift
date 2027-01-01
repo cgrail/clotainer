@@ -8,6 +8,7 @@ struct TasksCard: View {
     @Environment(AppModel.self) private var model
     let project: Project
     @State private var picksPhotos = false
+    @AppStorage("showsTaskGraph") private var showsGraph = true
     @FocusState private var fieldFocused: Bool
 
     private var tasks: [ProjectTask] { model.tasks.list.filter { $0.projectPath == project.path } }
@@ -15,11 +16,19 @@ struct TasksCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            CardHeader("Tasks", systemImage: "checklist", count: tasks.count) { EmptyView() }
+            CardHeader("Tasks", systemImage: "checklist", count: tasks.count) {
+                if !tasks.isEmpty {
+                    Toggle("Graph", systemImage: "arrow.triangle.branch", isOn: $showsGraph)
+                        .toggleStyle(.button)
+                        .help(showsGraph ? "Hide the graph of the branches" : "Show the branches of the tasks as a graph")
+                }
+            }
+            if showsGraph, let branch = project.mainCheckout.branch { TaskGraph(tasks: tasks, main: branch) }
             ForEach(tasks) { task in
-                TaskRow(task: task)
+                TaskRow(task: task, project: project)
                 Divider()
             }
+            TaskMergeBar(tasks: tasks, project: project)
             field
             if !draft.photos.isEmpty { photos }
             if let message = draft.message { Text(message).foregroundStyle(theme.danger) }

@@ -9,6 +9,9 @@ public struct GitIdentity: Equatable, Sendable {
         self.name = name
         self.email = email
     }
+
+    /// The options that give this author to one git command.
+    var gitOptions: [String] { ["-c", "user.name=" + name, "-c", "user.email=" + email] }
 }
 
 /// Everything that `container run` needs for one editor.

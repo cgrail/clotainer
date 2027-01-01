@@ -27,6 +27,12 @@ final class TaskStore {
     var followUps: [UUID: String] = [:]
     /// The last read of the files of each task. See `AppModel.readTaskProgress`.
     var progress: [UUID: TaskProgress] = [:]
+    /// How the branch of each task stands against the main checkout. See `AppModel.readTaskBranches`.
+    var branches: [UUID: TaskBranch] = [:]
+    /// The tasks that the user selected for a merge.
+    var selected: Set<UUID> = []
+    /// The projects with a merge that runs now, by path.
+    var merging: Set<String> = []
     /// The tasks whose worktree or sandbox starts now.
     var starting: Set<UUID> = []
     /// The terminal pane of Claude Code of each task, by task ID.
@@ -42,6 +48,16 @@ final class TaskStore {
         if starting.contains(task.id) { return TaskProgress(.starting) }
         if let error = task.error { return TaskProgress(.failed(error)) }
         return progress[task.id] ?? TaskProgress(.stopped)
+    }
+
+    /// `true` when the task has changes for the main checkout and Claude Code does not work on it.
+    func canMerge(_ task: ProjectTask) -> Bool {
+        progress(of: task).isIdle && branches[task.id]?.hasWork == true
+    }
+
+    /// `true` when the main checkout has all changes of the task.
+    func isMerged(_ task: ProjectTask) -> Bool {
+        task.wasMerged == true && branches[task.id]?.hasWork != true
     }
 
     /// `true` while a terminal of a task starts in the worktree `path`.

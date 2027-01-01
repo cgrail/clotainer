@@ -47,6 +47,30 @@ Claude Code keeps the conversation in its own data. If you moved the worktree to
 
 Claude Code continues the old conversation, and the task shows the new result when it is ready. The Esc key closes the field.
 
+## Bring the changes into the main branch
+
+When a task is ready, click **Merge into main** in its row. The name in the button is the branch of the main checkout.
+
+To merge more tasks together:
+
+1. Select the tasks, in the list or in the graph. **Select All** selects each task that has changes and does not work.
+2. To push the branch after the merge, select **Push**. The app pushes one time for all tasks.
+3. Click **Merge 2 Tasks into main**.
+
+The app first commits the changes in the worktrees that are not committed. The text of the task and the sentence of Claude Code are the commit message.
+With **Push**, the app also gets the new commits of the remote before the merge. The buttons in the rows use the setting **Push** too.
+
+If a task has a conflict, the app merges no task, and the main checkout stays as it is. The message shows the files with the conflict.
+Merge the other tasks first. Then use **Follow Up** to ask Claude Code to merge the main branch and to solve the conflicts.
+
+After the merge, the task shows **Merged into main**. Its worktree stays. You can write a follow-up and merge the new changes again.
+
+## The graph
+
+The graph shows a line for each task that is not merged. Each line leaves the main branch and has a point for each commit, up to 8 points.
+A dashed point shows changes that are not committed. The sign at the end is the state of the task.
+Click a line to select its task for a merge. **Graph** at the top right of the card hides the graph.
+
 ## Remove a task
 
 The trash button removes the task from the list. Its worktree stays. If you remove the worktree, the app also removes the task.
@@ -56,4 +80,4 @@ The idle stop does not stop a sandbox while Claude Code works or waits for an an
 ## The files of a task
 
 The app and Claude Code keep the files of a task in the folder `.clotainer` of the worktree: the text, the photos, the follow-ups, the report and the screenshots. Git ignores this folder.
-Claude Code does not push the branch. Look at the changes in **Git**, then commit and push them there.
+Claude Code does not push the branch. To look at the changes before a merge, open **Git** of the worktree.
