@@ -3,6 +3,10 @@
   "targets" : [
     {
       "id" : "d4524868-04de-45b4-9a65-3975325f8764",
+      "name" : "CodeGrail"
+    },
+    {
+      "id" : "d4524868-04de-45b4-9a65-3975325f8764",
       "name" : "clotainer"
     }
   ]

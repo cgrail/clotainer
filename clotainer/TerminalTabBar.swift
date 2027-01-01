@@ -121,8 +121,7 @@ struct TerminalTabBar: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(isSelected ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 6))
-        .contentShape(Rectangle())
+        .hoverFill(isSelected: isSelected)
         .onTapGesture { model.terminals.tabs[target.path]?.selectedID = tab.id }
     }
 }

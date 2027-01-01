@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Projects and worktrees
 
-A project without worktrees is one row in the sidebar. Select it to show the **Overview** of its folder, which also has **New Branch…**, **Check Out Branch…**, **Check Out Pull Request…**, **Branches** and **Pull Requests**. Click **…** in the row or right-click it to add a worktree or to delete the project.
+A project without worktrees is one row in the sidebar. Select it to show the **Overview** of its folder, which also has **New Branch…**, **Check Out Branch…**, **Check Out Pull Request…**, **Branches** and **Pull Requests**. Point to the row and click **…**, or right-click the row, to add a worktree or to delete the project.
 A project with worktrees has its own row, above its main checkout and its worktrees.
 A project of someone else shows its owner and its git host under the name, for example "Codeberg on codeberg.org". Your own projects are the GitHub repositories of your account and its organizations. **Home** reads them with the GitHub CLI. The app cannot know your accounts on other hosts, so the projects there always show the owner.
 Drag the row of a project up or down to change the order of the projects. The app keeps the order. A new project comes last.
@@ -89,7 +89,7 @@ After each fetch, the app then moves the branch forward when no file of the fold
 
 A group opens folders of different projects in one sandbox, one VS Code window and one terminal. For example, Claude Code can then search an architecture project and the projects of its services together.
 
-1. Click **Add** › **New Group…** at the top of the sidebar.
+1. Click **+** (**Add**) › **New Group…** at the top of the sidebar.
 2. Type a name.
 3. Select a folder or more of each project: the main checkout or a worktree.
 4. Click **Create**.

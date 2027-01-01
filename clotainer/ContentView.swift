@@ -56,9 +56,10 @@ struct ContentView: View {
                 } else if let selection = model.selectedPath, let project = model.selectedProject {
                     WorkViewTabs(selection: Binding(get: { model.shownView ?? .overview },
                                                     set: { model.terminals.pickedViews[selection] = $0 }), path: project.path)
-                    .help("Show the page of the project, or the git history of its main folder.")
                 }
             }
+            // The tabs are flat, without the glass of the toolbar.
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItemGroup {
                 UpdateButton()
                 if let ports = model.selectedTarget.flatMap({ model.sessions[$0.path]?.openPorts }), !ports.isEmpty {

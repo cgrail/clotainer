@@ -100,7 +100,6 @@ struct WorkViewPicker: View {
             view == .editor ? model.editorAttention.contains(path)
                 : view == .terminal && model.terminals.asksForAttention(path: path)
         }
-        .help("Show an overview, VS Code, the screen of the VM, a terminal, the git history or the GitHub page of this worktree.")
     }
 }
 

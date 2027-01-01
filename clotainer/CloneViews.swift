@@ -10,7 +10,7 @@ struct CloneRow: View {
         HStack {
             Image(systemName: "book.closed").foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
-                Text(clone.repository.name).font(.headline).lineLimit(1)
+                Text(clone.repository.name).fontWeight(.medium).lineLimit(1)
                 Text(clone.status).font(.caption).monospacedDigit().foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
@@ -20,7 +20,6 @@ struct CloneRow: View {
                 ProgressView().controlSize(.mini).help("The clone runs")
             }
         }
-        .padding(.top, 8)
     }
 }
 

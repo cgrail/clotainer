@@ -1,7 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
-/// The views at the top of the window, like "Overview ⌘1". A row of buttons in place of a segmented control,
+/// The views at the top of the window, like "Overview". A row of buttons in place of a segmented control,
 /// because a segmented control of macOS shows no color: the counts of **Git** are orange.
 struct WorkViewTabs: View {
     @Environment(AppModel.self) private var model
@@ -12,28 +12,41 @@ struct WorkViewTabs: View {
     var waits: (WorkView) -> Bool = { _ in false }
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 4) {
             ForEach(model.tabs, id: \.self) { view in
+                let isSelected = selection == view
                 Button { selection = view } label: {
-                    HStack(spacing: 5) {
+                    HStack(spacing: 6) {
+                        Image(systemName: view.symbol).imageScale(.small).accessibilityHidden(true)
                         Text(view.title)
                         if let counts = view.counts(changedFiles: model.changedFileCounts[path] ?? 0,
                                                     unpushed: model.branchSyncs[path]?.ahead ?? 0) {
                             Text(counts).fontWeight(.semibold).foregroundStyle(.orange)
                         }
                         if waits(view) { Text("●").foregroundStyle(.orange) }
-                        if let number = view.shortcutNumber(in: model.tabs) {
-                            Text("⌘\(number)").foregroundStyle(.secondary)
-                        }
                     }
-                    .padding(.horizontal, 10).padding(.vertical, 4)
-                    .background(selection == view ? Color.primary.opacity(0.1) : .clear, in: Capsule())
-                    .contentShape(Capsule())
+                    .foregroundStyle(isSelected ? .primary : .secondary)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .hoverFill(isSelected: isSelected)
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(selection == view ? .isSelected : [])
+                .help(view.shortcutNumber(in: model.tabs).map { "\(view.title) (⌘\($0))" } ?? view.title)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(3)
+    }
+}
+
+private extension WorkView {
+    var symbol: String {
+        switch self {
+        case .overview: "square.grid.2x2"
+        case .editor: "chevron.left.forwardslash.chevron.right"
+        case .terminal: "terminal"
+        case .network: "network"
+        case .history: "arrow.triangle.branch"
+        case .github: "arrow.triangle.pull"
+        case .vm: "macwindow"
+        }
     }
 }

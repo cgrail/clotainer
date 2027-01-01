@@ -20,16 +20,17 @@ struct SidebarView: View {
             let items = rows(of: model.snapshot)
             ForEach(items, id: \.selection) { item in
                 switch item {
-                case .home: Label("Home", systemImage: "house").moveDisabled(true)
-                case .project(let project): projectRow(project).selectionDisabled(model.deletions[project.path] != nil)
-                case .clone(let clone): CloneRow(clone: clone).moveDisabled(true)
+                case .home: Label("Home", systemImage: "house").sidebarRow(selection: item.selection).moveDisabled(true)
+                case .project(let project): projectRow(project).sidebarRow(selection: item.selection)
+                    .selectionDisabled(model.deletions[project.path] != nil)
+                case .clone(let clone): CloneRow(clone: clone).sidebarRow(selection: item.selection).moveDisabled(true)
                 case .groups:
-                    Label("Groups", systemImage: "square.stack.3d.up").font(.headline).foregroundStyle(.primary)
+                    Text("Groups").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                         .padding(.top, 8)
                         .selectionDisabled()
                         .moveDisabled(true)
                 case .target(let target):
-                    row(target).moveDisabled(true).disabled(model.deletions[target.projectPath] != nil)
+                    row(target).sidebarRow(selection: item.selection).moveDisabled(true).disabled(model.deletions[target.projectPath] != nil)
                         .selectionDisabled(model.deletions[target.projectPath] != nil)
                 }
             }
@@ -45,15 +46,22 @@ struct SidebarView: View {
             HStack(spacing: 8) {
                 FilterField(text: $filter, focusRequests: model.findRequests[.sidebar, default: 0])
                     .help("Show only the projects, folders and branches whose name has this text")
-                Menu("Add") {
+                Menu {
                     Button("Clone from GitHub…", systemImage: "arrow.down.circle") { showsCloneProject = true }
                         .disabled(model.workspaceRootPath == nil)
                         .help("Clone a GitHub repository into the workspace folder with the GitHub CLI")
                     Button("New Group…", systemImage: "square.stack.3d.up") { model.editedGroup = FolderGroup(name: "", paths: []) }
                         .disabled(model.snapshot?.projects.isEmpty ?? true)
                         .help("Open folders of different projects in one container, one VS Code window and one terminal")
+                } label: {
+                    Image(systemName: "plus").frame(width: 26, height: 26).hoverFill()
                 }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
                 .fixedSize()
+                .help("Add a project or a group")
+                .accessibilityLabel("Add")
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
@@ -62,10 +70,8 @@ struct SidebarView: View {
             VStack(spacing: 0) {
                 Divider()
                 bottomButtons
-                    .buttonStyle(.borderless)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
             }
         }
         .confirmationDialog("Remove the worktree \(worktreeToRemove?.name ?? "")?",
@@ -114,31 +120,34 @@ struct SidebarView: View {
 
     /// **Terminal**, **Claude** and **Settings** on top of each other at the bottom of the sidebar.
     private var bottomButtons: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button { model.selectedPath = AppModel.workspaceTerminalSelection } label: {
-                bottomLabel("Terminal", systemImage: "terminal")
-                if model.terminals.asksForAttention(path: model.workspaceTerminalTarget.path) {
-                    Image(systemName: "bell.badge.fill").foregroundStyle(theme.warning)
-                }
+        VStack(spacing: 1) {
+            bottomButton("Terminal", systemImage: "terminal", isSelected: model.showsWorkspaceTerminal,
+                         asksForAttention: model.terminals.asksForAttention(path: model.workspaceTerminalTarget.path)) {
+                model.selectedPath = AppModel.workspaceTerminalSelection
             }
-            .foregroundStyle(model.showsWorkspaceTerminal ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             .help("Open shells on the Mac in the workspace folder. Installs run here too.")
-            Button { model.showClaude() } label: {
-                bottomLabel("Claude", systemImage: "sparkle")
-            }
-            .foregroundStyle(model.showsClaude ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-            .help("Ask Claude Code on the Mac in a chat or in a terminal. Ask Claude… opens it too.")
-            Button { model.showSettings() } label: {
-                bottomLabel("Settings", systemImage: "gearshape")
-            }
-            .foregroundStyle(model.showsSettings ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-            .help("Show the settings of the app (⌘,)")
+            bottomButton("Claude", systemImage: "sparkle", isSelected: model.showsClaude) { model.showClaude() }
+                .help("Ask Claude Code on the Mac in a chat or in a terminal. Ask Claude… opens it too.")
+            bottomButton("Settings", systemImage: "gearshape", isSelected: model.showsSettings) { model.showSettings() }
+                .help("Show the settings of the app (⌘,)")
         }
     }
 
-    /// The symbols have different widths. One width for all aligns the names.
-    private func bottomLabel(_ title: String, systemImage: String) -> some View {
-        Label { Text(title) } icon: { Image(systemName: systemImage).frame(width: 20) }
+    private func bottomButton(_ title: String, systemImage: String, isSelected: Bool, asksForAttention: Bool = false,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                // The symbols have different widths. One width for all aligns the names.
+                Image(systemName: systemImage).frame(width: 20).foregroundStyle(.secondary)
+                Text(title)
+                Spacer(minLength: 0)
+                if asksForAttention { Image(systemName: "bell.badge.fill").foregroundStyle(theme.warning) }
+            }
+            .padding(.horizontal, 6).padding(.vertical, 6)
+            .hoverFill(isSelected: isSelected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func changedFiles(of target: EditorTarget?) -> Int {
@@ -190,7 +199,7 @@ struct SidebarView: View {
         return HStack {
             Image(systemName: "book.closed").foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
-                Text(project.name).font(.headline).lineLimit(1)
+                Text(project.name).fontWeight(.medium).lineLimit(1)
                 if let deletion {
                     Text(deletion).font(.caption).foregroundStyle(.secondary).lineLimit(1).help(deletion)
                 } else if let folder = project.onlyFolder {
@@ -205,19 +214,11 @@ struct SidebarView: View {
                 ProgressView().controlSize(.mini).help("The app deletes the project")
             } else {
                 if let folder = project.onlyFolder { SidebarStatus(target: folder) }
-                Menu {
-                    projectMenu(project)
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .help("Add a worktree or delete the project")
+                SidebarRowMenu { projectMenu(project) }
+                    .help("Add a worktree or delete the project")
             }
         }
         .sidebarChanges(of: deletion == nil ? project.onlyFolder : nil)
-        .padding(.top, 8)
         .tag(project.selection as String?)
         .contextMenu {
             if deletion == nil {

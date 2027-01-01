@@ -44,7 +44,7 @@ If a start fails, the log stays open. If the container stopped, the log shows it
 
 ## See the overview of a worktree
 
-Switch to **Overview** at the top of the window, or press ⌘1. ⌘2 shows **VS Code**, ⌘3 the **Terminal**, ⌘4 **Git** and ⌘5 **GitHub**. The names at the top of the window show these shortcuts. **Views** in **Settings** changes the order. On the page of a project, ⌘1 shows **Overview** and ⌘2 **Git**: the number is the place of the name at the top of the window.
+Switch to **Overview** at the top of the window, or press ⌘1. ⌘2 shows **VS Code**, ⌘3 the **Terminal**, ⌘4 **Git** and ⌘5 **GitHub**. Point to a name at the top of the window to see its shortcut. **Views** in **Settings** changes the order. On the page of a project, ⌘1 shows **Overview** and ⌘2 **Git**: the number is the place of the name at the top of the window.
 
 A folder in a macOS VM also has **VM** after **VS Code** (⌘3). The views after it move one number up. **Open Screen** in **VM** shows the desktop of the VM in Screen Sharing. The user and the password are `admin`.
 The header is at the top. Below it, cards show the git history and the changed files, and then the sandbox, and for a container its network. The pencil next to the name [moves and hides the cards](settings.md#edit-the-cards-on-the-page).

@@ -56,6 +56,24 @@ struct SidebarStatus: View {
     }
 }
 
+/// The `…` menu at the right end of a row. It shows under the pointer and in the selected row, so the other rows stay calm.
+struct SidebarRowMenu<Items: View>: View {
+    @Environment(\.isSidebarRowActive) private var isRowActive
+    @ViewBuilder let items: Items
+
+    var body: some View {
+        Menu { items } label: {
+            Image(systemName: "ellipsis").frame(width: 20, height: 20).hoverFill(cornerRadius: 4)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .opacity(isRowActive ? 1 : 0)
+        .accessibilityLabel("Project Actions")
+    }
+}
+
 /// The actions of each folder in the context menu of its row in the sidebar.
 struct SidebarFolderActions: View {
     @Environment(AppModel.self) private var model

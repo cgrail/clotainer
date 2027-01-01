@@ -12,7 +12,7 @@ struct LargestChanges: View {
         let count = model.changedFileCounts[path] ?? 0
         let files = model.largestChanges[path] ?? []
         if count > 0 {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 1) {
                 ForEach(files) { file in
                     button((file.path as NSString).lastPathComponent, file: file)
                         .help("\(file.path) (\(file.statusName)). Click to show its changes in Git.")
@@ -39,7 +39,8 @@ struct LargestChanges: View {
                 Text(title).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
             }
-            .contentShape(Rectangle())
+            .padding(.horizontal, 4).padding(.vertical, 1)
+            .hoverFill(cornerRadius: 4)
         }
         .buttonStyle(.plain)
     }
@@ -55,7 +56,7 @@ private struct SidebarChanges: ViewModifier {
             content
             if let target {
                 LargestChanges(path: target.path) { model.showChanges(of: target, file: $0) }
-                    .font(.caption).padding(.leading, 24)
+                    .font(.caption).padding(.leading, 20)
             }
         }
     }

@@ -10,7 +10,7 @@ The app clones GitHub repositories with the GitHub CLI on the Mac. It uses the s
 
 1. Install the GitHub CLI with `brew install gh`.
 2. Run `gh auth login` in Terminal. For a GitHub Enterprise host, run `gh auth login --hostname <host>`.
-3. Click **Add** at the top of the sidebar, then **Clone from GitHub…**.
+3. Click **+** (**Add**) at the top of the sidebar, then **Clone from GitHub…**.
 4. Select the owner and the repository. The list does not show the repositories that are already projects in the workspace folder.
 5. Set the options of the project, then click **Clone**:
    - **Sandbox**: **Mac Sandbox**, **Container**, **macOS VM** or **Mac**, for the main checkout and as the default for new worktrees. **Default sandbox** in **General** of **Settings** is selected first. A line below the options says when to select each one.
