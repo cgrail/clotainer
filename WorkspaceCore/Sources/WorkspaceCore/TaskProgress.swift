@@ -17,6 +17,8 @@ public struct TaskProgress: Equatable, Sendable {
     public var coverage: Double?
     /// The paths of the screenshots, at most 6.
     public var screenshots: [String] = []
+    /// `true` when Claude ended its turn or its terminal is closed. Then the user can write a follow-up or merge the changes.
+    public var isIdle = false
 
     public init(_ state: State) { self.state = state }
 
@@ -35,20 +37,27 @@ public struct TaskProgress: Equatable, Sendable {
         }
     }
 
-    /// Reads the files in `worktree`. `isOpen`: the terminal of Claude Code is open.
-    public static func read(worktree: String, isOpen: Bool) -> TaskProgress {
+    /// Reads the files in `worktree`. `isOpen`: the terminal of Claude Code is open. `start`: its last start since the app runs.
+    public static func read(worktree: String, isOpen: Bool, start: TaskStart? = nil) -> TaskProgress {
         guard FileManager.default.fileExists(atPath: worktree) else { return TaskProgress(.failed("The worktree is gone.")) }
         let folder = worktree + "/" + ProjectTask.folderName
-        let state = ProjectFile.read(folder + "/state")?.trimmingCharacters(in: .whitespacesAndNewlines)
+        var state = ProjectFile.read(folder + "/state")?.trimmingCharacters(in: .whitespacesAndNewlines)
+        // The state of the start before says nothing about this one.
+        let date = (try? FileManager.default.attributesOfItem(atPath: folder + "/state"))?[.modificationDate] as? Date
+        if isOpen, let start, let date, date < start.date { state = start.works ? nil : "stopped" }
+        var stopped = TaskProgress(.stopped)
+        stopped.isIdle = true
         // Without a terminal, for example after a restart of the app, no hook reports the end of Claude.
         guard state == "stopped" else {
-            guard isOpen else { return TaskProgress(.stopped) }
+            guard isOpen else { return stopped }
             return TaskProgress(state == "working" ? .working : state == "question" ? .question : .starting)
         }
         guard let report = ProjectFile.object(ProjectFile.read(folder + "/report.json")) else {
-            return TaskProgress(isOpen ? .question : .stopped)
+            if isOpen { stopped.state = .question }
+            return stopped
         }
         var progress = TaskProgress(.question)
+        progress.isIdle = true
         progress.summary = (report["summary"] as? String).flatMap { $0.isEmpty ? nil : String($0.prefix(500)) }
         progress.buildSucceeded = (report["build"] as? String).map { $0 == "ok" }
         progress.testsSucceeded = (report["tests"] as? String).map { $0 == "ok" }

@@ -47,6 +47,8 @@ struct TerminalLayer: View {
                 .background(.background)
                 .opacity(isShown ? 1 : 0)
                 .allowsHitTesting(isShown)
+            } else if isShown, model.tasks.opensTerminal(path: path) {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(.background)
             } else if isShown {
                 // The first view of the terminal opens a tab with the default profile.
                 Color.clear.onAppear { terminals.open(model.defaultTerminal, for: target) }

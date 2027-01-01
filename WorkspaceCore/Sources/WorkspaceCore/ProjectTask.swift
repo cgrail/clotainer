@@ -8,6 +8,8 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
     /// The names of the photos in `photoFolder`.
     public let photos: [String]
     public let wantsScreenshots: Bool
+    /// The ID of the conversation with Claude Code. `nil` in a task of an older version.
+    public let conversationID: UUID?
     /// `nil` until git made the worktree.
     public var worktreePath: String?
     /// Why the last start failed.
@@ -19,6 +21,7 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
         self.text = text
         self.photos = photos
         self.wantsScreenshots = wantsScreenshots
+        conversationID = id
     }
 
     // MARK: Branch
@@ -48,10 +51,6 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
 
     /// The folder in the worktree with the files of the task. It has a `.gitignore` for itself, so git does not see it.
     static let folderName = ".clotainer"
-
-    /// Starts Claude Code in the worktree. The line is short, because a terminal takes at most 1024 bytes before its shell runs.
-    public static let command = TerminalCommand.line(["claude", "--settings", folderName + "/settings.json",
-                                                      "Do the task in \(folderName)/task.md"])
 
     /// Hooks of Claude Code that write into the file `state` what Claude does now. The option `--settings` adds them to the hooks of the user.
     static let settings: String = {

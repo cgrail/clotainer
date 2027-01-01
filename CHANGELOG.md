@@ -3,6 +3,7 @@
 ## 0.15.0
 
 - **Tasks** on the page of a project and in **Overview** of the main checkout: type a task, add photos and press Return or Tab. Claude Code works on it in a new worktree with its own branch, and you can type the next task at once. A check mark shows that the task is ready, with the results of the build, the tests and the coverage. A question mark shows that Claude waits for you. **Screenshots** asks for pictures of the result.
+- Click a task in **Tasks** to see the conversation with Claude Code. After a restart of the app, the old conversation opens again, and **Start Again** continues it. **Follow Up** asks a question about the task, or asks for a change, without the terminal.
 - The sidebar has a lighter look. The row, the button or the changed file under the pointer lights up. The **…** menu of a project shows when you point to its row or select it, and **+** replaces the **Add** button.
 - The views at the top of the window, like **Overview** and **VS Code**, are flat tabs with icons. The tab under the pointer lights up, and its tooltip shows the shortcut, like ⌘1. The tabs of the terminal and of **Claude** light up too. The selected tab and the tab under the pointer have the same gray as the lists of VS Code.
 - **Search** in the toolbar has the shape of the fields of VS Code, with small corners. In a narrow window, it is a button that opens the same search as ⌘G.

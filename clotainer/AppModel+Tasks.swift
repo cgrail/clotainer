@@ -10,11 +10,34 @@ extension AppModel {
                                photos: draft.photos, wantsScreenshots: draft.wantsScreenshots)
         tasks.drafts[project.path] = TaskDraft(wantsScreenshots: draft.wantsScreenshots)
         tasks.list.append(task)
-        startTask(task)
+        startTask(task, .first)
     }
 
-    /// Makes the worktree of `task` if it has none, starts its sandbox and then Claude Code.
-    func startTask(_ task: ProjectTask) {
+    /// Gives the follow-up that the user typed to Claude Code, in the old conversation.
+    func sendFollowUp(of task: ProjectTask) {
+        let text = (tasks.followUps[task.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, canSendFollowUp(of: task), let path = task.worktreePath else { return }
+        do {
+            let file = try ProjectTask.addFollowUp(text, worktree: path)
+            startTask(task, .followUp(file: file))
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// A start ends the Claude Code that runs, so it must not work. After a failed start, the user can send the follow-up again.
+    func canSendFollowUp(of task: ProjectTask) -> Bool {
+        tasks.progress(of: task).isIdle || task.error != nil
+    }
+
+    /// Shows the conversation with Claude Code in the terminal of the worktree. If the terminal is closed, the old conversation opens again.
+    func showConversation(of task: ProjectTask) {
+        if !isOpen(task), taskTarget(task) != nil { startTask(task, .show) }
+        showTask(task, view: .terminal)
+    }
+
+    /// Makes the worktree of `task` if it has none, starts its sandbox and then Claude Code for `turn`.
+    func startTask(_ task: ProjectTask, _ turn: TaskTurn) {
         guard tasks.starting.insert(task.id).inserted else { return }
         tasks.update(task.id) { $0.error = nil }
         let last = tasks.lastStart
@@ -25,7 +48,7 @@ extension AppModel {
         tasks.lastStart = Task { _ = await worktree.value }
         Task {
             do {
-                try await runClaude(on: task, in: worktree.value.get())
+                try await runClaude(on: task, in: worktree.value.get(), turn)
             } catch {
                 tasks.update(task.id) { $0.error = error.localizedDescription }
             }
@@ -48,10 +71,10 @@ extension AppModel {
         }
     }
 
-    /// Shows the worktree of `task`: the terminal with Claude Code, or **Overview** if it is closed.
-    func showTask(_ task: ProjectTask, view: WorkView? = nil) {
+    /// Shows `view` of the worktree of `task`.
+    func showTask(_ task: ProjectTask, view: WorkView) {
         guard let target = taskTarget(task) else { return }
-        terminals.pickedViews[target.path] = view ?? (isOpen(task) ? .terminal : .overview)
+        terminals.pickedViews[target.path] = view
         selectedPath = target.path
     }
 
@@ -63,10 +86,10 @@ extension AppModel {
     /// Reads what Claude Code does with each task. A sandbox with an active task counts as used, so the idle stop does not stop it.
     func readTaskProgress() async {
         let open = Set(tasks.list.filter(isOpen).map(\.id))
-        let list = tasks.list
+        let (list, starts) = (tasks.list, tasks.starts)
         let progress = await Task.detached {
             list.reduce(into: [UUID: TaskProgress]()) { all, task in
-                if let path = task.worktreePath { all[task.id] = TaskProgress.read(worktree: path, isOpen: open.contains(task.id)) }
+                if let path = task.worktreePath { all[task.id] = TaskProgress.read(worktree: path, isOpen: open.contains(task.id), start: starts[task.id]) }
             }
         }.value
         if tasks.progress != progress { tasks.progress = progress }
@@ -95,7 +118,7 @@ extension AppModel {
         return target
     }
 
-    private func runClaude(on task: ProjectTask, in target: EditorTarget) async throws {
+    private func runClaude(on task: ProjectTask, in target: EditorTarget, _ turn: TaskTurn) async throws {
         // A shell on the Mac needs no sandbox.
         if runtime(target) != .mac {
             openEditor(for: target)
@@ -104,7 +127,14 @@ extension AppModel {
         }
         // The user can delete the task while the sandbox starts.
         guard tasks.list.contains(where: { $0.id == task.id }) else { return }
-        tasks.panes[task.id] = terminals.start(ProjectTask.command, for: target)
+        if let pane = tasks.panes[task.id], isOpen(task) {
+            terminals.close(paneID: pane, path: target.path)
+            // The old Claude Code writes its last state when it ends. It must be older than the new start.
+            try await Task.sleep(for: .seconds(1))
+        }
+        tasks.starts[task.id] = TaskStart(turn)
+        tasks.panes[task.id] = terminals.start(task.command(turn), for: target)
+        if case .followUp = turn { tasks.followUps[task.id] = nil }
     }
 }
 

@@ -23,12 +23,16 @@ final class TaskStore {
     }
     /// The draft of each project, by project path.
     var drafts: [String: TaskDraft] = [:]
+    /// The follow-up that the user types now, by task ID. It stays when the start fails.
+    var followUps: [UUID: String] = [:]
     /// The last read of the files of each task. See `AppModel.readTaskProgress`.
     var progress: [UUID: TaskProgress] = [:]
     /// The tasks whose worktree or sandbox starts now.
     var starting: Set<UUID> = []
     /// The terminal pane of Claude Code of each task, by task ID.
     @ObservationIgnored var panes: [UUID: String] = [:]
+    /// The last start of Claude Code of each task, by task ID.
+    @ObservationIgnored var starts: [UUID: TaskStart] = [:]
     /// The last start of a worktree. The next one waits for it, so that two tasks do not get the same branch.
     @ObservationIgnored var lastStart: Task<Void, Never>?
 
@@ -38,6 +42,11 @@ final class TaskStore {
         if starting.contains(task.id) { return TaskProgress(.starting) }
         if let error = task.error { return TaskProgress(.failed(error)) }
         return progress[task.id] ?? TaskProgress(.stopped)
+    }
+
+    /// `true` while a terminal of a task starts in the worktree `path`.
+    func opensTerminal(path: String) -> Bool {
+        list.contains { $0.worktreePath == path && starting.contains($0.id) }
     }
 
     func update(_ id: UUID, _ change: (inout ProjectTask) -> Void) {

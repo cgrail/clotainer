@@ -33,7 +33,6 @@ final class ProjectTaskTests: XCTestCase {
         XCTAssertTrue(text.contains("Use this color") && text.contains(".clotainer/photos/1.jpg") && text.contains(".clotainer/screenshots/"))
         XCTAssertEqual(ProjectFile.read(worktree + "/.clotainer/photos/1.jpg"), "jpeg")
         XCTAssertEqual(try sh("git status --porcelain"), "")
-        XCTAssertEqual(try shellWords(ProjectTask.command), ["claude", "--settings", ".clotainer/settings.json", "Do the task in .clotainer/task.md"])
     }
 
     func testAStartAgainRefusesFilesThatASandboxChanged() throws {
@@ -64,6 +63,7 @@ final class ProjectTaskTests: XCTestCase {
             try runHook(event)
             XCTAssertEqual(read().state, state, event)
             XCTAssertTrue(read().isActive)
+            XCTAssertEqual(read().isIdle, event == "Stop", event)
         }
         XCTAssertEqual(read(isOpen: false).state, .stopped)
         try runHook("PostToolUse")
@@ -90,6 +90,52 @@ final class ProjectTaskTests: XCTestCase {
         XCTAssertEqual(read().state, .question, "a task with failed tests is not ready")
         try write(#"{"status":"question","summary":"Which color?"}"#, to: "report.json")
         XCTAssertEqual(read().detail, "Which color?")
+    }
+
+    func testTheTaskKeepsItsConversation() throws {
+        let task = ProjectTask(projectPath: "/ws/app", text: "Fix it"), id = task.id.uuidString.lowercased()
+        let settings = ["--settings", ".clotainer/settings.json"], file = "follow-up-1.md"
+        XCTAssertEqual(try shellWords(task.command(.first)), ["claude", "--session-id", id] + settings + ["Do the task in .clotainer/task.md"])
+        XCTAssertEqual(try shellWords(task.command(.show)), ["claude", "--resume", id] + settings)
+        for (turn, prompt) in [(.again, "Continue the task in .clotainer/task.md"),
+                               (.followUp(file: file), "Do the follow-up in .clotainer/follow-up-1.md of the task in .clotainer/task.md")] as [(TaskTurn, String)] {
+            let lines = task.command(turn).components(separatedBy: " || ")
+            XCTAssertEqual(try lines.map(shellWords), [["claude", "--resume", id] + settings + [prompt], ["claude", "--session-id", id] + settings + [prompt]])
+            XCTAssertLessThan(task.command(turn).utf8.count, 1000)
+        }
+        // A task that an older version saved.
+        let old = try JSONDecoder().decode(ProjectTask.self, from: Data(
+            #"{"id":"\#(id)","projectPath":"/ws/app","text":"Fix it","photos":[],"wantsScreenshots":false}"#.utf8))
+        XCTAssertEqual(try shellWords(old.command(.show)), ["claude", "--continue"] + settings)
+    }
+
+    func testAFollowUpIsANewFileAndFollowsNoLink() throws {
+        XCTAssertThrowsError(try ProjectTask.addFollowUp("Use blue", worktree: "/gone")) { XCTAssertEqual($0 as? ProjectTaskError, .noWorktree) }
+        try ProjectTask(projectPath: "/ws/app", text: "Fix it").prepare(worktree: worktree, photoFolder: photos)
+        let name = try ProjectTask.addFollowUp("Use 'blue'\nand red", worktree: worktree)
+        XCTAssertEqual(ProjectFile.read(worktree + "/.clotainer/" + name), "Use 'blue'\nand red\n")
+        XCTAssertNotEqual(try ProjectTask.addFollowUp("Again", worktree: worktree), name)
+
+        try FileManager.default.removeItem(atPath: worktree + "/.clotainer")
+        try FileManager.default.createSymbolicLink(atPath: worktree + "/.clotainer", withDestinationPath: photos.path)
+        XCTAssertThrowsError(try ProjectTask.addFollowUp("Use blue", worktree: worktree))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: photos.path), [])
+    }
+
+    func testAStartDoesNotShowTheStateOfTheStartBefore() throws {
+        try ProjectTask(projectPath: "/ws/app", text: "Fix it").prepare(worktree: worktree, photoFolder: photos)
+        try runHook("Stop")
+        try write(#"{"status":"ready","summary":"Done"}"#, to: "report.json")
+        let read = { (turn: TaskTurn, seconds: TimeInterval) in
+            TaskProgress.read(worktree: self.worktree, isOpen: true, start: TaskStart(turn, date: .now + seconds))
+        }
+        XCTAssertEqual(read(.again, 60).state, .starting)
+        XCTAssertFalse(read(.again, 60).isIdle)
+        XCTAssertEqual(read(.again, -60).state, .ready)
+        try runHook("PostToolUse")
+        XCTAssertEqual(read(.again, -60).state, .working)
+        XCTAssertEqual(read(.show, 60).state, .ready, "Claude only shows the conversation and does not work")
+        XCTAssertTrue(read(.show, 60).isIdle)
     }
 
     func testEachStateHasAText() {
