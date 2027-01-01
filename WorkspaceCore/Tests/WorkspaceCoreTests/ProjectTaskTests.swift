@@ -75,6 +75,7 @@ final class ProjectTaskTests: XCTestCase {
                                ("Notification", .question), ("Stop", .question)] as [(String, TaskProgress.State)] {
             try runHook(event)
             XCTAssertEqual(read().state, state, event)
+            XCTAssertEqual(read().needsTerminal, event == "PreToolUse" || event == "Notification", event)
             XCTAssertTrue(read().isActive)
             XCTAssertEqual(read().isIdle, event == "Stop", event)
         }

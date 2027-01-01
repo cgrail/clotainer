@@ -1,7 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
-/// One task with its state. A click shows the conversation with Claude Code.
+/// One task with its state. A click shows the conversation with Claude Code, see `AppModel.open`.
 struct TaskRow: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -19,7 +19,7 @@ struct TaskRow: View {
                     .labelsHidden()
                     .help("Select the task, to merge it together with others")
             }
-            Button { model.showConversation(of: task) } label: {
+            Button { model.open(task) } label: {
                 HStack(alignment: .top, spacing: 12) {
                     TaskStateIcon(state: progress.state).frame(width: 24, height: 20)
                     VStack(alignment: .leading, spacing: 4) {
@@ -43,13 +43,6 @@ struct TaskRow: View {
                 .disabled(model.tasks.merging.contains(project.path))
                 .help(TaskMergeBar.help)
             }
-            if task.conversationID != nil {
-                Button("Show Chat", systemImage: "bubble.left") { model.tasks.chatID = task.id }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.icon)
-                    .foregroundStyle(.secondary)
-                    .help("Read the saved conversation with Claude Code, without the sandbox")
-            }
             if progress.isIdle {
                 Button("Follow Up", systemImage: "arrowshape.turn.up.left", action: writeFollowUp)
                     .labelStyle(.iconOnly)
@@ -64,23 +57,14 @@ struct TaskRow: View {
                 .help("Remove the task from the list. Its worktree stays, and Claude Code continues.")
         }
         .contextMenu {
-            Button("Show Conversation") { model.showConversation(of: task) }.disabled(model.taskTarget(task) == nil)
             Button("Show Chat") { model.tasks.chatID = task.id }.disabled(task.conversationID == nil)
+            Button("Show Terminal") { model.showConversation(of: task) }.disabled(model.taskTarget(task) == nil)
             Button("Follow Up", action: writeFollowUp).disabled(!progress.isIdle)
             Button("Show VS Code") { model.showTask(task, view: .editor) }.disabled(model.taskTarget(task) == nil)
             Button("Start Again") { model.startTask(task, .again) }.disabled(progress.isActive)
         }
         if !progress.screenshots.isEmpty {
-            let files = progress.screenshots.map { URL(fileURLWithPath: $0) }
-            HStack(spacing: 8) {
-                ForEach(files, id: \.self) { file in
-                    Button { model.tasks.imagePreview = ImagePreview(files: files, shown: file) } label: { Thumbnail(file: file) }
-                        .buttonStyle(.plain)
-                        .help("Show \(file.lastPathComponent)")
-                        .accessibilityLabel("Show \(file.lastPathComponent)")
-                }
-            }
-            .padding(.leading, 36)
+            HStack(spacing: 8) { ScreenshotButtons(paths: progress.screenshots) }.padding(.leading, 36)
         }
         if model.tasks.followUps[task.id] != nil, !model.tasks.starting.contains(task.id) { followUpField }
     }
@@ -162,13 +146,32 @@ struct TaskStateIcon: View {
     }
 }
 
+/// The screenshots of a task. A click shows one large over the page.
+struct ScreenshotButtons: View {
+    @Environment(AppModel.self) private var model
+    let paths: [String]
+    var size = Thumbnail.smallSize
+
+    var body: some View {
+        let files = paths.map { URL(fileURLWithPath: $0) }
+        ForEach(files, id: \.self) { file in
+            Button { model.tasks.imagePreview = ImagePreview(files: files, shown: file) } label: { Thumbnail(file: file, size: size) }
+                .buttonStyle(.plain)
+                .help("Show \(file.lastPathComponent)")
+                .accessibilityLabel("Show \(file.lastPathComponent)")
+        }
+    }
+}
+
 /// A small picture of an image file on the Mac.
 struct Thumbnail: View {
+    static let smallSize = CGSize(width: 72, height: 48)
     let file: URL
+    var size = Self.smallSize
 
     var body: some View {
         AsyncImage(url: file) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.1) }
-            .frame(width: 72, height: 48)
+            .frame(width: size.width, height: size.height)
             .clipShape(RoundedRectangle(cornerRadius: Metrics.itemRadius, style: .continuous))
             .contentShape(Rectangle())
     }

@@ -193,7 +193,7 @@ public enum ProjectTaskError: Error, Equatable, LocalizedError {
         case .otherFiles: "The app cannot write into the folder \(ProjectTask.folderName) of the worktree. Delete the folder and start the task again."
         case .noWorktree: "The app does not find the worktree of the task."
         case .notAFile(let name): "\(name) is a folder, a link or a file that the app cannot read. Add a normal file."
-        case .sandboxStopped: "The sandbox of the worktree does not run. Click the task to see why."
+        case .sandboxStopped: "The sandbox of the worktree does not run. Right-click the task and select Show Terminal to see why."
         }
     }
 }

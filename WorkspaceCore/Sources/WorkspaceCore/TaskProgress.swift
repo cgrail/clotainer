@@ -25,6 +25,10 @@ public struct TaskProgress: Equatable, Sendable {
     /// `true` while the sandbox must run: Claude works, or keeps the conversation for an answer.
     public var isActive: Bool { [.starting, .working, .checking, .question].contains(state) }
 
+    /// `true` when Claude Code can have a question that the user can only answer in the terminal, like for a permission.
+    /// **Chat** does not show it.
+    public var needsTerminal: Bool { state == .starting || (state == .question && !isIdle) }
+
     /// The line under the task.
     public var detail: String {
         switch state {

@@ -31,6 +31,15 @@ extension AppModel {
         tasks.progress(of: task).isIdle || task.error != nil
     }
 
+    /// Shows **Chat** of the task, or the terminal when Claude Code waits for an answer there.
+    func open(_ task: ProjectTask) {
+        if tasks.progress(of: task).needsTerminal || task.conversationID == nil {
+            showConversation(of: task)
+        } else {
+            tasks.chatID = task.id
+        }
+    }
+
     /// Shows the conversation with Claude Code in the terminal of the worktree. If the terminal is closed, the old conversation opens again.
     func showConversation(of task: ProjectTask) {
         if !isOpen(task), taskTarget(task) != nil { startTask(task, .show) }

@@ -49,12 +49,13 @@ Under the task are the screenshots, if Claude could make them. Click one to see 
 
 ## See the conversation
 
-Click a task to show the conversation with Claude Code, in the terminal of its worktree. There you can answer a question and see each step.
-If the terminal is closed, for example after a restart or an update of the app, the app opens the old conversation again.
+Click a task to show its **Chat**: your texts, the answers of Claude and the screenshots. While Claude Code works, new answers show after a few seconds. **Chat** does not show each step.
+It needs no sandbox, so it also works when the sandbox does not run. The conversation of a task in a VM is only in the VM, so **Chat** cannot show it.
 
-To read the conversation without the terminal, click the speech bubble of the task. **Chat** shows your texts and the answers of Claude, but not each step. It needs no sandbox, so it also works when the sandbox does not start. **Show Terminal** continues the conversation in the terminal. The conversation of a task in a VM is only in the VM, so **Chat** cannot show it.
+To answer Claude Code or to see each step, click **Continue in Terminal** at the bottom. While Claude Code works, the button is **Show Terminal**. If the terminal is closed, for example after a restart or an update of the app, the app opens the old conversation again.
+If Claude Code starts or waits for an answer in the terminal, for example for a permission, a click on the task shows the terminal at once.
 
-Right-click a task for **Show Conversation**, **Show Chat**, **Follow Up**, **Show VS Code** and **Start Again**. **Start Again** tells Claude Code to continue the task in the old conversation.
+Right-click a task for **Show Chat**, **Show Terminal**, **Follow Up**, **Show VS Code** and **Start Again**. **Start Again** tells Claude Code to continue the task in the old conversation.
 
 Claude Code keeps the conversation in its own data. If you moved the worktree to another sandbox, the old conversation can be missing there. **Follow Up** and **Start Again** then start a new one in the same worktree.
 
