@@ -35,7 +35,7 @@ struct LiveMapCard: View {
             let older = loaded.flatMap { $0.history.name == name ? $0 : nil }
             let history = wanted.flatMap { $0.name == name ? $0 : nil }
             let map = older.map { LiveMap($0.repository, now: now, limit: $0.history.limit, showsOlder: true) } ?? shown.map
-            VStack(alignment: .leading, spacing: 12) {
+            CardStack(spacing: 12) {
                 CardHeader("Live Map", systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
                     HStack(spacing: 12) {
                         people(shown.map?.people ?? [])

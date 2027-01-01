@@ -2,6 +2,7 @@
 
 ## 0.15.0
 
+- Click the title of a card on **Home**, on **Overview** or on the page of a project to collapse the card to its title. Click it again to show all of it.
 - **Network** in **Overview** shows only when the firewall is on, with **Limited** in **Network Access**.
 - The buttons have one flat look: light gray, and dark for the main action of a page, like **Push**, **Create** and **Commit**. **Show All** has an arrow and is at the top right of its card.
 - The field for a new task in **Tasks** is a larger prompt input. **+** adds attachments of any file type and selects the results that you want: **Build**, **Unit Tests** and **Screenshots**. The menu next to the start button selects the agent: Claude with your own model, Fable, Opus, Sonnet or Haiku.

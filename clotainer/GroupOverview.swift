@@ -32,7 +32,7 @@ struct GroupOverview: View {
             }
             .padding(.bottom, 8)
             VStack(spacing: 0) {
-                folders
+                folders.environment(\.cardName, "folders")
                 OverviewRows(available: model.settings.hasFirewall(target) ? [.sandbox, .container, .network] : [.sandbox, .container],
                              isEditing: isEditing, card: card)
             }
@@ -63,7 +63,7 @@ struct GroupOverview: View {
 
     /// The folders of the group. A click shows the folder, with its commits and changes.
     private var folders: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader("Folders", systemImage: "folder", count: target.members.count) {
                 Button("Edit") { model.editGroup(target) }
                     .buttonStyle(.cardAction)

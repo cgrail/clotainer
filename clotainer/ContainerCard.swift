@@ -15,10 +15,9 @@ struct ContainerCard: View {
     var body: some View {
         let session = model.sessions[target.path]
         let runtime = model.settings.runtime(target)
-        VStack(alignment: .leading, spacing: 16) {
+        CardStack(spacing: 16) {
             HStack(spacing: 12) {
-                Image(systemName: TerminalProfile.sandbox(runtime, macShells: []).symbol).foregroundStyle(.secondary)
-                Text(runtime == .mac ? "On the Mac" : runtime.title).font(.title3.weight(.medium))
+                CardTitle(title: runtime == .mac ? "On the Mac" : runtime.title, systemImage: TerminalProfile.sandbox(runtime, macShells: []).symbol)
                 status(session?.state, vm: runtime == .vm)
                 if let session, !runtime.isOnMac {
                     Text(session.containerName).font(.callout.monospaced()).foregroundStyle(.secondary)

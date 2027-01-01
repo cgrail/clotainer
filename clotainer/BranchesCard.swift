@@ -22,7 +22,7 @@ struct BranchesCard: View {
     private var mainBranch: String? { project.mainCheckout.branch }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader("Branches", systemImage: "arrow.triangle.branch", count: branches.count) { EmptyView() }
             ForEach(Array(branches.enumerated()), id: \.element.id) { index, branch in
                 if index > 0 { Divider() }

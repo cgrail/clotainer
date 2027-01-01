@@ -16,7 +16,7 @@ struct OverviewRows<Card: View>: View {
         ForEach(PageLayout.rows(items), id: \.first) { row in
             if row.count > 1 {
                 // A grid row gives its cards the same height.
-                Grid(horizontalSpacing: 12) {
+                Grid(alignment: .top, horizontalSpacing: 12) {
                     GridRow {
                         ForEach(row, id: \.self) { item in
                             cell(item, shown: items).frame(width: PageLayout.hasFixedWidth(item, in: row) ? 400 : nil)
@@ -35,6 +35,9 @@ struct OverviewRows<Card: View>: View {
         VStack(spacing: 8) {
             if isEditing { PageItemBar(item: item, section: .overviewCards, shown: shown) }
             card(item)
+                .environment(\.cardName, item.rawValue)
+                // A collapsed card does not fill the height of its row.
+                .fixedSize(horizontal: false, vertical: model.settings.pageLayout[isCollapsed: item.rawValue])
                 .disabled(isEditing)
                 .pageItemDrop(on: item, in: .overviewCards, isEditing: isEditing, model: model)
         }

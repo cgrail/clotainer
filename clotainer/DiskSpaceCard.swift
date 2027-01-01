@@ -37,7 +37,7 @@ struct DiskSpaceCard: View {
 
     var body: some View {
         let shown = usage ?? model.home.disk
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader("Disk Space", systemImage: "internaldrive") {
                 if isLoading && shown != nil || running.contains(Self.allName) { ProgressView().controlSize(.small) }
                 if showsUnused {

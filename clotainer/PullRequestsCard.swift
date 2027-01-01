@@ -30,7 +30,7 @@ struct PullRequestsCard: View {
     }
 
     private var pullRequestCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader("Pull Requests", systemImage: "arrow.triangle.pull") {
                 if content.pullRequests.count >= pullRequestLimit {
                     Button("Load More") { shownPullRequests += 10 }.buttonStyle(.cardAction)

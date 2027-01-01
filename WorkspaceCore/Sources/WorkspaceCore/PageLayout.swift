@@ -67,8 +67,16 @@ public enum PageSection: CaseIterable, Sendable {
 public struct PageLayout: Codable, Equatable, Sendable {
     private var hidden: [String] = []
     private var order: [String] = []
+    /// `nil` in the settings of an older version.
+    private var collapsed: [String]?
 
     public init() {}
+
+    /// `true` when the card shows only its title. `card` is the raw value of a `PageItem`, or the name of another card.
+    public subscript(isCollapsed card: String) -> Bool {
+        get { collapsed?.contains(card) == true }
+        set { collapsed = (collapsed ?? []).filter { $0 != card } + (newValue ? [card] : []) }
+    }
 
     /// `true` when the page shows `item`.
     public subscript(item: PageItem) -> Bool {

@@ -16,7 +16,7 @@ struct SandboxCard: View {
     let select: (FolderRuntime) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader("Sandbox", systemImage: "lock.shield") {
                 if !selected.isOnMac { autoStart }
             }

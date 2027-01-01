@@ -55,6 +55,10 @@ You can also change the cards on **Home** and **Overview** themselves:
 
 The app saves each change at once, in the same settings as above. A change in an **Overview** applies to all folders. **Hidden Cards** lists only the cards that apply to the folder. The buttons of the header change only in **Settings**.
 
+### Collapse a card
+
+Click the title of a card to show only the title. Click it again to show all of the card. The app keeps this after a restart. A change in an **Overview** or on the page of a project applies to all folders and projects. On **Home**, each project has its own card.
+
 ## Network settings of a project
 
 These settings are not in **Settings**, but in the **Sandbox** card of each project.

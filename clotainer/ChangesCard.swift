@@ -9,7 +9,7 @@ struct ChangesCard: View {
     let review: (ChangedFile.ID?) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader("Changed files", systemImage: "doc.on.doc", count: files.count) {
                 Button("Review") { review(nil) }.buttonStyle(.cardAction)
             }

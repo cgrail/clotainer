@@ -33,6 +33,8 @@ struct HomeView: View {
                         if isEditing { PageItemBar(item: item, section: .homeCards, shown: shown).padding(.bottom, -4) }
                         card(item, projects: projects, gitHubProjects: gitHubProjects, now: context.date)
                             .id(item)
+                            // Each project has its own card.
+                            .environment(\.cardName, item == .projects ? nil : item.rawValue)
                             .disabled(isEditing)
                             .pageItemDrop(on: item, in: .homeCards, isEditing: isEditing, model: model)
                     }
@@ -79,7 +81,7 @@ struct HomeView: View {
             if model.workspaceRootPath != nil { CloneAddressCard() }
         case .projects:
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 12)], spacing: 12) {
-                ForEach(projects) { projectCard($0) }
+                ForEach(projects) { projectCard($0).environment(\.cardName, $0.path) }
             }
         case .recentChanges:
             if !model.home.changes.isEmpty { recentCard(now: now) }
@@ -135,7 +137,7 @@ struct HomeView: View {
     }
 
     private func recentCard(now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader("Recent branches and pull requests", systemImage: "clock") { EmptyView() }
             ForEach(Array(model.home.changes.enumerated()), id: \.element.id) { index, change in
                 if index > 0 { Divider() }
@@ -152,7 +154,7 @@ struct HomeView: View {
     /// The newest GitHub projects that the account made or worked on, and that are not cloned.
     private func gitHubCard(_ all: [GitHubRepository], now: Date) -> some View {
         let shown = all.prefix(shownGitHubProjects)
-        return VStack(alignment: .leading, spacing: 12) {
+        return CardStack(spacing: 12) {
             CardHeader("Projects on GitHub", systemImage: "icloud.and.arrow.down") {
                 HStack(spacing: 16) {
                     if all.count > shown.count {
@@ -190,7 +192,7 @@ struct HomeView: View {
 
     /// The last commits of the main branch of a project. A click on a commit shows it in **Git**.
     private func projectCard(_ project: Project) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader(project.name, systemImage: "folder") {
                 HStack(spacing: 16) {
                     Button("Open") { model.selectedPath = project.selection }

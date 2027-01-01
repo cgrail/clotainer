@@ -51,13 +51,7 @@ struct CardHeader<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: systemImage).foregroundStyle(.secondary)
-            Text(title).font(.title3.weight(.medium)).lineLimit(1)
-            if count > 0 {
-                Text("\(count)").font(.callout.weight(.medium).monospacedDigit())
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-            }
+            CardTitle(title: title, systemImage: systemImage, count: count)
             Spacer()
             trailing
         }
@@ -149,7 +143,7 @@ struct HistoryCard: View {
     let showAll: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        CardStack(spacing: 16) {
             CardHeader("Git history", systemImage: "clock.arrow.circlepath") { ShowAllButton(action: showAll) }
             if let message {
                 Text(message).foregroundStyle(.secondary)

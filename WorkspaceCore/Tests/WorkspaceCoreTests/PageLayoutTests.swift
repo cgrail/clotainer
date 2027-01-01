@@ -48,9 +48,22 @@ final class PageLayoutTests: XCTestCase {
         XCTAssertFalse(PageLayout.hasFixedWidth(.network, in: [.network]))
     }
 
+    func testACardCollapsesAndExpands() {
+        var layout = PageLayout()
+        layout[isCollapsed: "tasks"] = true
+        layout[isCollapsed: "worktrees"] = true
+        layout[isCollapsed: "tasks"] = true
+        XCTAssertTrue(layout[isCollapsed: "tasks"])
+        layout[isCollapsed: "tasks"] = false
+        XCTAssertFalse(layout[isCollapsed: "tasks"])
+        XCTAssertTrue(layout[isCollapsed: "worktrees"])
+        XCTAssertTrue(layout[.tasks], "a collapsed card is not hidden")
+    }
+
     func testTheSettingsKeepTheLayout() throws {
         var settings = AppSettings.defaults
         settings.pageLayout[.sandbox] = false
+        settings.pageLayout[isCollapsed: "history"] = true
         settings.pageLayout.move(.diskSpace, before: .gitHubProjects, in: .homeCards)
         let saved = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
         XCTAssertEqual(saved.pageLayout, settings.pageLayout)

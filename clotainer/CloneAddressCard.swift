@@ -7,7 +7,7 @@ struct CloneAddressCard: View {
     @State private var address = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader("Clone a Repository", systemImage: "arrow.down.circle") { EmptyView() }
             HStack(spacing: 12) {
                 TextField("Address", text: $address, prompt: Text("Address of the repository"))

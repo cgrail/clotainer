@@ -9,7 +9,7 @@ struct NetworkCard: View {
     let showAll: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader("Network", systemImage: "globe") { ShowAllButton(action: showAll) }
             let blocked = connections.filter { !$0.isAllowed }.reduce(0) { $0 + $1.count }
             HStack {

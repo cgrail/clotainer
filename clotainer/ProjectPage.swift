@@ -27,11 +27,11 @@ struct ProjectPage: View {
                 NewWorktreeButtons(project: project)
             }
             .padding(.bottom, 8)
-            TasksCard(project: project)
-            worktreesCard
+            TasksCard(project: project).environment(\.cardName, "tasks")
+            worktreesCard.environment(\.cardName, "worktrees")
             VStack(spacing: 0) {
-                BranchesCard(project: project)
-                PullRequestsCard(project: project)
+                BranchesCard(project: project).environment(\.cardName, "branches")
+                PullRequestsCard(project: project).environment(\.cardName, "pullRequests")
             }
             // Git of the project page, not of the main checkout: a selection of the main checkout starts its container.
             HistoryCard(path: project.path, branch: project.mainCheckout.branch, commits: content.commits, message: historyMessage, open: { hash in
@@ -39,8 +39,9 @@ struct ProjectPage: View {
             }, showAll: {
                 model.terminals.showProjectGit(path: project.path, commit: nil)
             })
-            sandboxCard
-            DiskSpaceCard(projects: [project])
+            .environment(\.cardName, "history")
+            sandboxCard.environment(\.cardName, "sandbox")
+            DiskSpaceCard(projects: [project]).environment(\.cardName, "diskSpace")
         }
         .showsCommitDetails()
         .readsHistory(of: project.path, model: model, into: model.overviewCommits(project.path), message: $historyMessage)
@@ -48,7 +49,7 @@ struct ProjectPage: View {
 
     /// The **Sandbox** card in the overview of a folder has the network and the other settings, and the **Container** card the memory.
     private var sandboxCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader("Default Sandbox for New Worktrees", systemImage: "lock.shield") { EmptyView() }
             Text("New Worktree selects this sandbox first. The folders that the project has now stay where they are.")
                 .foregroundStyle(.secondary)
@@ -61,7 +62,7 @@ struct ProjectPage: View {
     }
 
     private var worktreesCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader("Worktrees", systemImage: "arrow.triangle.branch") { EmptyView() }
             ForEach(Array(([project.mainCheckout] + project.worktrees).enumerated()), id: \.element.id) { index, target in
                 if index > 0 { Divider() }

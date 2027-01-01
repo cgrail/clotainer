@@ -10,7 +10,7 @@ struct TasksCard: View {
     private var tasks: [ProjectTask] { model.tasks.list.filter { $0.projectPath == project.path } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        CardStack(spacing: 12) {
             CardHeader("Tasks", systemImage: "checklist", count: tasks.count) {
                 if !tasks.isEmpty {
                     Button(showsGraph ? "Hide Graph" : "Show Graph") { showsGraph.toggle() }
