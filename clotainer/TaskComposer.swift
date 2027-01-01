@@ -134,12 +134,20 @@ struct TaskComposer: View {
     private var attachments: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                ForEach(draft.photos, id: \.self) { name in
-                    Button { remove(name, from: \.photos) } label: {
-                        Thumbnail(file: ProjectTask.photoFolder.appendingPathComponent(name))
-                    }
-                    .help("Remove the photo from the task")
-                    .accessibilityLabel("Remove Photo")
+                let photos = draft.photos.map { ProjectTask.photoFolder.appendingPathComponent($0) }
+                ForEach(photos, id: \.self) { photo in
+                    Button { model.tasks.imagePreview = ImagePreview(files: photos, shown: photo) } label: { Thumbnail(file: photo) }
+                        .help("Show the photo")
+                        .accessibilityLabel("Show Photo")
+                        .overlay(alignment: .topTrailing) {
+                            Button { remove(photo.lastPathComponent, from: \.photos) } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .symbolRenderingMode(.palette).foregroundStyle(.white, .black.opacity(0.6))
+                                    .padding(3).contentShape(Rectangle())
+                            }
+                            .help("Remove the photo from the task")
+                            .accessibilityLabel("Remove Photo")
+                        }
                 }
                 ForEach(draft.files, id: \.self) { name in
                     let title = ProjectTask.title(ofFile: name)

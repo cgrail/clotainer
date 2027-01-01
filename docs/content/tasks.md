@@ -10,7 +10,7 @@ The card is on the page of a project, and in **Overview** of the main checkout.
 ## Start a task
 
 1. Type what you want in **Describe a task**.
-2. To add photos or other files, click **+** and select **Add Attachments…**, or drop the files on the card. Click an attachment to remove it. You cannot add folders and links.
+2. To add photos or other files, click **+** and select **Add Attachments…**, or drop the files on the card. Click a photo to see it large, or its **×** to remove it. Click another file to remove it. You cannot add folders and links.
 3. To select the results that you want, click **+**. **Build** and **Unit Tests** are on at the start. **Screenshots** asks for pictures of the result. The selected results show next to **+**. Click one to remove it.
 4. To select the agent, click **Claude** at the right. **Claude** uses the model of your Claude Code settings. The others use exactly the model and the version in their name, like **Claude Opus 5.6**. An update of the app adds new versions.
 5. Press Return or Tab, or click the arrow. The field is then empty for the next task. The agent and the results stay selected until the app quits.
@@ -45,7 +45,7 @@ A ready task shows **Build OK**, **Tests OK** and the test coverage, if the proj
 The app looks in the folder of the worktree first. If it finds no build or no tests there, it looks in the direct subfolders, and then in the `Makefile`.
 If a tool is not installed in the sandbox, the task shows no result for it.
 
-Under the task are the screenshots, if Claude could make them. Click one to see it large below them. ← and → show the other screenshots, and Esc closes it. To zoom, pinch, press + or −, or double-click: a long page then fills the width, and you can scroll it. A container has no browser of its own, so Claude often cannot make screenshots there.
+Under the task are the screenshots, if Claude could make them. Click one to see it large in a panel over the page. ← and → show the other screenshots. The button with the two arrows makes the panel as large as the page. Esc or a click next to the panel closes it. To zoom, pinch, press + or −, or double-click: a long page then fills the width, and you can scroll it. A container has no browser of its own, so Claude often cannot make screenshots there.
 
 ## See the conversation
 

@@ -39,6 +39,8 @@ final class TaskStore {
     var progress: [UUID: TaskProgress] = [:]
     /// How the branch of each task stands against the main checkout. See `AppModel.readTaskBranches`.
     var branches: [UUID: TaskBranch] = [:]
+    /// The photo or the screenshot that shows large over the page.
+    var imagePreview: ImagePreview?
     /// The tasks that the user selected for a merge.
     var selected: Set<UUID> = []
     /// The projects with a merge that runs now, by path.

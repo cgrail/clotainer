@@ -3,7 +3,7 @@
 ## 0.15.0
 
 - Drag the title row of a card on **Home** or in **Overview** to move the card. The card shows at its new place at once, with a dotted border, and the other cards make room.
-- Click a screenshot in **Tasks** to see it large in the card. You can zoom it, ← and → show the other screenshots, and Esc closes it.
+- Click a screenshot or an added photo in **Tasks** to see it large in a panel over the page. You can zoom it, ← and → show the other images, and Esc closes it. The **×** of an added photo removes it.
 - Click the title of a card on **Home**, on **Overview** or on the page of a project to collapse the card to its title. Click it again to show all of it. On **Home**, **Projects** collapses all projects together. A collapsed sandbox card shows the selected sandbox.
 - **Network** in **Overview** shows only when the firewall is on, with **Limited** in **Network Access**.
 - The buttons have one flat look: light gray, and dark for the main action of a page, like **Push**, **Create** and **Commit**. **Show All** has an arrow and is at the top right of its card.

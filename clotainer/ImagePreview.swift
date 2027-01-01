@@ -2,10 +2,40 @@ import AppKit
 import SwiftUI
 import WorkspaceCore
 
-/// A large screenshot below the small ones of a task. ← and → show the others, + and − zoom, and Esc closes it.
-struct ScreenshotViewer: View {
+/// The images of a preview, and the one that shows.
+struct ImagePreview: Equatable {
     let files: [URL]
-    /// The screenshot that shows. `nil` closes the viewer.
+    var shown: URL
+}
+
+/// The image of `TaskStore.imagePreview` in a panel over the page. A click next to the panel closes it.
+struct ImagePreviewPanel: View {
+    @Environment(AppModel.self) private var model
+    @State private var fillsPage = false
+
+    var body: some View {
+        ZStack {
+            if let preview = model.tasks.imagePreview {
+                Color.black.opacity(0.35)
+                    .contentShape(Rectangle())
+                    .onTapGesture { model.tasks.imagePreview = nil }
+                    .accessibilityHidden(true)
+                ImageViewer(files: preview.files, fillsPage: $fillsPage, shown: Binding(
+                    get: { model.tasks.imagePreview?.shown },
+                    set: { file in if let file { model.tasks.imagePreview?.shown = file } else { model.tasks.imagePreview = nil } }))
+                    .padding(fillsPage ? 12 : 48)
+                    .accessibilityAddTraits(.isModal)
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: model.tasks.imagePreview == nil)
+    }
+}
+
+/// A large image. ← and → show the others, + and − zoom, and Esc closes it.
+private struct ImageViewer: View {
+    let files: [URL]
+    @Binding var fillsPage: Bool
+    /// The image that shows. `nil` closes the viewer.
     @Binding var shown: URL?
     @State private var image: NSImage?
     @State private var zoom = 1.0
@@ -32,7 +62,7 @@ struct ScreenshotViewer: View {
                     }
                     .scrollBounceBehavior(.basedOnSize, axes: [.horizontal, .vertical])
                     .defaultScrollAnchor(.top)
-                    // A new screenshot starts at its top.
+                    // A new image starts at its top.
                     .id(file)
                     .simultaneousGesture(MagnifyGesture()
                         .onChanged { value in
@@ -42,10 +72,10 @@ struct ScreenshotViewer: View {
                         }
                         .onEnded { _ in pinchStart = nil })
                 }
-                .frame(height: 560)
+                .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
-            .padding(12)
-            .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .card(padding: 12)
+            .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
             .focusable()
             .focused($isFocused)
             .focusEffectDisabled()
@@ -83,6 +113,9 @@ struct ScreenshotViewer: View {
             }
             button("Zoom Out (−)", "minus.magnifyingglass") { zoom(by: 1 / 1.5) }.disabled(zoom <= ImageZoom.range.lowerBound)
             button("Zoom In (+)", "plus.magnifyingglass") { zoom(by: 1.5) }.disabled(zoom >= ImageZoom.range.upperBound)
+            button(fillsPage ? "Make Smaller" : "Fill the Page", fillsPage ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right") {
+                withAnimation { fillsPage.toggle() }
+            }
             button("Close (Esc)", "xmark") { shown = nil }.keyboardShortcut(.cancelAction)
         }
     }

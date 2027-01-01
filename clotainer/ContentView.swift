@@ -33,6 +33,7 @@ struct ContentView: View {
             EditorArea(showsCloneProject: $model.showsCloneProject)
                 .safeAreaInset(edge: .top, spacing: 0) { NoticeBars() }
                 .overlay(alignment: .bottom) { VStack(spacing: 0) { ReadyToast(); ServerToast(); UpdateToast() } }
+                .overlay { ImagePreviewPanel() }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
                 // Not for the toolbar and the sidebar, which have their own flat buttons.
                 .buttonStyle(.soft)
@@ -93,8 +94,14 @@ struct ContentView: View {
         }
         // Open Quickly is a command palette: it picks an action and closes.
         .sheet(isPresented: $model.showsQuickOpen, onDismiss: { model.runPendingQuickAction() }) { QuickOpenView() }
-        .onChange(of: model.selectedPath) { model.seeEditor() }
-        .onChange(of: model.shownView) { model.seeEditor() }
+        .onChange(of: model.selectedPath) {
+            model.tasks.imagePreview = nil
+            model.seeEditor()
+        }
+        .onChange(of: model.shownView) {
+            model.tasks.imagePreview = nil
+            model.seeEditor()
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.seeEditor()
             Task { await model.refresh() }
