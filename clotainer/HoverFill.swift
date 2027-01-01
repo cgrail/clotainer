@@ -44,7 +44,8 @@ private struct SidebarRow: ViewModifier {
             .listRowInsets(EdgeInsets())
             .listRowBackground(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(.primary.opacity(isHovered && !isSelected ? FillOpacity.hovered(inSidebar: true) : 0))
+                    // In the background of a list row, the style `.primary` is much weaker than the color.
+                    .fill(Color.primary.opacity(isHovered && !isSelected ? FillOpacity.hovered(inSidebar: true) : 0))
                     .padding(.horizontal, 10))
     }
 }
