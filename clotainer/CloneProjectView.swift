@@ -87,6 +87,7 @@ struct CloneProjectView: View {
                 Spacer()
                 Button("Clone") { clone() }
                     .keyboardShortcut(.defaultAction)
+                    .buttonStyle(.filled)
                     .disabled(selected == nil)
             }
         }

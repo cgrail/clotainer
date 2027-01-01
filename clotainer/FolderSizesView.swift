@@ -81,7 +81,7 @@ struct FolderSizesView: View {
                     Text(name).fontWeight(.semibold)
                 } else {
                     Button(name) { shown = Array(shown.prefix(depth)) }
-                        .buttonStyle(.link)
+                        .buttonStyle(.cardAction)
                         .help("Show the folder \(name)")
                 }
             }

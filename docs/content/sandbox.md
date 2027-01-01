@@ -137,7 +137,7 @@ The app opens only pages of servers in the container, like `http://localhost:300
 
 ## See the network connections of a container
 
-Click **Show All** under the network connections in **Overview**, or select **View > Show Network** (⇧⌘N). To return to the view before, click **Back** at the top left or press ⌘[.
+Click **Show All** in the card **Network** in **Overview**, or select **View > Show Network** (⇧⌘N). To return to the view before, click **Back** at the top left or press ⌘[.
 The list shows each address and port that the container connects to, and if the firewall allowed or blocked it.
 The **Time** column shows when the container last connected, for example "5 minutes ago". The newest connections are at the top.
 Each address shows the host name that the container looked up. A small DNS cache in the container logs these names.

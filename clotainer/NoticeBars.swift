@@ -41,13 +41,16 @@ struct NoticeBars: View {
                         Button("Allow \(host)") { model.allowHosts(hosts, path: path) }
                             .help("Add \(host) to Network Access of the project")
                     } else {
-                        Menu("Allow") {
+                        Menu {
                             ForEach(hosts, id: \.self) { host in
                                 Button(host) { model.allowHosts([host], path: path) }
                             }
                             Divider()
                             Button("All \(hosts.count) Hosts") { model.allowHosts(hosts, path: path) }
+                        } label: {
+                            MenuLabel(title: "Allow")
                         }
+                        .menuIndicator(.hidden)
                         .fixedSize()
                         .help("Add hosts to Network Access of the project")
                     }

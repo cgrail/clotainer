@@ -26,14 +26,17 @@ struct ProjectActionMenu: View {
     var body: some View {
         let groups = model.projectActionLayout(for: target).menu
         if !groups.isEmpty {
-            Menu("More") {
+            Menu {
                 ForEach(groups) { group in
                     Section(group.title) {
                         items(group.main)
                         if !group.others.isEmpty { Menu("Other Commands") { items(group.others) } }
                     }
                 }
+            } label: {
+                MenuLabel(title: "More")
             }
+            .menuIndicator(.hidden)
             .fixedSize()
             .help("Show all commands of the project files, like package.json")
         }

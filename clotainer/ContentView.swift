@@ -34,6 +34,8 @@ struct ContentView: View {
                 .safeAreaInset(edge: .top, spacing: 0) { NoticeBars() }
                 .overlay(alignment: .bottom) { VStack(spacing: 0) { ReadyToast(); ServerToast(); UpdateToast() } }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
+                // Not for the toolbar and the sidebar, which have their own flat buttons.
+                .buttonStyle(.soft)
         }
         .toolbar {
             // The toolbar of a hidden sidebar does not show.

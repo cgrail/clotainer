@@ -99,7 +99,7 @@ struct CommitForm: View {
                         .help("Push the branch after each commit")
                 }
                 Button(WorkingChanges.commitTitle(count: count, pushes: pushes)) { work { try await commit(message, push: pushes) } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.filled)
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(hasNoMessage)
                     .help(pushes ? "Stage all changes and new files, commit them and push the branch"

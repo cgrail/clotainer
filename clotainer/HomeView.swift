@@ -192,16 +192,19 @@ struct HomeView: View {
     private func projectCard(_ project: Project) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader(project.name, systemImage: "folder") {
-                Button("Open") { model.selectedPath = project.selection }
-                    .buttonStyle(.cardAction)
-                    .help("Show the project")
+                HStack(spacing: 16) {
+                    Button("Open") { model.selectedPath = project.selection }
+                        .buttonStyle(.cardAction)
+                        .help("Show the project")
+                    if model.home.commits[project.path]?.isEmpty == false { ShowAllButton { showGit(of: project, commit: nil) } }
+                }
+                .fixedSize()
             }
             let projectCommits = model.home.commits[project.path] ?? []
             if projectCommits.isEmpty {
                 Text(model.home.commits[project.path] == nil ? "Loading…" : "No commits yet.").foregroundStyle(.secondary)
             }
             CommitGraphList(commits: projectCommits, path: project.path, showsOneRef: true) { showGit(of: project, commit: $0) }
-            if !projectCommits.isEmpty { ShowAllButton { showGit(of: project, commit: nil) } }
         }
         .card()
     }

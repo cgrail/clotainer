@@ -22,7 +22,7 @@ struct TartMissingNotice: View {
 
         var body: some View {
             Button("Install with Homebrew") { model.runInWorkspaceTerminal(TartVM.installCommand, name: "Install Tart") }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.filled)
                 .help("Run the install in the terminal of the workspace")
             Link("Tart Website", destination: TartVM.website)
             Button("Check Again", systemImage: "arrow.clockwise") { Task { await model.checkToolsAgain() } }

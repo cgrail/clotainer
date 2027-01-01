@@ -35,6 +35,7 @@ struct PrerequisitesView: View {
                     Spacer()
                     Button("Continue") { model.showsPrerequisites = false }
                         .keyboardShortcut(.defaultAction)
+                        .buttonStyle(.filled)
                         .disabled(installing != nil)
                 }
                 if let installing {

@@ -217,6 +217,7 @@ struct NewWorktreeView: View {
                 .disabled(isWorking)
             Button("Create") { create() }
                 .keyboardShortcut(.defaultAction)
+                .buttonStyle(.filled)
                 .disabled(project == nil || branchForFolder.isEmpty || nameError != nil || isWorking)
         }
         .controlSize(.large)

@@ -59,6 +59,7 @@ struct NewGroupView: View {
                         Spacer()
                         Button(isNew ? "Create" : "Save") { model.saveGroup(group, name: name, paths: paths) }
                             .keyboardShortcut(.defaultAction)
+                            .buttonStyle(.filled)
                             .disabled(name.isEmpty || nameError != nil || paths.isEmpty)
                     }
                 }

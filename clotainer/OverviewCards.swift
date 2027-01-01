@@ -52,7 +52,7 @@ struct CardHeader<Trailing: View>: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: systemImage).foregroundStyle(.secondary)
-            Text(title).font(.title3.weight(.medium))
+            Text(title).font(.title3.weight(.medium)).lineLimit(1)
             if count > 0 {
                 Text("\(count)").font(.callout.weight(.medium).monospacedDigit())
                     .padding(.horizontal, 6).padding(.vertical, 2)
@@ -64,35 +64,16 @@ struct CardHeader<Trailing: View>: View {
     }
 }
 
-/// A button with a chevron, for example "Show All >".
+/// A button with an arrow at the right of a card title, for example "Show All →".
 struct ShowAllButton: View {
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 4) { Text("Show All"); Image(systemName: "chevron.right").imageScale(.small) }
+            HStack(spacing: 4) { Text("Show All"); Image(systemName: "arrow.right") }
         }
         .buttonStyle(.cardAction)
     }
-}
-
-/// A button in a card that stays in the app: plain text that lights up under the pointer. A link that opens the browser is blue.
-struct CardActionStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .fontWeight(.medium)
-            .opacity(configuration.isPressed || !isEnabled ? 0.5 : 1)
-            .padding(.horizontal, 6).padding(.vertical, 4)
-            .hoverFill()
-            // The text, not the fill, aligns with the other content of the card.
-            .padding(.horizontal, -6).padding(.vertical, -4)
-    }
-}
-
-extension ButtonStyle where Self == CardActionStyle {
-    static var cardAction: CardActionStyle { CardActionStyle() }
 }
 
 /// The icon at the start of a page header: a white symbol on a tile in the accent color.
@@ -138,6 +119,7 @@ struct RemoteLine: View {
             Link(remote.url.absoluteString.replacing("https://", with: ""), destination: remote.url)
                 .lineLimit(1)
                 .truncationMode(.middle)
+                .buttonStyle(.link)
                 .help("Open the repository in the browser")
         }
     }
@@ -168,7 +150,7 @@ struct HistoryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            CardHeader("Git history", systemImage: "clock.arrow.circlepath") { EmptyView() }
+            CardHeader("Git history", systemImage: "clock.arrow.circlepath") { ShowAllButton(action: showAll) }
             if let message {
                 Text(message).foregroundStyle(.secondary)
             }
@@ -179,7 +161,6 @@ struct HistoryCard: View {
                     CommitGraphList(commits: shown, path: path, open: open)
                 }
             }
-            ShowAllButton(action: showAll)
         }
         .card()
     }

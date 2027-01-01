@@ -95,7 +95,7 @@ struct FilteredList<Item, ID: Hashable, Row: View>: View {
                 isLoadingMore = false
             }
         }
-        .buttonStyle(.link)
+        .buttonStyle(.cardAction)
         .disabled(isLoadingMore)
         .padding(12)
     }

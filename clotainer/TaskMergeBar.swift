@@ -22,7 +22,7 @@ struct TaskMergeBar: View {
                     let ids = ready.map(\.id)
                     if selected.count == ready.count { model.tasks.selected.subtract(ids) } else { model.tasks.selected.formUnion(ids) }
                 }
-                .buttonStyle(.link)
+                .buttonStyle(.cardAction)
                 Text("\(selected.count) of \(ready.count) selected").foregroundStyle(.secondary).monospacedDigit()
                 Spacer()
                 if isMerging { ProgressView().controlSize(.small) }
@@ -32,7 +32,7 @@ struct TaskMergeBar: View {
                 Button(TaskMerge.title(count: selected.count, branch: branch, pushes: pushes), systemImage: "arrow.triangle.merge") {
                     Task { await model.merge(selected, into: project.mainCheckout, pushes: pushes) }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.filled)
                 .disabled(selected.isEmpty)
                 .help(Self.help)
             }

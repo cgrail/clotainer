@@ -22,7 +22,7 @@ struct ContainerToolMissingNotice: View {
 
         var body: some View {
             Link("Download the Container Tool", destination: ContainerManager.downloadURL)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.filled)
             Button("Check Again", systemImage: "arrow.clockwise") { Task { await model.checkToolsAgain() } }
             Button("Ask Claude…") { model.askClaude(problem: "Apple's container tool is not installed, so a container cannot start.") }
         }

@@ -21,7 +21,7 @@ struct SandboxSettings: View {
                 Text(runtime == .vm ? "VM Settings" : "Container Settings").font(.headline)
                 Spacer()
                 Button(isEditing ? "Done" : "Edit") { withAnimation(.snappy) { isEditing.toggle() } }
-                    .buttonStyle(.link)
+                    .buttonStyle(.cardAction)
                     .help(isEditing ? "Show only the values" : "Change the settings")
             }
             if runtime == .container {

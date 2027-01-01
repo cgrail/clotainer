@@ -70,7 +70,7 @@ After the merge, the task shows **Merged into main**. Its worktree stays. You ca
 
 The graph shows a line for each task that is not merged. Each line leaves the main branch and has a point for each commit, up to 8 points.
 A dashed point shows changes that are not committed. The sign at the end is the state of the task.
-Click a line to select its task for a merge. **Graph** at the top right of the card hides the graph.
+Click a line to select its task for a merge. **Hide Graph** at the top right of the card hides the graph, and **Show Graph** shows it again.
 
 ## Remove a task
 

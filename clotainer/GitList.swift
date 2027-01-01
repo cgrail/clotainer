@@ -25,7 +25,7 @@ struct GitList<Item: Identifiable, Row: View>: View where Item.ID == String {
                 LazyVStack(spacing: 0) {
                     ForEach(items) { item in row(item).id(item.id) }
                     if let loadMore {
-                        Button("Load More", action: loadMore).buttonStyle(.link).padding(16)
+                        Button("Load More", action: loadMore).buttonStyle(.cardAction).padding(16)
                     }
                 }
             }

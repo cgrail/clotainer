@@ -13,8 +13,8 @@ struct TasksCard: View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Tasks", systemImage: "checklist", count: tasks.count) {
                 if !tasks.isEmpty {
-                    Toggle("Graph", systemImage: "arrow.triangle.branch", isOn: $showsGraph)
-                        .toggleStyle(.button)
+                    Button(showsGraph ? "Hide Graph" : "Show Graph") { showsGraph.toggle() }
+                        .buttonStyle(.cardAction)
                         .help(showsGraph ? "Hide the graph of the branches" : "Show the branches of the tasks as a graph")
                 }
             }

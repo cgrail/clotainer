@@ -27,7 +27,7 @@ struct MacFirewallNotice: View {
             Button("Allow in the Terminal") {
                 model.runInWorkspaceTerminal(MacFirewall.allowCommand(appPath: Bundle.main.bundlePath), name: "Firewall")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.filled)
             .help("Turn off Block all incoming connections and allow clotainer. The terminal asks for your password.")
             Link("Firewall Settings", destination: MacFirewall.settingsURL)
             Button("Turn Off the VM Firewall") { model.setVMFirewall(false, projectPath: projectPath) }
