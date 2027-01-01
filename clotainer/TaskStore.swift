@@ -1,0 +1,46 @@
+import Foundation
+import Observation
+import WorkspaceCore
+
+/// The task that the user types now. It stays when the user looks at another page.
+struct TaskDraft {
+    var text = ""
+    /// The names of the photos in `ProjectTask.photoFolder`.
+    var photos: [String] = []
+    var wantsScreenshots = false
+    /// Why a photo was not added.
+    var message: String?
+
+    var canStart: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+}
+
+/// The tasks of all projects and what Claude Code does with them. `AppModel+Tasks.swift` starts them.
+@MainActor
+@Observable
+final class TaskStore {
+    var list = ProjectTask.load() {
+        didSet { try? ProjectTask.save(list) }
+    }
+    /// The draft of each project, by project path.
+    var drafts: [String: TaskDraft] = [:]
+    /// The last read of the files of each task. See `AppModel.readTaskProgress`.
+    var progress: [UUID: TaskProgress] = [:]
+    /// The tasks whose worktree or sandbox starts now.
+    var starting: Set<UUID> = []
+    /// The terminal pane of Claude Code of each task, by task ID.
+    @ObservationIgnored var panes: [UUID: String] = [:]
+    /// The last start of a worktree. The next one waits for it, so that two tasks do not get the same branch.
+    @ObservationIgnored var lastStart: Task<Void, Never>?
+
+    init() { ProjectTask.deleteUnusedPhotos(tasks: list) }
+
+    func progress(of task: ProjectTask) -> TaskProgress {
+        if starting.contains(task.id) { return TaskProgress(.starting) }
+        if let error = task.error { return TaskProgress(.failed(error)) }
+        return progress[task.id] ?? TaskProgress(.stopped)
+    }
+
+    func update(_ id: UUID, _ change: (inout ProjectTask) -> Void) {
+        if let index = list.firstIndex(where: { $0.id == id }) { change(&list[index]) }
+    }
+}

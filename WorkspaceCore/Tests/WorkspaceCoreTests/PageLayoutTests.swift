@@ -39,7 +39,7 @@ final class PageLayoutTests: XCTestCase {
 
     func testNarrowCardsShareARow() {
         XCTAssertEqual(PageLayout.rows(PageSection.overviewCards.items),
-                       [[.history, .changedFiles], [.commands], [.sandbox], [.container, .network], [.branches], [.pullRequests]])
+                       [[.tasks], [.history, .changedFiles], [.commands], [.sandbox], [.container, .network], [.branches], [.pullRequests]])
         XCTAssertEqual(PageLayout.rows([.history, .commands, .changedFiles, .network, .container]),
                        [[.history], [.commands], [.changedFiles, .network], [.container]])
         XCTAssertTrue(PageLayout.hasFixedWidth(.network, in: [.network, .container]))

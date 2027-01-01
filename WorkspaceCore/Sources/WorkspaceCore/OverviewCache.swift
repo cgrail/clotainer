@@ -16,13 +16,14 @@ public struct OverviewContent: Codable, Equatable, Sendable {
     public init() {}
 
     /// The cards of **Overview** that apply to the folder. **Changed files** shows only when it has files.
-    /// `isOnlyFolder`: the page also has the cards of the project.
-    public func availableCards(usesContainer: Bool, isOnlyFolder: Bool) -> [PageItem] {
+    /// `isOnlyFolder`: the page also has the cards of the project. **Tasks** stays on the main checkout when the first task adds a worktree.
+    public func availableCards(usesContainer: Bool, isOnlyFolder: Bool, isMainCheckout: Bool) -> [PageItem] {
         PageSection.overviewCards.items.filter { item in
             switch item {
             case .changedFiles: !files.isEmpty
             // On the Mac, the app sees no network of the folder: the firewall is in the container.
             case .network: usesContainer
+            case .tasks: isMainCheckout
             case .branches, .pullRequests: isOnlyFolder
             default: true
             }

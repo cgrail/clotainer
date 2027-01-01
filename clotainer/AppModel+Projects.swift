@@ -59,9 +59,11 @@ extension AppModel {
         updateSnapshot()
     }
 
-    /// `runtime` is where the new worktree runs. `nil` uses the runtime of the project.
-    func createWorktree(project: Project, branch: String, createBranch: Bool, baseRef: String?, runtime: FolderRuntime? = nil) async throws {
-        guard let snapshot else { return }
+    /// `runtime` is where the new worktree runs. `nil` uses the runtime of the project. Without `selects`, the page stays.
+    @discardableResult
+    func createWorktree(project: Project, branch: String, createBranch: Bool, baseRef: String?, runtime: FolderRuntime? = nil,
+                        selects: Bool = true) async throws -> EditorTarget? {
+        guard let snapshot else { return nil }
         let plan = try WorktreePlanner.plan(project: project, rootPath: snapshot.rootPath, branch: branch,
                                             createBranch: createBranch, baseRef: baseRef,
                                             folderExists: { FileManager.default.fileExists(atPath: $0) })
@@ -69,10 +71,12 @@ extension AppModel {
         try await runner.runChecked("git", plan.gitArguments)
         await refresh()
         // Before the selection, which starts the editor of the worktree.
-        if let target = self.snapshot?.target(withPath: plan.path) {
+        let target = self.snapshot?.target(withPath: plan.path)
+        if let target {
             settings.setRuntime(runtime ?? settings.runtime(projectPath: project.path), for: target)
         }
-        selectedPath = plan.path
+        if selects { selectedPath = plan.path }
+        return target
     }
 
     /// Fetches pull request `number` into the branch `pr-<number>` and opens it in a new worktree.
@@ -93,6 +97,7 @@ extension AppModel {
         await stopEditor(for: target)
         do {
             try await runner.runChecked("git", WorktreePlanner.removeArguments(for: target, force: force))
+            tasks.list.removeAll { $0.worktreePath == target.path }
             await deleteRemovedSandbox(of: target, after: start)
         } catch {
             errorMessage = error.localizedDescription
@@ -131,7 +136,10 @@ extension AppModel {
             errorMessage = error.localizedDescription
         }
         // The refresh below then deletes the deploy keys of the project.
-        if trashed.contains(project.mainCheckout) { settings.deployKeyRepositories[project.path] = nil }
+        if trashed.contains(project.mainCheckout) {
+            settings.deployKeyRepositories[project.path] = nil
+            tasks.list.removeAll { $0.projectPath == project.path }
+        }
         deletions[project.path] = "Deleting containers and VMs…"
         do {
             try await containers.deleteSandboxes(of: trashed)

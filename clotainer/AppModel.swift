@@ -78,6 +78,7 @@ final class AppModel {
     let localEditor = LocalEditorServer()
     let macSandboxes = MacSandboxServers()
     let terminals = TerminalStore()
+    let tasks = TaskStore()
     /// One address for all editors, so that they share the VS Code settings and layout.
     let proxy = EditorProxy()
     /// All editors use one token: the editor keeps it in a cookie of the shared address.
@@ -113,7 +114,7 @@ final class AppModel {
     var overviews = OverviewCache.load() {
         didSet { try? overviews.save() }
     }
-    @ObservationIgnored private var idle = IdleTracker()
+    @ObservationIgnored var idle = IdleTracker()
     /// The start of each editor, by path. A stop cancels it.
     @ObservationIgnored var starts: [String: Task<Void, Never>] = [:]
     /// The last stop or delete of each editor, by path. The next start waits for it, because it uses the same container name.

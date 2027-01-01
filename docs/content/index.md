@@ -48,6 +48,7 @@ To open this documentation from the app, select **Help > clotainer Help** (⌘?)
 - [Workspace and overview](overview.md): the workspace folder, the first start, and **Overview**, **Git** and **GitHub**.
 - [Projects and worktrees](projects.md): **Home**, the sidebar and new worktrees.
 - [Clone projects](clone.md): from GitHub or from another git host.
+- [Tasks](tasks.md): Claude Code works on each task in its own worktree.
 - [VS Code and the terminal](editor.md): the terminal, its tabs and the settings of the editor.
 - [Sandboxes: Mac, containers and VMs](sandbox.md): where your code runs, and what it can reach.
 - [Claude](claude.md): the chat, the sign-in and your Claude Code setup.

@@ -6,7 +6,7 @@ public enum PageItem: String, CaseIterable, Sendable {
     // Home
     case refresh, liveMap, gitHubProjects, cloneAddress, projects, recentChanges, diskSpace
     // The cards of Overview
-    case history, changedFiles, commands, sandbox, container, network, branches, pullRequests
+    case tasks, history, changedFiles, commands, sandbox, container, network, branches, pullRequests
     // The header of Overview
     case updateAutomatically, fetch, push, mainBranch, folderSizes, openOnMac
     case newBranch, checkOutBranch, checkOutPullRequest
@@ -20,6 +20,7 @@ public enum PageItem: String, CaseIterable, Sendable {
         case .projects: return "Projects"
         case .recentChanges: return "Recent Branches and Pull Requests"
         case .diskSpace: return "Disk Space"
+        case .tasks: return "Tasks"
         case .history: return "Git History"
         case .changedFiles: return "Changed Files"
         case .commands: return "Commands"
@@ -55,7 +56,7 @@ public enum PageSection: CaseIterable, Sendable {
     public var items: [PageItem] {
         switch self {
         case .homeCards: return [.gitHubProjects, .cloneAddress, .projects, .liveMap, .recentChanges, .diskSpace]
-        case .overviewCards: return [.history, .changedFiles, .commands, .sandbox, .container, .network, .branches, .pullRequests]
+        case .overviewCards: return [.tasks, .history, .changedFiles, .commands, .sandbox, .container, .network, .branches, .pullRequests]
         case .overviewButtons: return [.fetch, .push, .mainBranch, .folderSizes, .openOnMac]
         case .worktreeButtons: return [.newBranch, .checkOutBranch, .checkOutPullRequest]
         }

@@ -105,6 +105,15 @@ final class TerminalStore {
         tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target, command: (command, shell)))
     }
 
+    /// Opens a tab with the sandbox shell of `target` and runs `command` in it. The user can look at another page,
+    /// so the terminal does not take the keyboard. Returns the ID of the pane.
+    func start(_ command: String, for target: EditorTarget) -> String {
+        let pane = pane(.sandbox(runtime(target), macShells: macShells), for: target, input: command + "\n")
+        pane.view.focusWhenAttached = false
+        tabs[target.path, default: TerminalTabs()].add(pane)
+        return pane.id
+    }
+
     /// Opens a shell in the selected tab next to the shell with the keyboard: to the right, or with `down` below it.
     /// Without `profile`, a shell of the same kind as the shell with the keyboard, else of `defaultProfile`.
     func split(_ profile: TerminalProfile? = nil, down: Bool, for target: EditorTarget, default defaultProfile: TerminalProfile) {

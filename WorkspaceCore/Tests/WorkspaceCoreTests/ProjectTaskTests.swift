@@ -1,0 +1,146 @@
+import XCTest
+@testable import WorkspaceCore
+
+final class ProjectTaskTests: XCTestCase {
+    private var root: URL!
+    private var worktree: String { root.appendingPathComponent("worktree").path }
+    private var photos: URL { root.appendingPathComponent("photos") }
+
+    override func setUpWithError() throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(atPath: worktree, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: photos, withIntermediateDirectories: true)
+    }
+
+    override func tearDown() { try? FileManager.default.removeItem(at: root) }
+
+    func testTheBranchComesFromTheTaskAndIsNew() {
+        let branch = { (text: String, taken: [String]) in ProjectTask.branch(for: text, taken: taken) { $0 == "fix-it-2" } }
+        XCTAssertEqual(branch("Add a login page!\nWith Google and with GitHub", []), "add-a-login-page-with-google")
+        XCTAssertEqual(branch("Größe ändern", []), "grosse-andern")
+        XCTAssertEqual(branch("🎉", ["task"]), "task-2")
+        XCTAssertEqual(branch("Fix it", ["Fix-It"]), "fix-it-3")
+        XCTAssertEqual(branch("Login", ["login/google"]), "login-2")
+        XCTAssertEqual(branch(String(repeating: "a", count: 60), []), "task")
+    }
+
+    func testTheWorktreeGetsTheTaskAndGitDoesNotSeeIt() throws {
+        try Data("jpeg".utf8).write(to: photos.appendingPathComponent("x.jpg"))
+        let task = ProjectTask(projectPath: "/ws/app", text: "Use this color", photos: ["x.jpg"], wantsScreenshots: true)
+        _ = try sh("git init -q")
+        try task.prepare(worktree: worktree, photoFolder: photos)
+        let text = try XCTUnwrap(ProjectFile.read(worktree + "/.clotainer/task.md"))
+        XCTAssertTrue(text.contains("Use this color") && text.contains(".clotainer/photos/1.jpg") && text.contains(".clotainer/screenshots/"))
+        XCTAssertEqual(ProjectFile.read(worktree + "/.clotainer/photos/1.jpg"), "jpeg")
+        XCTAssertEqual(try sh("git status --porcelain"), "")
+        XCTAssertEqual(try shellWords(ProjectTask.command), ["claude", "--settings", ".clotainer/settings.json", "Do the task in .clotainer/task.md"])
+    }
+
+    func testAStartAgainRefusesFilesThatASandboxChanged() throws {
+        let task = ProjectTask(projectPath: "/ws/app", text: "Fix it")
+        try task.prepare(worktree: worktree, photoFolder: photos)
+        XCTAssertNoThrow(try task.prepare(worktree: worktree, photoFolder: photos))
+        try write("{}", to: "settings.json")
+        XCTAssertThrowsError(try task.prepare(worktree: worktree, photoFolder: photos)) { XCTAssertEqual($0 as? ProjectTaskError, .otherFiles) }
+    }
+
+    func testTheAppDoesNotWriteThroughALinkOfTheProject() throws {
+        try FileManager.default.createSymbolicLink(atPath: worktree + "/.clotainer", withDestinationPath: photos.path)
+        XCTAssertThrowsError(try ProjectTask(projectPath: "/ws/app", text: "Fix it").prepare(worktree: worktree, photoFolder: photos))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: photos.path), [])
+    }
+
+    func testAFailedPrepareLeavesNoFiles() {
+        let task = ProjectTask(projectPath: "/ws/app", text: "Fix it", photos: ["gone.jpg"])
+        XCTAssertThrowsError(try task.prepare(worktree: worktree, photoFolder: photos))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: worktree + "/.clotainer"))
+    }
+
+    func testTheHooksReportWhatClaudeDoes() throws {
+        try ProjectTask(projectPath: "/ws/app", text: "Fix it").prepare(worktree: worktree, photoFolder: photos)
+        XCTAssertEqual(read().state, .starting)
+        for (event, state) in [("UserPromptSubmit", .working), ("PreToolUse", .question), ("PostToolUse", .working),
+                               ("Notification", .question), ("Stop", .question)] as [(String, TaskProgress.State)] {
+            try runHook(event)
+            XCTAssertEqual(read().state, state, event)
+            XCTAssertTrue(read().isActive)
+        }
+        XCTAssertEqual(read(isOpen: false).state, .stopped)
+        try runHook("PostToolUse")
+        XCTAssertEqual(read(isOpen: false).state, .stopped, "the app was closed during the work")
+    }
+
+    func testTheReportSaysIfTheTaskIsReady() throws {
+        try ProjectTask(projectPath: "/ws/app", text: "Fix it").prepare(worktree: worktree, photoFolder: photos)
+        try runHook("Stop")
+        try write(#"{"status":"ready","summary":"Done","build":"ok","tests":"ok","coverage":91.5}"#, to: "report.json")
+        try FileManager.default.createDirectory(atPath: worktree + "/.clotainer/screenshots", withIntermediateDirectories: true)
+        try write("png", to: "screenshots/a.png")
+        try write("text", to: "screenshots/b.txt")
+        try FileManager.default.createSymbolicLink(atPath: worktree + "/.clotainer/screenshots/c.png", withDestinationPath: "/etc/hosts")
+        let ready = read(isOpen: false)
+        XCTAssertEqual(ready.state, .ready)
+        XCTAssertFalse(ready.isActive)
+        XCTAssertEqual(ready.detail, "Done")
+        XCTAssertEqual([ready.buildSucceeded, ready.testsSucceeded], [true, true])
+        XCTAssertEqual(ready.coverage, 91.5)
+        XCTAssertEqual(ready.screenshots, [worktree + "/.clotainer/screenshots/a.png"])
+
+        try write(#"{"status":"ready","tests":"failed"}"#, to: "report.json")
+        XCTAssertEqual(read().state, .question, "a task with failed tests is not ready")
+        try write(#"{"status":"question","summary":"Which color?"}"#, to: "report.json")
+        XCTAssertEqual(read().detail, "Which color?")
+    }
+
+    func testEachStateHasAText() {
+        XCTAssertEqual(TaskProgress.read(worktree: "/gone", isOpen: true).detail, "The worktree is gone.")
+        let states: [TaskProgress.State] = [.starting, .working, .question, .ready, .stopped]
+        XCTAssertEqual(Set(states.map { TaskProgress($0).detail }).count, states.count)
+        let errors: [ProjectTaskError] = [.otherFiles, .noWorktree, .sandboxStopped]
+        XCTAssertEqual(Set(errors.map(\.localizedDescription)).count, errors.count)
+    }
+
+    func testTheTasksStayAfterARestartAndUnusedPhotosGo() async throws {
+        let runner = FakeRunner()
+        let name = try await ProjectTask.addPhoto(URL(fileURLWithPath: "/tmp/a.heic"), to: photos, runner: runner)
+        XCTAssertEqual(runner.calls, [["sips", "-s", "format", "jpeg", "-Z", "2000", "/tmp/a.heic", "--out", photos.path + "/" + name]])
+        for photo in [name, "old.jpg"] { try Data().write(to: photos.appendingPathComponent(photo)) }
+
+        var task = ProjectTask(projectPath: "/ws/app", text: "Fix it", photos: [name], wantsScreenshots: true)
+        task.worktreePath = worktree
+        let url = root.appendingPathComponent("data/tasks.json")
+        XCTAssertEqual(ProjectTask.load(from: url), [])
+        try ProjectTask.save([task], to: url)
+        XCTAssertEqual(ProjectTask.load(from: url), [task])
+        ProjectTask.deleteUnusedPhotos(tasks: [task], folder: photos)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: photos.path), [name])
+    }
+
+    // MARK: Helpers
+
+    private func read(isOpen: Bool = true) -> TaskProgress { TaskProgress.read(worktree: worktree, isOpen: isOpen) }
+
+    private func write(_ text: String, to name: String) throws {
+        try text.write(toFile: worktree + "/.clotainer/" + name, atomically: true, encoding: .utf8)
+    }
+
+    /// Runs the command of a hook like Claude Code.
+    private func runHook(_ event: String) throws {
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(ProjectTask.settings.utf8)) as? [String: [String: [[String: Any]]]])
+        let hooks = try XCTUnwrap(json["hooks"]?[event]?.first?["hooks"] as? [[String: String]])
+        _ = try sh(XCTUnwrap(hooks.first?["command"]))
+    }
+
+    private func sh(_ script: String) throws -> String {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = ["-c", script]
+        process.currentDirectoryURL = URL(fileURLWithPath: worktree)
+        process.environment = ["CLAUDE_PROJECT_DIR": worktree, "PATH": HostSearchPath.value]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        try process.run()
+        process.waitUntilExit()
+        return String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    }
+}

@@ -47,12 +47,14 @@ struct OverviewView: View {
     }
 
     private var availableCards: [PageItem] {
-        content.availableCards(usesContainer: model.settings.usesContainer(target), isOnlyFolder: mergedProject != nil)
+        content.availableCards(usesContainer: model.settings.usesContainer(target), isOnlyFolder: mergedProject != nil,
+                               isMainCheckout: target.kind == .mainCheckout)
     }
 
     @ViewBuilder
     private func card(_ item: PageItem) -> some View {
         switch item {
+        case .tasks: if let project { TasksCard(project: project) }
         case .history:
             HistoryCard(path: target.path, branch: target.branch, commits: content.commits, message: historyMessage, open: { hash in
                 model.terminals.showGit(path: target.path, commit: hash)
