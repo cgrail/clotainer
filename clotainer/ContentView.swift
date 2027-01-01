@@ -176,6 +176,8 @@ struct EditorArea: View {
                 .id(path)
         } else if let path = model.shownFolderSizesPath {
             FolderSizesView(path: path).id(path)
+        } else if let screenshots = model.shownScreenshots {
+            ScreenshotView(preview: screenshots)
         } else if model.settings.workspaceRootPath == nil {
             ContentUnavailableView {
                 Label("No Workspace", systemImage: "folder")

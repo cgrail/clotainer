@@ -61,12 +61,12 @@ struct TaskRow: View {
         }
         if !progress.screenshots.isEmpty {
             HStack(spacing: 8) {
-                ForEach(progress.screenshots, id: \.self) { path in
-                    let file = URL(fileURLWithPath: path)
-                    Button { NSWorkspace.shared.activateFileViewerSelecting([file]) } label: { Thumbnail(file: file) }
+                let files = progress.screenshots.map { URL(fileURLWithPath: $0) }
+                ForEach(Array(files.enumerated()), id: \.element) { index, file in
+                    Button { model.tasks.screenshots = ScreenshotPreview(files: files, index: index) } label: { Thumbnail(file: file) }
                         .buttonStyle(.plain)
-                        .help("Show \(file.lastPathComponent) in the Finder")
-                        .accessibilityLabel("Show \(file.lastPathComponent) in the Finder")
+                        .help("Show \(file.lastPathComponent)")
+                        .accessibilityLabel("Show \(file.lastPathComponent)")
                 }
             }
             .padding(.leading, 36)

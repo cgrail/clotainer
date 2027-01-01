@@ -29,7 +29,7 @@ Each task in a container or a VM needs its own memory, see [Sandboxes](sandbox.m
 - A warning sign: the start failed. The line under the task says why.
 
 A ready task shows **Build OK**, **Tests OK** and the test coverage, if the project has them. Claude Code reports these results. The app does not run the build or the tests again.
-Under the task are the screenshots, if Claude could make them. Click one to show it in the Finder. A container has no browser of its own, so Claude often cannot make screenshots there.
+Under the task are the screenshots, if Claude could make them. Click one to see it large in the window. The arrows, also ← and → on the keyboard, show the other screenshots, and the button next to the path shows the file in the Finder. **Back** (⌘[) returns. A container has no browser of its own, so Claude often cannot make screenshots there.
 
 ## See the conversation
 

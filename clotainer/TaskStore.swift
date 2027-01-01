@@ -24,6 +24,12 @@ struct TaskDraft {
     }
 }
 
+/// The screenshots of a task in the sub view that shows one of them large.
+struct ScreenshotPreview: Equatable {
+    let files: [URL]
+    var index: Int
+}
+
 /// The tasks of all projects and what Claude Code does with them. `AppModel+Tasks.swift` starts them.
 @MainActor
 @Observable
@@ -41,6 +47,8 @@ final class TaskStore {
     var branches: [UUID: TaskBranch] = [:]
     /// The tasks that the user selected for a merge.
     var selected: Set<UUID> = []
+    /// The screenshots that show in place of the page. See `AppModel.shownScreenshots`.
+    var screenshots: ScreenshotPreview?
     /// The projects with a merge that runs now, by path.
     var merging: Set<String> = []
     /// The tasks whose worktree or sandbox starts now.

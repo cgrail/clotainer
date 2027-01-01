@@ -2,6 +2,7 @@
 
 ## 0.15.0
 
+- Click a screenshot in **Tasks** to see it large in the window, with arrows for the other screenshots of the task.
 - Click the title of a card on **Home**, on **Overview** or on the page of a project to collapse the card to its title. Click it again to show all of it.
 - **Network** in **Overview** shows only when the firewall is on, with **Limited** in **Network Access**.
 - The buttons have one flat look: light gray, and dark for the main action of a page, like **Push**, **Create** and **Commit**. **Show All** has an arrow and is at the top right of its card.
