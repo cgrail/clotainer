@@ -22,13 +22,29 @@ Each task in a container or a VM needs its own memory, see [Sandboxes](sandbox.m
 
 ## See the state of a task
 
-- A wheel: the sandbox starts, or Claude Code works.
-- A question mark: Claude Code waits for you. The line under the task shows the question, if Claude wrote one.
+- A wheel: the sandbox starts, Claude Code works, or the app runs the unit tests.
+- A question mark: Claude Code waits for you, or the unit tests failed. The line under the task shows the question, if Claude wrote one.
 - A check mark: the task is ready. The line under the task says what Claude did.
 - A pause sign: Claude Code does not run, for example after a restart of the app.
 - A warning sign: the start failed. The line under the task says why.
 
-A ready task shows **Build OK**, **Tests OK** and the test coverage, if the project has them. Claude Code reports these results. The app does not run the build or the tests again.
+A ready task shows **Build OK**, **Tests OK** and the test coverage, if the project has them.
+
+- Claude Code reports the result of the build.
+- The app runs the unit tests itself, in the sandbox of the worktree, each time Claude Code says that the task is ready. The result is the exit code of the tests, and not a text of Claude. The output is in `.clotainer/tests.log` of the worktree.
+- The app reads the coverage from the file of the test tool. It is the line coverage of all files in that file.
+
+| Project | Command | Coverage |
+| --- | --- | --- |
+| Node.js with a `test` script | `npm run test`, or with pnpm, Yarn or Bun | With Jest, with Vitest and its coverage package, or if the script writes `coverage/lcov.info` |
+| Swift package | `swift test` | Yes |
+| Python | `pytest`, or `manage.py test` of Django | With `pytest` and `pytest-cov` |
+| Maven or Gradle | `mvn test` or `gradle test`, or the wrapper of the project | No |
+| `Makefile` with a `test` target | `make test` | No |
+
+The app looks in the folder of the worktree first. If it finds no tests there, it looks in the direct subfolders, and then for the `Makefile`.
+For another project, like an Xcode project, the task shows no test result. If a test tool is not installed in the sandbox, the task shows no result too.
+
 Under the task are the screenshots, if Claude could make them. Click one to see it large in the window. The arrows, also ← and → on the keyboard, show the other screenshots, and the button next to the path shows the file in the Finder. **Back** (⌘[) returns. A container has no browser of its own, so Claude often cannot make screenshots there.
 
 ## See the conversation
@@ -80,5 +96,5 @@ The idle stop does not stop a sandbox while Claude Code works or waits for an an
 
 ## The files of a task
 
-The app and Claude Code keep the files of a task in the folder `.clotainer` of the worktree: the text, the photos and other attachments, the follow-ups, the report and the screenshots. Git ignores this folder.
+The app and Claude Code keep the files of a task in the folder `.clotainer` of the worktree: the text, the photos and other attachments, the follow-ups, the report, the results of the unit tests and the screenshots. Git ignores this folder.
 Claude Code does not push the branch. To look at the changes before a merge, open **Git** of the worktree.

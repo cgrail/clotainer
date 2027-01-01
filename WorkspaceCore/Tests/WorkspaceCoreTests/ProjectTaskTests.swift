@@ -73,7 +73,11 @@ final class ProjectTaskTests: XCTestCase {
     func testTheReportSaysIfTheTaskIsReady() throws {
         try ProjectTask(projectPath: "/ws/app", text: "Fix it").prepare(worktree: worktree, photoFolder: photos)
         try runHook("Stop")
-        try write(#"{"status":"ready","summary":"Done","build":"ok","tests":"ok","coverage":91.5}"#, to: "report.json")
+        try write(#"{"status":"ready","summary":"Done","build":"ok","tests":"failed","coverage":12}"#, to: "report.json")
+        XCTAssertNil(read().testsSucceeded, "Claude does not report the tests")
+        XCTAssertNil(read().coverage)
+        try write("0\n", to: "tests")
+        try write("91.5\n", to: "coverage.txt")
         try FileManager.default.createDirectory(atPath: worktree + "/.clotainer/screenshots", withIntermediateDirectories: true)
         try write("png", to: "screenshots/a.png")
         try write("text", to: "screenshots/b.txt")
@@ -86,8 +90,10 @@ final class ProjectTaskTests: XCTestCase {
         XCTAssertEqual(ready.coverage, 91.5)
         XCTAssertEqual(ready.screenshots, [worktree + "/.clotainer/screenshots/a.png"])
 
-        try write(#"{"status":"ready","tests":"failed"}"#, to: "report.json")
+        try write("1\n", to: "tests")
         XCTAssertEqual(read().state, .question, "a task with failed tests is not ready")
+        XCTAssertTrue(read().detail.contains("unit tests failed"))
+        try FileManager.default.removeItem(atPath: worktree + "/.clotainer/tests")
         try write(#"{"status":"question","summary":"Which color?"}"#, to: "report.json")
         XCTAssertEqual(read().detail, "Which color?")
     }
@@ -113,13 +119,11 @@ final class ProjectTaskTests: XCTestCase {
         let prompt = { (build: Bool, tests: Bool) in ProjectTask(projectPath: "/ws/app", text: "Fix it", wantsBuild: build, wantsTests: tests).prompt }
         XCTAssertTrue(prompt(true, false).contains("- Build the project.\n"))
         XCTAssertTrue(prompt(false, true).contains("- Run the unit tests"))
-        XCTAssertFalse(prompt(true, false).contains("unit tests"))
-        XCTAssertFalse(prompt(false, false).contains("- Build") || prompt(false, false).contains("unit tests"))
-        // `prepare` compares the text with the file of an older version, so it must stay the same.
+        XCTAssertFalse(prompt(true, false).contains("run its unit tests"))
+        XCTAssertFalse(prompt(false, false).contains("- Build") || prompt(false, false).contains("- Run the unit tests"))
         let old = try JSONDecoder().decode(ProjectTask.self, from: Data(
             #"{"id":"\#(UUID())","projectPath":"/ws/app","text":"Fix it","photos":[],"wantsScreenshots":false}"#.utf8))
         XCTAssertEqual(old.prompt, prompt(true, true))
-        XCTAssertTrue(old.prompt.contains("- Build the project and run its unit tests, if it has them. Measure the test coverage if the project has a tool for it.\n- Do not push."))
     }
 
     func testTheAgentSelectsTheModelInEachStart() throws {
@@ -189,7 +193,7 @@ final class ProjectTaskTests: XCTestCase {
 
     func testEachStateHasAText() {
         XCTAssertEqual(TaskProgress.read(worktree: "/gone", isOpen: true).detail, "The worktree is gone.")
-        let states: [TaskProgress.State] = [.starting, .working, .question, .ready, .stopped]
+        let states: [TaskProgress.State] = [.starting, .working, .testing, .question, .ready, .stopped]
         XCTAssertEqual(Set(states.map { TaskProgress($0).detail }).count, states.count)
         let errors: [ProjectTaskError] = [.otherFiles, .noWorktree, .sandboxStopped, .notAFile("a")]
         XCTAssertEqual(Set(errors.map(\.localizedDescription)).count, errors.count)
@@ -221,9 +225,9 @@ final class ProjectTaskTests: XCTestCase {
 
     /// Runs the command of a hook like Claude Code.
     private func runHook(_ event: String) throws {
-        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(ProjectTask.settings.utf8)) as? [String: [String: [[String: Any]]]])
-        let hooks = try XCTUnwrap(json["hooks"]?[event]?.first?["hooks"] as? [[String: String]])
-        _ = try sh(XCTUnwrap(hooks.first?["command"]))
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(ProjectTask(projectPath: "/ws/app", text: "Fix it").settings.utf8)) as? [String: [String: [[String: Any]]]])
+        let hooks = try XCTUnwrap(json["hooks"]?[event]?.first?["hooks"] as? [[String: Any]])
+        _ = try sh(XCTUnwrap(hooks.first?["command"] as? String))
     }
 
     private func sh(_ script: String) throws -> String {

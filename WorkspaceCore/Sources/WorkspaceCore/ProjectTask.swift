@@ -65,21 +65,24 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
     static let folderName = ".clotainer"
 
     /// Hooks of Claude Code that write into the file `state` what Claude does now. The option `--settings` adds them to the hooks of the user.
-    static let settings: String = {
+    var settings: String {
         let hook = { (state: String, matcher: String) -> [[String: Any]] in
-            [["matcher": matcher, "hooks": [["type": "command", "command": "echo \(state) > \"$CLAUDE_PROJECT_DIR/\(folderName)/state\""]]]]
+            [["matcher": matcher, "hooks": [["type": "command", "command": "echo \(state) > \"$CLAUDE_PROJECT_DIR/\(Self.folderName)/state\""]]]]
         }
+        // One hook for the tests and the state, because Claude Code runs the hooks of an event at the same time.
+        let tests: [[String: Any]] = [["matcher": "", "hooks": [["type": "command", "command": Self.testScript, "timeout": 3600,
+                                                                 "statusMessage": "clotainer runs the unit tests"]]]]
         let json: [String: Any] = ["hooks": [
             "UserPromptSubmit": hook("working", ""),
             "PreToolUse": hook("question", "AskUserQuestion|ExitPlanMode"),
             "PostToolUse": hook("working", ""),
             // Without the notification that comes when Claude is done and the user does not type.
             "Notification": hook("question", "permission_prompt|elicitation_dialog"),
-            "Stop": hook("stopped", ""),
+            "Stop": wantsTests ?? true ? tests : hook("stopped", ""),
             "SessionEnd": hook("stopped", "")]]
         let data = try! JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
         return String(decoding: data, as: UTF8.self) + "\n"
-    }()
+    }
 
     /// The text of `task.md`.
     var prompt: String {
@@ -103,21 +106,21 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
         }
         lines += ["- At the end of each turn, write `\(folder)/report.json`, also when you have a question. The app shows it to the user:", "",
                   "```json",
-                  #"{"status": "ready", "summary": "What you did, in one sentence", "build": "ok", "tests": "ok", "coverage": 91.5}"#,
+                  #"{"status": "ready", "summary": "What you did, in one sentence", "build": "ok"}"#,
                   "```", "",
                   "`status` is `ready` only when the task is done. Else it is `question`, and `summary` is your question. "
-                      + "`build` and `tests` are `ok` or `failed`. `coverage` is the line coverage in percent. "
-                      + "Leave out what the project does not have or what you did not run.", ""]
+                      + "`build` is `ok` or `failed`. Leave it out if the project has no build or you did not run it. "
+                      + "Do not write results of the unit tests or the test coverage: the app measures them.", ""]
         return lines.joined(separator: "\n")
     }
 
-    /// The line of `task.md` for the build and the tests. With both, it is the line of the older versions: `prepare` compares it.
+    /// The line of `task.md` for the build and the tests. The app runs the tests again, see `testScript`.
     private var checks: String? {
-        let coverage = " Measure the test coverage if the project has a tool for it."
+        let tests = " When you report `ready`, the app runs them again, so install the packages that they need. Its output is in `\(Self.folderName)/tests.log`."
         return switch (wantsBuild ?? true, wantsTests ?? true) {
-        case (true, true): "- Build the project and run its unit tests, if it has them." + coverage
+        case (true, true): "- Build the project and run its unit tests, if it has them." + tests
         case (true, false): "- Build the project."
-        case (false, true): "- Run the unit tests of the project, if it has them." + coverage
+        case (false, true): "- Run the unit tests of the project, if it has them." + tests
         case (false, false): nil
         }
     }
@@ -126,7 +129,7 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
     /// a sandbox can write them, and the worktree can run on the Mac now, where changed hooks must not run.
     public func prepare(worktree: String, photoFolder: URL = photoFolder) throws {
         let folder = URL(fileURLWithPath: worktree).appendingPathComponent(Self.folderName)
-        let files = ["settings.json": Self.settings, "task.md": prompt]
+        let files = ["settings.json": settings, "task.md": prompt]
         let fileManager = FileManager.default
         // Also true for a link, which a commit of the project can have.
         if (try? fileManager.attributesOfItem(atPath: folder.path)) != nil {

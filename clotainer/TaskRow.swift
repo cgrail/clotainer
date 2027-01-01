@@ -136,7 +136,7 @@ struct TaskStateIcon: View {
 
     var body: some View {
         switch state {
-        case .starting, .working: ProgressView().controlSize(.small).accessibilityLabel("Working")
+        case .starting, .working, .testing: ProgressView().controlSize(.small).accessibilityLabel("Working")
         case .question: symbol("questionmark.circle.fill", theme.warning, "Question")
         case .ready: symbol("checkmark.circle.fill", theme.success, "Ready")
         case .stopped: symbol("pause.circle", .secondary, "Stopped")

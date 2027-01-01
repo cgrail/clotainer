@@ -20,7 +20,7 @@ struct TaskComposer: View {
 
     private static let results = [
         Result(title: "Build", systemImage: "hammer", help: "Claude Code builds the project and reports the result", key: \.wantsBuild),
-        Result(title: "Unit Tests", systemImage: "checkmark.seal", help: "Claude Code runs the unit tests and reports the result and the coverage", key: \.wantsTests),
+        Result(title: "Unit Tests", systemImage: "checkmark.seal", help: "The app runs the unit tests when Claude Code is done, and measures the coverage", key: \.wantsTests),
         Result(title: "Screenshots", systemImage: "camera.viewfinder", help: "Claude Code makes screenshots of the result", key: \.wantsScreenshots)]
 
     private var draft: TaskDraft { model.tasks.drafts[project.path] ?? TaskDraft() }
