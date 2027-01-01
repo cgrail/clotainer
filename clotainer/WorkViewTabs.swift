@@ -12,7 +12,7 @@ struct WorkViewTabs: View {
     var waits: (WorkView) -> Bool = { _ in false }
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             ForEach(model.tabs, id: \.self) { view in
                 let isSelected = selection == view
                 Button { selection = view } label: {
@@ -26,14 +26,23 @@ struct WorkViewTabs: View {
                         if waits(view) { Text("●").foregroundStyle(.orange) }
                     }
                     .foregroundStyle(isSelected ? .primary : .secondary)
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .hoverFill(isSelected: isSelected)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background {
+                        if isSelected {
+                            // White in the light appearance, and a lighter gray in the dark one.
+                            RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color(nsColor: .controlColor))
+                                .shadow(color: .black.opacity(0.15), radius: 1, y: 0.5)
+                        }
+                    }
+                    .hoverFill()
                 }
                 .buttonStyle(.plain)
                 .help(view.shortcutNumber(in: model.tabs).map { "\(view.title) (⌘\($0))" } ?? view.title)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
+        .padding(2)
+        .background(.quaternary, in: .rect(cornerRadius: 8, style: .continuous))
         // The toolbar can give the tabs less width than they need, and then it cuts off a name.
         .fixedSize()
     }

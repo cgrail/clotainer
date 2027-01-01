@@ -5,6 +5,7 @@ import WorkspaceCore
 struct ContentView: View {
     @Environment(AppModel.self) private var model
     @State private var contentWidth: CGFloat = 0
+    @State private var columns = NavigationSplitViewVisibility.all
 
     private var windowTitle: (title: String, subtitle: String) {
         if model.showsWorkspaceTerminal { return ("Terminal", model.workspaceTerminalTarget.path) }
@@ -17,9 +18,17 @@ struct ContentView: View {
 
     var body: some View {
         @Bindable var model = model
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columns) {
             SidebarView(showsCloneProject: $model.showsCloneProject)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 400)
+                // The button of macOS is at the right edge of the sidebar. This one is next to the window buttons.
+                .toolbar(removing: .sidebarToggle)
+                .toolbar {
+                    if columns != .detailOnly {
+                        ToolbarItem { SidebarToggle(columns: $columns) }.sharedBackgroundVisibility(.hidden)
+                        ToolbarSpacer(.flexible)
+                    }
+                }
         } detail: {
             EditorArea(showsCloneProject: $model.showsCloneProject)
                 .safeAreaInset(edge: .top, spacing: 0) { NoticeBars() }
@@ -27,22 +36,23 @@ struct ContentView: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
         }
         .toolbar {
+            // The toolbar of a hidden sidebar does not show.
+            if columns == .detailOnly {
+                ToolbarItem(placement: .navigation) { SidebarToggle(columns: $columns) }.sharedBackgroundVisibility(.hidden)
+            }
             ToolbarItem(placement: .navigation) {
                 if model.showsSubView {
-                    Button { model.closeSubView() } label: {
-                        Label("Back", systemImage: "chevron.backward")
-                    }
+                    ToolbarIconButton(title: "Back", systemImage: "chevron.backward") { model.closeSubView() }
                     .keyboardShortcut("[", modifiers: .command)
                     .help("Go back to the page before")
                 } else if let path = model.selectedTarget?.path,
                    model.terminals.shownView(for: path, default: model.defaultView(for: path)) == .network {
-                    Button { model.terminals.leaveNetwork(path: path) } label: {
-                        Label("Back", systemImage: "chevron.backward")
-                    }
+                    ToolbarIconButton(title: "Back", systemImage: "chevron.backward") { model.terminals.leaveNetwork(path: path) }
                     .keyboardShortcut("[", modifiers: .command)
                     .help("Go back to the view before the network log")
                 }
             }
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .principal) {
                 if model.showsClaude {
                     Picker("Claude", selection: Binding(get: { model.settings.claudeMode }, set: { model.setClaudeMode($0) })) {
@@ -58,7 +68,7 @@ struct ContentView: View {
                                                     set: { model.terminals.pickedViews[selection] = $0 }), path: project.path)
                 }
             }
-            // The tabs are flat, without the glass of the toolbar.
+            // The tabs have their own background in place of the glass of the toolbar.
             .sharedBackgroundVisibility(.hidden)
             ToolbarItemGroup {
                 UpdateButton()
