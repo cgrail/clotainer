@@ -45,7 +45,7 @@ A ready task shows **Build OK**, **Tests OK** and the test coverage, if the proj
 The app looks in the folder of the worktree first. If it finds no tests there, it looks in the direct subfolders, and then for the `Makefile`.
 For another project, like an Xcode project, the task shows no test result. If a test tool is not installed in the sandbox, the task shows no result too.
 
-Under the task are the screenshots, if Claude could make them. Click one to see it large in the window. The arrows, also ← and → on the keyboard, show the other screenshots, and the button next to the path shows the file in the Finder. **Back** (⌘[) returns. A container has no browser of its own, so Claude often cannot make screenshots there.
+Under the task are the screenshots, if Claude could make them. Click one to see it large below them. ← and → show the other screenshots, and Esc closes it. To zoom, pinch, press + or −, or double-click: a long page then fills the width, and you can scroll it. A container has no browser of its own, so Claude often cannot make screenshots there.
 
 ## See the conversation
 

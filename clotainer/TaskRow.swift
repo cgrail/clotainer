@@ -9,6 +9,7 @@ struct TaskRow: View {
     let project: Project
     @AppStorage(TaskMergeBar.pushesKey) private var pushes = false
     @FocusState private var typesFollowUp: Bool
+    @State private var shownScreenshot: URL?
 
     var body: some View {
         let progress = model.tasks.progress(of: task)
@@ -60,14 +61,22 @@ struct TaskRow: View {
             Button("Start Again") { model.startTask(task, .again) }.disabled(progress.isActive)
         }
         if !progress.screenshots.isEmpty {
-            HStack(spacing: 8) {
-                let files = progress.screenshots.map { URL(fileURLWithPath: $0) }
-                ForEach(Array(files.enumerated()), id: \.element) { index, file in
-                    Button { model.tasks.screenshots = ScreenshotPreview(files: files, index: index) } label: { Thumbnail(file: file) }
+            let files = progress.screenshots.map { URL(fileURLWithPath: $0) }
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 8) {
+                    ForEach(files, id: \.self) { file in
+                        Button { shownScreenshot = shownScreenshot == file ? nil : file } label: {
+                            Thumbnail(file: file)
+                                .overlay {
+                                    if shownScreenshot == file { RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(.tint, lineWidth: 2) }
+                                }
+                        }
                         .buttonStyle(.plain)
                         .help("Show \(file.lastPathComponent)")
                         .accessibilityLabel("Show \(file.lastPathComponent)")
+                    }
                 }
+                ScreenshotViewer(files: files, shown: $shownScreenshot)
             }
             .padding(.leading, 36)
         }

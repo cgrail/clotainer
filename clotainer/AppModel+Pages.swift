@@ -29,13 +29,10 @@ extension AppModel {
         shownView == nil || shownView == .overview ? folderSizesPath : nil
     }
 
-    /// The screenshots of a task when they show on the overview of a folder or the page of a project.
-    var shownScreenshots: ScreenshotPreview? { shownView == .overview ? tasks.screenshots : nil }
-
     /// `true` while a sub view shows in place of the content, with **Back** at the top.
     var showsSubView: Bool {
         showsPrerequisites || newWorktreeRequest != nil || showsCloneProject || editedGroup != nil || settingsPage != nil
-            || shownNetworkAccessPath != nil || shownFolderSizesPath != nil || shownScreenshots != nil
+            || shownNetworkAccessPath != nil || shownFolderSizesPath != nil
     }
 
     /// **Back**: closes the sub view that shows. Its order is the order of the views in `EditorArea`.
@@ -46,8 +43,7 @@ extension AppModel {
         else if editedGroup != nil { editedGroup = nil }
         else if settingsPage != nil { settingsPage = nil }
         else if shownNetworkAccessPath != nil { networkAccessPath = nil }
-        else if shownFolderSizesPath != nil { folderSizesPath = nil }
-        else { tasks.screenshots = nil }
+        else { folderSizesPath = nil }
     }
 
     /// A new selection in the sidebar closes all sub views.
@@ -60,6 +56,5 @@ extension AppModel {
         settingsPage = nil
         networkAccessPath = nil
         folderSizesPath = nil
-        tasks.screenshots = nil
     }
 }
