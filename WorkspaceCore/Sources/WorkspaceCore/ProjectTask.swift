@@ -69,16 +69,17 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
         let hook = { (state: String, matcher: String) -> [[String: Any]] in
             [["matcher": matcher, "hooks": [["type": "command", "command": "echo \(state) > \"$CLAUDE_PROJECT_DIR/\(Self.folderName)/state\""]]]]
         }
-        // One hook for the tests and the state, because Claude Code runs the hooks of an event at the same time.
-        let tests: [[String: Any]] = [["matcher": "", "hooks": [["type": "command", "command": Self.testScript, "timeout": 3600,
-                                                                 "statusMessage": "clotainer runs the unit tests"]]]]
+        // One hook for the checks and the state, because Claude Code runs the hooks of an event at the same time.
+        let (build, tests) = (wantsBuild ?? true, wantsTests ?? true)
+        let checks: [[String: Any]] = [["matcher": "", "hooks": [["type": "command", "command": Self.checkScript(build: build, tests: tests),
+                                                                  "timeout": 3600, "statusMessage": "clotainer checks the result"]]]]
         let json: [String: Any] = ["hooks": [
             "UserPromptSubmit": hook("working", ""),
             "PreToolUse": hook("question", "AskUserQuestion|ExitPlanMode"),
             "PostToolUse": hook("working", ""),
             // Without the notification that comes when Claude is done and the user does not type.
             "Notification": hook("question", "permission_prompt|elicitation_dialog"),
-            "Stop": wantsTests ?? true ? tests : hook("stopped", ""),
+            "Stop": build || tests ? checks : hook("stopped", ""),
             "SessionEnd": hook("stopped", "")]]
         let data = try! JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
         return String(decoding: data, as: UTF8.self) + "\n"
@@ -106,22 +107,23 @@ public struct ProjectTask: Codable, Equatable, Identifiable, Sendable {
         }
         lines += ["- At the end of each turn, write `\(folder)/report.json`, also when you have a question. The app shows it to the user:", "",
                   "```json",
-                  #"{"status": "ready", "summary": "What you did, in one sentence", "build": "ok"}"#,
+                  #"{"status": "ready", "summary": "What you did, in one sentence"}"#,
                   "```", "",
                   "`status` is `ready` only when the task is done. Else it is `question`, and `summary` is your question. "
-                      + "`build` is `ok` or `failed`. Leave it out if the project has no build or you did not run it. "
-                      + "Do not write results of the unit tests or the test coverage: the app measures them.", ""]
+                      + "Do not write results of the build, the unit tests or the test coverage: the app checks them.", ""]
         return lines.joined(separator: "\n")
     }
 
-    /// The line of `task.md` for the build and the tests. The app runs the tests again, see `testScript`.
+    /// The line of `task.md` for the build and the tests. The app runs them again, see `checkScript`.
     private var checks: String? {
-        let tests = " When you report `ready`, the app runs them again, so install the packages that they need. Its output is in `\(Self.folderName)/tests.log`."
-        return switch (wantsBuild ?? true, wantsTests ?? true) {
-        case (true, true): "- Build the project and run its unit tests, if it has them." + tests
+        let work: String? = switch (wantsBuild ?? true, wantsTests ?? true) {
+        case (true, true): "- Build the project and run its unit tests, if it has them."
         case (true, false): "- Build the project."
-        case (false, true): "- Run the unit tests of the project, if it has them." + tests
+        case (false, true): "- Run the unit tests of the project, if it has them."
         case (false, false): nil
+        }
+        return work.map {
+            $0 + " When you report `ready`, the app does this again, so install the packages that it needs. The output is in `\(Self.folderName)/checks.log`."
         }
     }
 

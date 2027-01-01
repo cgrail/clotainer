@@ -25,8 +25,8 @@ final class ProjectTaskChecksTests: XCTestCase {
         XCTAssertEqual(progress.testsSucceeded, true)
         XCTAssertEqual(progress.coverage, 82.5)
         XCTAssertEqual(progress.state, .ready)
-        let log = try XCTUnwrap(ProjectFile.read(worktree + "/.clotainer/tests.log"))
-        XCTAssertTrue(log.contains("testing\nrun test -- --coverage --coverageReporters=lcov"), log)
+        let log = try XCTUnwrap(ProjectFile.read(worktree + "/.clotainer/checks.log"))
+        XCTAssertTrue(log.contains("checking\nrun test -- --coverage --coverageReporters=lcov"), log)
     }
 
     func testFailedTestsInASubfolderStopTheTask() throws {
@@ -38,7 +38,29 @@ final class ProjectTaskChecksTests: XCTestCase {
         XCTAssertEqual(progress.testsSucceeded, false)
         XCTAssertNil(progress.coverage)
         XCTAssertEqual(progress.state, .question)
-        XCTAssertTrue(ProjectFile.read(worktree + "/.clotainer/tests.log")?.hasSuffix("\nrun test\n") == true, "the options would go to the wrong command")
+        XCTAssertTrue(ProjectFile.read(worktree + "/.clotainer/checks.log")?.hasSuffix("\nrun test\n") == true, "the options would go to the wrong command")
+    }
+
+    func testTheAppBuildsTheProjectAndRunsNoTestsAfterAFailure() throws {
+        try write(#"{"scripts": {"build": "site build", "test": "mocha"}}"#, to: "package.json")
+        try write("test:\n\ttrue\n", to: "Makefile")
+        try tool("npm", "echo \"$@\"")
+        var progress = try runTests()
+        XCTAssertEqual([progress.buildSucceeded, progress.testsSucceeded], [true, true])
+        try tool("npm", "echo \"$@\"; exit 2")
+        progress = try runTests()
+        XCTAssertEqual([progress.buildSucceeded, progress.testsSucceeded], [false, nil])
+        XCTAssertEqual(progress.state, .question, "the report of Claude says ready")
+        XCTAssertEqual(ProjectFile.read(worktree + "/.clotainer/checks.log"), "$ npm run build\nrun build\n")
+    }
+
+    func testTheSubfoldersGiveOnlyTheMissingResults() throws {
+        try write(#"{"scripts": {"build": "site build"}}"#, to: "package.json")
+        try write(#"{"scripts": {"build": "other", "test": "mocha"}}"#, to: "server/package.json")
+        try tool("npm", "true")
+        let progress = try runTests()
+        XCTAssertEqual([progress.buildSucceeded, progress.testsSucceeded], [true, true])
+        XCTAssertEqual(ProjectFile.read(worktree + "/.clotainer/checks.log"), "$ npm run build\n$ npm run test\n")
     }
 
     func testAProjectWithoutTestsHasNoResult() throws {
@@ -59,12 +81,12 @@ final class ProjectTaskChecksTests: XCTestCase {
         XCTAssertEqual(try runTests().testsSucceeded, true)
         try write(#"{"status": "question", "summary": "Which color?"}"#, to: ".clotainer/report.json")
         XCTAssertNil(try runTests().testsSucceeded)
-        XCTAssertNil(ProjectFile.read(worktree + "/.clotainer/tests.log"))
+        XCTAssertNil(ProjectFile.read(worktree + "/.clotainer/checks.log"))
     }
 
-    func testWithoutUnitTestsTheHookOnlyWritesTheState() {
-        XCTAssertFalse(ProjectTask(projectPath: "/ws/app", text: "Fix it", wantsTests: false).settings.contains("tests.log"))
-        XCTAssertTrue(ProjectTask(projectPath: "/ws/app", text: "Fix it").settings.contains("tests.log"))
+    func testWithoutChecksTheHookOnlyWritesTheState() {
+        XCTAssertFalse(ProjectTask(projectPath: "/ws/app", text: "Fix it", wantsBuild: false, wantsTests: false).settings.contains("checks.log"))
+        XCTAssertTrue(ProjectTask(projectPath: "/ws/app", text: "Fix it").settings.contains("checks.log"))
     }
 
     // MARK: Helpers
@@ -87,7 +109,7 @@ final class ProjectTaskChecksTests: XCTestCase {
         let process = Process()
         // The `sh` of a Linux container is often dash.
         process.executableURL = URL(fileURLWithPath: "/bin/dash")
-        process.arguments = ["-c", ProjectTask.testScript]
+        process.arguments = ["-c", ProjectTask.checkScript(build: true, tests: true)]
         process.currentDirectoryURL = root
         process.environment = ["CLAUDE_PROJECT_DIR": worktree, "LANG": "de_DE.UTF-8",
                                "PATH": root.appendingPathComponent("bin").path + ":/usr/bin:/bin"]

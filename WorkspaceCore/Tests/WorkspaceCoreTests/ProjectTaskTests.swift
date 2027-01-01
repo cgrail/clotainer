@@ -73,8 +73,10 @@ final class ProjectTaskTests: XCTestCase {
     func testTheReportSaysIfTheTaskIsReady() throws {
         try ProjectTask(projectPath: "/ws/app", text: "Fix it").prepare(worktree: worktree, photoFolder: photos)
         try runHook("Stop")
-        try write(#"{"status":"ready","summary":"Done","build":"ok","tests":"failed","coverage":12}"#, to: "report.json")
+        try write(#"{"status":"ready","summary":"Done","build":"failed","tests":"failed","coverage":12}"#, to: "report.json")
         XCTAssertNil(read().testsSucceeded, "Claude does not report the tests")
+        XCTAssertNil(read().buildSucceeded)
+        try write("0\n", to: "build")
         XCTAssertNil(read().coverage)
         try write("0\n", to: "tests")
         try write("91.5\n", to: "coverage.txt")
@@ -93,7 +95,9 @@ final class ProjectTaskTests: XCTestCase {
         try write("1\n", to: "tests")
         XCTAssertEqual(read().state, .question, "a task with failed tests is not ready")
         XCTAssertTrue(read().detail.contains("unit tests failed"))
-        try FileManager.default.removeItem(atPath: worktree + "/.clotainer/tests")
+        try write("1\n", to: "build")
+        XCTAssertTrue(read().detail.contains("build failed"))
+        for name in ["build", "tests"] { try FileManager.default.removeItem(atPath: worktree + "/.clotainer/" + name) }
         try write(#"{"status":"question","summary":"Which color?"}"#, to: "report.json")
         XCTAssertEqual(read().detail, "Which color?")
     }
@@ -117,7 +121,7 @@ final class ProjectTaskTests: XCTestCase {
 
     func testTheTaskAsksOnlyForTheSelectedResults() throws {
         let prompt = { (build: Bool, tests: Bool) in ProjectTask(projectPath: "/ws/app", text: "Fix it", wantsBuild: build, wantsTests: tests).prompt }
-        XCTAssertTrue(prompt(true, false).contains("- Build the project.\n"))
+        XCTAssertTrue(prompt(true, false).contains("- Build the project. When"))
         XCTAssertTrue(prompt(false, true).contains("- Run the unit tests"))
         XCTAssertFalse(prompt(true, false).contains("run its unit tests"))
         XCTAssertFalse(prompt(false, false).contains("- Build") || prompt(false, false).contains("- Run the unit tests"))
@@ -193,7 +197,7 @@ final class ProjectTaskTests: XCTestCase {
 
     func testEachStateHasAText() {
         XCTAssertEqual(TaskProgress.read(worktree: "/gone", isOpen: true).detail, "The worktree is gone.")
-        let states: [TaskProgress.State] = [.starting, .working, .testing, .question, .ready, .stopped]
+        let states: [TaskProgress.State] = [.starting, .working, .checking, .question, .ready, .stopped]
         XCTAssertEqual(Set(states.map { TaskProgress($0).detail }).count, states.count)
         let errors: [ProjectTaskError] = [.otherFiles, .noWorktree, .sandboxStopped, .notAFile("a")]
         XCTAssertEqual(Set(errors.map(\.localizedDescription)).count, errors.count)

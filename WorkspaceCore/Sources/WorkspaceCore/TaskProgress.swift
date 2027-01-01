@@ -4,15 +4,14 @@ import Foundation
 /// (`ProjectTask.settings` and `ProjectTask.prompt`), so each text in it can be wrong: show it only as plain text.
 public struct TaskProgress: Equatable, Sendable {
     public enum State: Equatable, Sendable {
-        case starting, working, testing, question, ready, stopped
+        case starting, working, checking, question, ready, stopped
         case failed(String)
     }
 
     public var state: State
     public var summary: String?
-    /// `nil` when the project has no build or Claude did not run it.
+    /// The results of `ProjectTask.checkScript`. `nil` when the project has no build or no tests that the app can run.
     public var buildSucceeded: Bool?
-    /// The result of `ProjectTask.testScript`. `nil` when the project has no tests that the app can run.
     public var testsSucceeded: Bool?
     /// The line coverage in percent, from the same script.
     public var coverage: Double?
@@ -24,16 +23,16 @@ public struct TaskProgress: Equatable, Sendable {
     public init(_ state: State) { self.state = state }
 
     /// `true` while the sandbox must run: Claude works, or keeps the conversation for an answer.
-    public var isActive: Bool { [.starting, .working, .testing, .question].contains(state) }
+    public var isActive: Bool { [.starting, .working, .checking, .question].contains(state) }
 
     /// The line under the task.
     public var detail: String {
         switch state {
         case .starting: "Starting… If Claude Code asks you to sign in or to trust the folder, click the task to answer."
         case .working: "Claude Code works on it."
-        case .testing: "The app runs the unit tests."
-        case .question where testsSucceeded == false:
-            "The unit tests failed. Use Follow Up to ask Claude Code to fix them. The output is in \(ProjectTask.folderName)/tests.log."
+        case .checking: "The app checks the build and the unit tests."
+        case .question where buildSucceeded == false || testsSucceeded == false:
+            "The \(buildSucceeded == false ? "build" : "unit tests") failed. Use Follow Up to ask Claude Code to fix this. The output is in \(ProjectTask.folderName)/checks.log."
         case .question: summary ?? "Claude Code waits for you. Click the task to answer."
         case .ready: summary ?? "Ready"
         case .stopped: "Claude Code does not run. Right-click the task to start it again."
@@ -54,7 +53,7 @@ public struct TaskProgress: Equatable, Sendable {
         // Without a terminal, for example after a restart of the app, no hook reports the end of Claude.
         guard state == "stopped" else {
             guard isOpen else { return stopped }
-            return TaskProgress(["working": .working, "testing": .testing, "question": .question][state] ?? .starting)
+            return TaskProgress(["working": .working, "checking": .checking, "question": .question][state] ?? .starting)
         }
         guard let report = ProjectFile.object(ProjectFile.read(folder + "/report.json")) else {
             if isOpen { stopped.state = .question }
@@ -63,8 +62,8 @@ public struct TaskProgress: Equatable, Sendable {
         var progress = TaskProgress(.question)
         progress.isIdle = true
         progress.summary = (report["summary"] as? String).flatMap { $0.isEmpty ? nil : String($0.prefix(500)) }
-        progress.buildSucceeded = (report["build"] as? String).map { $0 == "ok" }
         let result = { (name: String) in ProjectFile.read(folder + "/" + name)?.trimmingCharacters(in: .whitespacesAndNewlines) }
+        progress.buildSucceeded = result("build").map { $0 == "0" }
         progress.testsSucceeded = result("tests").map { $0 == "0" }
         progress.coverage = result("coverage.txt").flatMap(Double.init).map { min(max($0, 0), 100) }
         // A task with a failed build or failed tests is not ready, whatever the report says.
